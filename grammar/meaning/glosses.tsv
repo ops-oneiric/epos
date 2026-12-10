@@ -1,0 +1,1004 @@
+# Epos headline glosses (PLAN §8.2). Columns: lemma, pos, gloss, alternatives (;-separated), frames (;-separated), status, rank.
+# pos: n noun, v verb, a adjective/numeral, p pronoun, d adverb, r preposition, c conjunction, g particle, i interjection, l article.
+# gloss: English base form (verb: bare infinitive; noun: singular). status: draft = written by Claude, unreviewed; ok = checked by reviewer.
+lemma	pos	gloss	alternatives	frames	status	rank
+ὁ	l	the	this; he/she/it (with μέν/δέ)		draft	1
+καί	c	and	also; even; both … and (καί … καί)		draft	2
+δέ	g	and	but; on the other hand (answering μέν)		draft	3
+οὗτος	p	this	this one; he, she, it; the latter		draft	4
+εἰμί	v	be	exist; ἔστι + inf.: it is possible	+dat: belong to, have	draft	5
+αὐτός	p	self	same (ὁ αὐτός); him, her, it (oblique cases)		draft	6
+ἐγώ	p	I	me		draft	7
+οὐ	g	not	no		draft	8
+μέν	g	on the one hand	indeed; certainly		draft	9
+ὅς	p	who	which, that; this, he (ὃς δέ)		draft	10
+σύ	p	you	you (singular)		draft	11
+τις	p	someone	something; a, a certain, any		draft	12
+τε	g	and	both … and (τε … καί)		draft	13
+γάρ	g	for	because; indeed (in answers)		draft	14
+ἄν	g	(modal particle)	would; -ever (with subjunctive: ὅστις ἄν, whoever)		draft	15
+ἐν	r	in	among; at; during; in the presence of	+dat	draft	16
+ὡς	c	as	that; so that; how; since; about (with numbers)	+superlative: as … as possible	draft	17
+εἰς	r	into	to; towards; for; against; until	+acc	draft	18
+ἀλλά	c	but	yet; well; rather		draft	19
+μή	g	not	lest, that … not (after fear)		draft	20
+εἰ	c	if	whether		draft	21
+ἐπί	r	on	at; against (+acc); in the time of (+gen); on condition of (+dat)	+gen: on, in the time of; +dat: at, on condition of; +acc: against, to, for	draft	22
+ὅτι	c	that	because; +superlative: as … as possible		draft	23
+πολύς	a	much	many (pl.); great; οἱ πολλοί: the majority		draft	24
+γίγνομαι	v	become	happen; be born; come to be; take place		draft	25
+ἔχω	v	have	hold; keep; +adv: be (καλῶς ἔχει: it is well); +inf: be able	mid+gen: cling to, be next to	draft	26
+ποιέω	v	make	do; produce; bring about	mid: consider, hold (περὶ πολλοῦ ποιεῖσθαι: value highly)	draft	27
+πρός	r	towards	to; against; in addition to (+dat); from, by (+gen)	+acc: to, against; +dat: near, besides; +gen: from, in the name of	draft	28
+λέγω	v	say	speak; tell; mean; call		draft	29
+ἄλλος	a	other	another; else; besides		draft	30
+ἐκ	r	out of	from; after; by (agent, rare)	+gen	draft	31
+πᾶς	a	all	every; whole (with article)		draft	32
+ἀνήρ	n	man	husband; ὦ ἄνδρες: gentlemen		draft	33
+περί	r	about	concerning (+gen); around (+acc); for (+gen)	+gen: about, concerning; +acc: around	draft	34
+ἤ	c	or	than (after comparatives)		draft	35
+ὦ	i	O	oh! (address)		draft	36
+φημί	v	say	assert; affirm		draft	37
+οὐδείς	p	no one	nothing (neuter); no		draft	38
+ἑαυτοῦ	p	himself	herself, itself, themselves (reflexive)		draft	39
+πόλις	n	city	city-state; state; citadel		draft	40
+ἐκεῖνος	p	that	that one; he, she, it; the former		draft	41
+παρά	r	beside	from (+gen); at, with (+dat); to, contrary to, beyond (+acc)	+gen: from; +dat: beside, at the house of; +acc: to, along, contrary to	draft	42
+οὖν	g	therefore	so, then; in fact		draft	43
+ὑπό	r	under	by (agent, +gen); under (+dat/+acc)	+gen: by (agent); +dat: under; +acc: under, towards (time)	draft	44
+κατά	r	down	according to (+acc); against, down from (+gen); throughout	+gen: down from, against; +acc: according to, throughout, by	draft	45
+ἐάν	c	if	if ever (+subj)		draft	46
+δοκέω	v	seem	think; δοκεῖ μοι: it seems good to me, I decide		draft	47
+λαμβάνω	v	take	receive; seize; catch		draft	48
+διά	r	through	by means of (+gen); because of (+acc)	+gen: through, by means of; +acc: because of	draft	49
+οὕτως	d	thus	so; in this way		draft	50
+γε	g	at least	indeed (emphasises the preceding word)		draft	51
+δή	g	indeed	now; then; certainly		draft	52
+βούλομαι	v	want	wish; prefer		draft	53
+οἶδα	v	know	know how to (+inf)		draft	54
+νῦν	d	now	at present; as it is		draft	55
+ἐπεί	c	since	when; after		draft	56
+εἶπον	v	said	spoke; told (aorist of λέγω)		draft	57
+μετά	r	with	after (+acc); among (+gen)	+gen: with; +acc: after	draft	58
+Κῦρος	n	Cyrus			draft	59
+νόμος	n	law	custom; convention		draft	60
+μέγας	a	big	great; large; important		draft	61
+δίδωμι	v	give	grant; offer; allow		draft	62
+πράσσω	v	do	act; manage; fare (εὖ πράσσειν: fare well)		draft	63
+δίκαιος	a	just	right; fair; lawful		draft	64
+ὥστε	c	so that	so as to (+inf); therefore		draft	65
+τοιοῦτος	a	such	of this kind		draft	66
+ἄνθρωπος	n	human being	person; man; mankind (pl.)		draft	67
+πατήρ	n	father			draft	68
+δέω	v	bind	tie; δεῖ: it is necessary; mid. δέομαι: need, ask (+gen)	mid+gen: need, ask for	draft	69
+Ἀθηναῖος	a	Athenian			draft	70
+λόγος	n	word	speech; account; argument; reason; story		draft	71
+οἴομαι	v	think	suppose; believe		draft	72
+ὅσος	a	as much as	as many as; how great		draft	73
+ἀκούω	v	hear	listen to (+gen of person); be spoken of	+gen: listen to (a person)	draft	74
+τοίνυν	g	well then	therefore; moreover		draft	75
+ἢ	c	or	than		draft	76
+ἀπό	r	from	away from; after	+gen	draft	77
+ὁράω	v	see	look at; behold		draft	78
+ὥσπερ	c	just as	as if; like		draft	79
+ἅπας	a	all	every; the whole		draft	80
+πρῶτος	a	first	foremost; chief		draft	81
+ἀγαθός	a	good	brave; noble; capable		draft	82
+καλός	a	beautiful	fine; noble; good		draft	83
+κελεύω	v	order	command; urge		draft	84
+πρᾶγμα	n	thing	matter; affair; deed; trouble (pl.)		draft	85
+θεός	n	god	goddess		draft	86
+ἔτι	d	still	yet; besides; any longer (with negative)		draft	87
+δύναμαι	v	be able	can; be powerful; mean (of words)		draft	88
+ὑπέρ	r	over	on behalf of (+gen); beyond (+acc)	+gen: on behalf of, above; +acc: beyond	draft	89
+δεῖ	v	it is necessary	one must; there is need of (+gen)		draft	90
+ἔρχομαι	v	come	go		draft	91
+παῖς	n	child	boy; girl; slave		draft	92
+νομίζω	v	believe	think; consider; acknowledge (gods)		draft	93
+ἀδικέω	v	wrong	do wrong; injure		draft	94
+ἕκαστος	a	each	every		draft	95
+ἐμός	a	my	mine		draft	96
+δίκη	n	justice	lawsuit; penalty (δίκην διδόναι: pay the penalty); right		draft	97
+τότε	d	then	at that time		draft	98
+μηδείς	p	no one	nothing; no (with μή-constructions)		draft	99
+ναῦς	n	ship			draft	100
+ἡγέομαι	v	lead	believe, consider; command (+gen/+dat)		draft	101
+ἵνα	c	in order that	where; so that		draft	102
+πείθω	v	persuade	win over	mid/pass: obey (+dat), believe	draft	103
+ἀληθής	a	true	real; honest		draft	104
+πάρειμι	v	be present	be at hand; πάρεστι: it is possible		draft	105
+χρόνος	n	time	period; delay		draft	106
+γιγνώσκω	v	know	recognise; perceive; decide		draft	107
+μαρτυρέω	v	testify	bear witness		draft	108
+χρῆμα	n	thing	money, property (pl.)		draft	109
+ἤδη	d	already	now; by this time		draft	110
+ἄρχω	v	rule	begin	+gen: rule; mid: begin (+gen)	draft	111
+δικαστής	n	juror	judge		draft	112
+παρέχω	v	provide	furnish; cause; offer		draft	113
+ὅστις	p	whoever	whatever; anyone who		draft	114
+κακός	a	bad	evil; cowardly; base		draft	115
+βασιλεύς	n	king	the Great King (of Persia)		draft	116
+φίλος	n	friend	dear (adj.)		draft	117
+ἕτερος	a	other	the other (of two); different		draft	118
+ὅπως	c	how	in order that; that (+fut. ind. after verbs of effort)		draft	119
+οὔ	g	not	no		draft	120
+πολέμιος	n	enemy	hostile (adj.)		draft	121
+οἷος	a	such as	of the kind that; οἷός τε: able		draft	122
+μάλα	d	very	exceedingly		draft	123
+καθίστημι	v	set up	establish; appoint; put into a state	mid/intr: be established, become	draft	124
+γυνή	n	woman	wife		draft	125
+ἡμέρα	n	day			draft	126
+ἔργον	n	work	deed; task		draft	127
+πρότερος	a	earlier	former; before		draft	128
+ἐθέλω	v	be willing	wish		draft	129
+Ἕλλην	n	Greek	Hellene		draft	130
+μᾶλλον	d	more	rather		draft	131
+εἷς	a	one	single; alone		draft	132
+Ἀθήναιος	n	Athenian			draft	133
+ὅδε	p	this	this here; the following		draft	134
+χρή	v	it is necessary	one ought		draft	135
+μέλλω	v	be about to	intend; delay		draft	136
+ἀξιόω	v	think worthy	claim; expect; ask		draft	137
+φαίνω	v	show	reveal	mid/pass: appear, seem (+inf), be shown to be (+part.)	draft	138
+γράφω	v	write	draw; propose (a decree)	mid: indict (+acc)	draft	139
+τοσοῦτος	a	so much	so great; so many (pl.)		draft	140
+πάσχω	v	suffer	experience; be treated		draft	141
+τυγχάνω	v	happen	hit (+gen); obtain (+gen); happen to be (+part.)		draft	142
+μόνος	a	alone	only; sole		draft	143
+πόλεμος	n	war			draft	144
+Λακεδαιμόνιος	n	Lacedaemonian	Spartan		draft	145
+μέντοι	g	however	indeed; certainly		draft	146
+μάρτυς	n	witness			draft	147
+ἀρχή	n	beginning	rule; empire; office		draft	148
+φέρω	v	carry	bring; bear; endure	mid: win (a prize)	draft	149
+εὐθύς	d	immediately	straight away		draft	150
+σύμμαχος	n	ally			draft	151
+προσήκω	v	be related	belong to; προσήκει: it is fitting		draft	152
+ἄγω	v	lead	bring; carry off; keep (a festival)		draft	153
+ἀπόλλυμι	v	destroy	lose; mid: perish		draft	154
+ἅμα	d	at the same time	together with (+dat)		draft	155
+πέμπω	v	send			draft	156
+ἕνεκα	r	for the sake of	because of	+gen	draft	157
+εὖ	d	well			draft	158
+δῆμος	n	people	the common people; democracy; deme		draft	159
+πολίτης	n	citizen			draft	160
+καλέω	v	call	summon; invite; name		draft	161
+αἱρέω	v	take	capture; convict	mid: choose	draft	162
+ἄξιος	a	worthy	deserving; worth (+gen)		draft	163
+δεινός	a	terrible	clever, skilled (+inf); strange		draft	164
+μαρτυρία	n	testimony	evidence		draft	165
+φεύγω	v	flee	be in exile; be a defendant		draft	166
+στρατηγός	n	general			draft	167
+ἔπειτα	d	then	next; thereafter		draft	168
+ἥκω	v	have come	be here		draft	169
+ἀποκτείνω	v	kill			draft	170
+ὅτε	c	when			draft	171
+μήν	g	truly	indeed; yet		draft	172
+ποτέ	g	ever	at some time; once		draft	173
+σύν	r	with	together with	+dat	draft	174
+πάλιν	d	again	back		draft	175
+ὅταν	c	whenever	when (+subj)		draft	176
+ὑμέτερος	a	your	yours (plural)		draft	177
+ἀποδίδωμι	v	give back	pay; mid: sell		draft	178
+ὁμολογέω	v	agree	admit; confess		draft	179
+χράω	v	proclaim (an oracle)	mid χράομαι: use (+dat)	mid+dat: use, treat	draft	180
+μάλιστα	d	most	especially; certainly		draft	181
+ἐμαυτοῦ	p	myself			draft	182
+τρόπος	n	way	manner; character		draft	183
+ἀργύριον	n	money	silver		draft	184
+ἀλλήλων	p	one another	each other		draft	185
+ἀφίημι	v	let go	release; send away; acquit		draft	186
+καίτοι	g	and yet	indeed		draft	187
+Φίλιππος	n	Philip			draft	188
+δύο	a	two			draft	189
+πῶς	d	how?			draft	190
+ἴδιος	a	private	one's own; personal		draft	191
+ἔξεστι	v	it is possible	it is permitted		draft	192
+Ζεύς	n	Zeus			draft	193
+διδάσκω	v	teach	instruct		draft	194
+ἐπιδείκνυμι	v	show	display; prove		draft	195
+ἔοικα	v	seem	be like (+dat); ἔοικε: it is likely		draft	196
+ἐάω	v	allow	let; let be		draft	197
+οἰκία	n	house	household		draft	198
+ἐνταῦθα	d	there	here; then		draft	199
+κατηγορέω	v	accuse	charge (+gen of person)		draft	200
+ἱππεύς	n	horseman	cavalryman; knight (Athenian class)		draft	201
+αὖ	d	again	in turn; on the other hand		draft	202
+ἀφικνέομαι	v	arrive	come to		draft	203
+παραδίδωμι	v	hand over	surrender; transmit		draft	204
+ἱκανός	a	sufficient	capable; enough		draft	205
+ἐπειδή	c	when	since; after		draft	206
+πλείων	a	more	larger		draft	207
+ἀδελφός	n	brother			draft	208
+μήτηρ	n	mother			draft	209
+μη	g	not			draft	210
+σοι	p	you	to you		draft	211
+βοηθέω	v	help	come to the aid of (+dat)		draft	212
+ἀεί	d	always	ever		draft	213
+ἀνάγκη	n	necessity	force; ἀνάγκη ἐστί: it is necessary		draft	214
+γνώμη	n	opinion	judgement; intention; mind		draft	215
+μνᾶ	n	mina	(sum of 100 drachmas)		draft	216
+χώρα	n	land	country; place		draft	217
+κοινός	a	common	shared; public		draft	218
+ὅπλον	n	tool	weapons (pl.); arms		draft	219
+ἀποθνήσκω	v	die	be killed		draft	220
+παρασκευάζω	v	prepare	equip		draft	221
+ὀλίγος	a	little	few (pl.); small		draft	222
+ταχύς	a	fast	quick		draft	223
+ἵππος	n	horse	cavalry (fem. collective)		draft	224
+ἐρῶ	v	will say	will speak (future of λέγω)		draft	225
+φανερός	a	visible	clear; evident		draft	226
+τριάκοντα	a	thirty	the Thirty (οἱ τριάκοντα)		draft	227
+βουλεύω	v	plan	deliberate; be a member of the Council	mid: deliberate, resolve	draft	228
+ἀντί	r	instead of	in return for	+gen	draft	229
+Σωκράτης	n	Socrates			draft	230
+εἶτα	d	then	next		draft	231
+ὕστερος	a	later	latter; next		draft	232
+σῶμα	n	body	person; life		draft	233
+σφεῖς	p	they	themselves		draft	234
+ὅσπερ	p	who	the very one who		draft	235
+πρέσβυς	n	old man	ambassador (pl. πρέσβεις)		draft	236
+Πέρσης	n	Persian			draft	237
+θάνατος	n	death			draft	238
+καὶ	c	and	also; even		draft	239
+εὑρίσκω	v	find	discover; obtain		draft	240
+πάνυ	d	very	altogether; certainly		draft	241
+ἐναντίος	a	opposite	facing; contrary		draft	242
+ὑπάρχω	v	exist	be available; begin; belong to (+dat)		draft	243
+στράτευμα	n	army	expedition		draft	244
+γῆ	n	earth	land; country		draft	245
+καταλείπω	v	leave behind	abandon; bequeath		draft	246
+πιστεύω	v	trust	believe (+dat)		draft	247
+οἰκεῖος	a	related	one's own; kinsman (as noun)		draft	248
+τάλαντον	n	talent	(sum of 60 minas)		draft	249
+θυγάτηρ	n	daughter			draft	250
+ὅμοιος	a	like	similar (+dat)		draft	251
+οὐσία	n	property	substance; being		draft	252
+ψήφισμα	n	decree	resolution		draft	253
+ἀναγιγνώσκω	v	read	read aloud; recognise		draft	254
+ὄνομα	n	name	word		draft	255
+ἡμέτερος	a	our	ours		draft	256
+ἄδικος	a	unjust	wrong		draft	257
+συμβαίνω	v	happen	turn out; agree; συμβαίνει: it happens		draft	258
+ἐργάζομαι	v	work	do; make; earn		draft	259
+ἀναγκάζω	v	compel	force		draft	260
+ἄρα	g	then	so; after all		draft	261
+κτάομαι	v	acquire	get; possess (perf.)		draft	262
+δύναμις	n	power	ability; force; army		draft	263
+μένω	v	remain	stay; wait for		draft	264
+αἰσθάνομαι	v	perceive	notice; learn (+gen/+acc)		draft	265
+διώκω	v	pursue	chase; prosecute		draft	266
+τίς	p	who?	what? which?		draft	267
+τίθημι	v	put	place; establish; make	mid: make (laws), deposit	draft	268
+αἴτιος	a	responsible	guilty; the cause of (+gen)		draft	269
+κίνδυνος	n	danger	risk		draft	270
+κρίνω	v	judge	decide; choose; bring to trial		draft	271
+πλεῖστος	a	most	greatest; very many		draft	272
+διαφθείρω	v	destroy	ruin; corrupt; bribe		draft	273
+ἡδύς	a	sweet	pleasant		draft	274
+δῆλος	a	clear	evident; δῆλόν ἐστι: it is clear		draft	275
+πορεύω	v	convey		mid/pass: go, march, travel	draft	276
+μέρος	n	part	share; turn		draft	277
+οὐδέ	g	and not	nor; not even		draft	278
+μικρός	a	small	little; short		draft	279
+ῥᾴδιος	a	easy			draft	280
+πειράω	v	try	attempt; test (+gen)	mid: try	draft	281
+τρεῖς	a	three			draft	282
+στρατιώτης	n	soldier			draft	283
+ζάω	v	live	be alive		draft	284
+βουλή	n	council	plan; will		draft	285
+τελευτάω	v	finish	die; end		draft	286
+ψευδής	a	false	lying		draft	287
+ἀμφότερος	a	both	each of two		draft	288
+τεῖχος	n	wall	fortification		draft	289
+πώποτε	d	ever yet	ever (with negative: never)		draft	290
+τολμάω	v	dare	venture; endure		draft	291
+ἐχθρός	a	hostile	enemy (as noun); hateful		draft	292
+δείκνυμι	v	show	point out; prove		draft	293
+κύριος	a	having authority	lord, master (as noun); valid; decisive		draft	294
+υἱός	n	son			draft	295
+Κορίνθιος	n	Corinthian			draft	296
+συμφέρω	v	bring together	be useful; συμφέρει: it is expedient		draft	297
+πλέω	v	sail			draft	298
+ἀπέρχομαι	v	go away	depart		draft	299
+σαφής	a	clear	plain; certain		draft	300
+πρίν	c	before	until (+subj/+ind after negative)		draft	301
+νικάω	v	conquer	win; prevail		draft	302
+σώζω	v	save	preserve; keep safe		draft	303
+εἰσέρχομαι	v	go in	enter; come into court		draft	304
+ἀγών	n	contest	struggle; trial		draft	305
+ἔτος	n	year			draft	306
+ὅμως	g	nevertheless	still; yet		draft	307
+δέκα	a	ten			draft	308
+διαφέρω	v	differ	carry through; excel (+gen); διαφέρει: it matters		draft	309
+δικάζω	v	judge	serve as juror; give judgement		draft	310
+εἰρήνη	n	peace			draft	311
+δικαστήριον	n	law court	court		draft	312
+τιμωρέω	v	avenge	help (+dat); mid: punish, take vengeance on		draft	313
+χωρίον	n	place	spot; estate		draft	314
+τιμάω	v	honour	value; assess (a penalty)		draft	315
+ὁπότε	c	when	whenever		draft	316
+χαλεπός	a	difficult	harsh; dangerous		draft	317
+ἀποκρίνω	v	separate	mid: answer, reply		draft	318
+ὀρθός	a	straight	right; correct		draft	319
+ἐπιτήδειος	a	suitable	necessary; friend (as noun); provisions (τὰ ἐπιτήδεια)		draft	320
+δήπου	g	surely	I suppose		draft	321
+ἐπιμελέομαι	v	take care of	attend to (+gen)		draft	322
+πυνθάνομαι	v	learn	inquire; hear (+gen of person)		draft	323
+φοβέω	v	frighten		mid/pass: fear, be afraid	draft	324
+εἶδον	v	saw	(aorist of ὁράω)		draft	325
+θάλασσα	n	sea			draft	326
+φάσκω	v	claim	assert; say		draft	327
+μόνον	d	only	alone		draft	328
+πολεμέω	v	make war	fight (+dat)		draft	329
+χράομαι	v	use	treat; deal with (+dat); consult (an oracle)	+dat	draft	330
+ἴσως	d	perhaps	equally		draft	331
+νύξ	n	night			draft	332
+Στέφανος	n	Stephanus			draft	333
+ψῆφος	n	pebble	vote		draft	334
+ἀναλίσκω	v	spend	use up		draft	335
+σός	a	your	yours (singular)		draft	336
+μά	g	by (in oaths)	no, by …	+acc	draft	337
+ψεύδω	v	deceive		mid: lie; pass: be deceived	draft	338
+μάχη	n	battle	fight		draft	339
+τύραννος	n	tyrant	absolute ruler		draft	340
+κινδυνεύω	v	run a risk	be in danger; be likely to (+inf)		draft	341
+αἰτία	n	cause	blame; charge		draft	342
+αἰσχρός	a	shameful	ugly; disgraceful		draft	343
+λοιπός	a	remaining	the rest		draft	344
+Πειραιεύς	n	Piraeus			draft	345
+πλῆθος	n	number	crowd; the masses		draft	346
+ὅρκος	n	oath			draft	347
+καιρός	n	right moment	opportunity; critical time		draft	348
+εἶμι	v	will go	go (future sense in Attic)		draft	349
+βίος	n	life	livelihood		draft	350
+ἴσος	a	equal	fair		draft	351
+δέχομαι	v	receive	accept; welcome		draft	352
+πολλάκις	d	often			draft	353
+ἐξελέγχω	v	refute	convict; prove		draft	354
+βάρβαρος	n	barbarian	foreigner; non-Greek		draft	355
+ἀφαιρέω	v	take away	mid: deprive (+acc of person)		draft	356
+τάσσω	v	arrange	draw up; appoint; order		draft	357
+οὐκοῦν	g	therefore	then, surely (in questions)		draft	358
+ὁπλίτης	n	hoplite	heavy-armed soldier		draft	359
+ὅσιος	a	holy	pious; sanctioned by divine law		draft	360
+προστάσσω	v	command	assign		draft	361
+ἐπίσταμαι	v	know	understand; know how to (+inf)		draft	362
+διαθήκη	n	will	testament; arrangement		draft	363
+σκοπέω	v	examine	consider; look at		draft	364
+εἴκοσι	a	twenty			draft	365
+ἵστημι	v	make stand	set up; mid/intr: stand		draft	366
+μανθάνω	v	learn	understand		draft	367
+εἴπερ	c	if indeed	if really		draft	368
+ἀποδείκνυμι	v	show	prove; appoint		draft	369
+χάρις	n	favour	gratitude; grace; χάριν: for the sake of (+gen)		draft	370
+ξένος	n	stranger	guest-friend; foreigner; mercenary		draft	371
+ἄπειμι	v	be away	be absent		draft	372
+φυλάσσω	v	guard	keep; watch	mid: beware of	draft	373
+δηλόω	v	show	make clear		draft	374
+παραγίγνομαι	v	be present	arrive; come to help		draft	375
+ἄρχων	n	ruler	archon; magistrate		draft	376
+ὅπου	d	where			draft	377
+ἐπειδάν	c	whenever	when (+subj)		draft	378
+τεκμήριον	n	proof	evidence; sign		draft	379
+τριήρης	n	trireme			draft	380
+ἐκεῖ	d	there			draft	381
+ἐλεύθερος	a	free			draft	382
+νέος	a	young	new		draft	383
+πατρίς	n	fatherland	homeland		draft	384
+ὄμνυμι	v	swear	take an oath		draft	385
+μισθόω	v	let out for hire		mid: hire	draft	386
+παραλαμβάνω	v	receive	take over; inherit		draft	387
+ἥσσων	a	weaker	inferior; less		draft	388
+ψυχή	n	soul	life; spirit		draft	389
+ὀφείλω	v	owe	ought (+inf)		draft	390
+λαγχάνω	v	obtain by lot	be allotted; bring (a suit, δίκην)		draft	391
+νυνί	d	now	at this moment		draft	392
+πρό	r	before	in front of; in preference to	+gen	draft	393
+ἰσχυρός	a	strong	powerful		draft	394
+δείδω	v	fear	be afraid		draft	395
+δέομαι	v	need	ask, beg (+gen)		draft	396
+φιλέω	v	love	be fond of; be accustomed to (+inf)		draft	397
+ἐπιθυμέω	v	desire	long for (+gen)		draft	398
+ἐξαπατάω	v	deceive	cheat		draft	399
+ὅλος	a	whole	entire		draft	400
+κρατέω	v	be strong	rule, control (+gen); conquer (+acc)		draft	401
+ἱερόν	n	temple	sacrifice; holy place		draft	402
+πλοῖον	n	ship	boat		draft	403
+κομίζω	v	carry	bring; mid: recover, get back		draft	404
+ψηφίζω	v	vote		mid: vote, decree	draft	405
+τάξις	n	order	arrangement; battle line; post		draft	406
+πρόσθεν	d	before	in front		draft	407
+πλήν	r	except	but	+gen	draft	408
+ἰδιώτης	n	private person	layman		draft	409
+οἴχομαι	v	be gone	have gone		draft	410
+Λύσανδρος	n	Lysander			draft	411
+ἀνίστημι	v	raise	make stand up; mid/intr: stand up		draft	412
+παρέρχομαι	v	pass by	come forward (to speak); go past		draft	413
+Φορμίων	n	Phormio			draft	414
+ἀπολογέομαι	v	defend oneself	speak in defence		draft	415
+ἕως	c	until	while		draft	416
+μάχομαι	v	fight		+dat: fight against	draft	417
+γραφή	n	writing	indictment; public lawsuit		draft	418
+νή	g	by (in oaths, yes by …)	yes, by …	+acc	draft	419
+ἀπογράφω	v	register	list; mid: denounce		draft	420
+ἄνευ	r	without		+gen	draft	421
+ἐπιχειρέω	v	attempt	attack (+dat); try (+inf)		draft	422
+ὁδός	n	road	way; journey		draft	423
+τιμή	n	honour	value; price; penalty		draft	424
+μείς	n	month			draft	425
+σῖτος	n	grain	food		draft	426
+ἐλάσσων	a	smaller	fewer; less		draft	427
+τρέφω	v	nourish	rear; support; feed		draft	428
+διαπράσσω	v	accomplish	mid: bring about, achieve		draft	429
+πονηρός	a	wicked	bad; worthless		draft	430
+ἁλίσκομαι	v	be captured	be convicted		draft	431
+κωλύω	v	prevent	hinder		draft	432
+ὀργίζω	v	make angry	mid/pass: be angry with (+dat)		draft	433
+οὐκέτι	d	no longer	no more		draft	434
+δραχμή	n	drachma			draft	435
+Νέαιρα	n	Neaera			draft	436
+ἄριστος	a	best	bravest; noblest		draft	437
+οἰκέω	v	live	inhabit; manage (a household)		draft	438
+καταλαμβάνω	v	seize	overtake; find; occupy		draft	439
+πέντε	a	five			draft	440
+τέσσαρες	a	four			draft	441
+θαυμάζω	v	wonder	be amazed at; admire		draft	442
+ἐρωτάω	v	ask	question		draft	443
+θύω	v	sacrifice	offer		draft	444
+εἰσάγω	v	lead in	bring into court		draft	445
+πεζός	a	on foot	infantry (as noun)		draft	446
+πότερος	a	which of two	whether (πότερον … ἤ)		draft	447
+τράπεζα	n	table	bank		draft	448
+σκεῦος	n	equipment	utensil; baggage (pl.)		draft	449
+Θηβαῖος	n	Theban			draft	450
+δοῦλος	n	slave			draft	451
+συνθήκη	n	agreement	treaty (pl.)		draft	452
+σκέπτομαι	v	consider	examine; look carefully		draft	453
+χείρ	n	hand	arm		draft	454
+στρατεύω	v	make an expedition	serve as a soldier; mid: take the field		draft	455
+ποταμός	n	river			draft	456
+μισθός	n	pay	wages; reward		draft	457
+ἀρετή	n	excellence	virtue; courage		draft	458
+προκαλέω	v	call out	mid: challenge; invite		draft	459
+αἰτιάομαι	v	accuse	blame		draft	460
+ἀποφαίνω	v	show	declare; prove		draft	461
+χίλιοι	a	thousand			draft	462
+ζητέω	v	seek	look for; inquire		draft	463
+στρατιά	n	army	expedition		draft	464
+πως	g	somehow	in some way		draft	465
+πιστός	a	faithful	trustworthy; reliable		draft	466
+παύω	v	stop	cause to cease	mid: cease (+gen)	draft	467
+ἑτοῖμος	a	ready	prepared		draft	468
+ἁμαρτάνω	v	miss	err; do wrong	+gen: miss	draft	469
+εἰκότως	d	reasonably	naturally		draft	470
+ἔρομαι	v	ask	inquire		draft	471
+προσέρχομαι	v	approach	come to		draft	472
+δόξα	n	opinion	reputation; glory		draft	473
+μιμνήσκω	v	remind		mid: remember (+gen), mention	draft	474
+σύνοιδα	v	know with	be conscious of (σύνοιδα ἐμαυτῷ)		draft	475
+ἀποστερέω	v	deprive	rob, defraud		draft	476
+τύχη	n	fortune	luck; chance		draft	477
+ἐπιβουλεύω	v	plot against	plan (+dat)		draft	478
+ἐπιτρέπω	v	entrust	allow (+dat)		draft	479
+Τίμαρχος	n	Timarchus			draft	480
+μέχρι	r	until	as far as	+gen	draft	481
+ἔξω	r	outside	out of (+gen)		draft	482
+πολιτεία	n	constitution	citizenship; government		draft	483
+ἀναβαίνω	v	go up	mount; march inland		draft	484
+πατρῷος	a	ancestral	of one's father		draft	485
+Ἑλλάς	n	Greece	Hellas		draft	486
+μέσος	a	middle	in the middle of		draft	487
+πού	g	somewhere	I suppose; perhaps		draft	488
+κεῖμαι	v	lie	be placed; be established (of laws)		draft	489
+Τισσαφέρνης	n	Tissaphernes			draft	490
+ἀναιρέω	v	take up	destroy; mid: take up (the dead); (of oracles) answer		draft	491
+ἐνθυμέομαι	v	consider	reflect on; take to heart		draft	492
+ἆρα	g	(question marker)	is it that …?		draft	493
+θεῖος	n	uncle			draft	494
+οἶκος	n	house	household; family		draft	495
+ἐκκλησία	n	assembly			draft	496
+παρακαλέω	v	summon	call in; encourage		draft	497
+ἀγορά	n	marketplace	agora; assembly		draft	498
+κατασκευάζω	v	equip	furnish; build; contrive		draft	499
+βελτίων	a	better			draft	500
+σοφός	a	wise	skilled; clever		draft	501
+μισέω	v	hate			draft	502
+σημεῖον	n	sign	signal; evidence; standard		draft	503
+αἰτέω	v	ask	request; demand	mid: ask for oneself	draft	504
+πρόσειμι	v	be added	belong to; approach (from εἶμι)		draft	505
+ἕπομαι	v	follow	accompany (+dat)	+dat	draft	506
+ἐμβάλλω	v	throw in	invade (+εἰς); ram (of ships)		draft	507
+ἐγκαλέω	v	accuse	bring a charge against (+dat)		draft	508
+συκοφαντέω	v	bring false charges	blackmail; slander		draft	509
+ἐγγυάω	v	pledge	betroth; mid: give security		draft	510
+ἑκάτερος	a	each of two	both		draft	511
+θνήσκω	v	die	be dead (perf.)		draft	512
+ἀλήθεια	n	truth	reality		draft	513
+Μῆδος	n	Mede	Persian		draft	514
+ἐξέρχομαι	v	go out	come out; march out		draft	515
+δημότης	n	demesman	fellow member of a deme		draft	516
+σῴζω	v	save	preserve; keep safe		draft	517
+προίξ	n	dowry	gift		draft	518
+ἔγκλημα	n	charge	accusation; complaint		draft	519
+αἰσχύνω	v	disgrace	mid/pass: be ashamed, feel shame before		draft	520
+ὠφελέω	v	help	benefit		draft	521
+λογίζομαι	v	calculate	consider; reason		draft	522
+φρονέω	v	think	be minded; be sensible (εὖ φρονεῖν)		draft	523
+δανείζω	v	lend	mid: borrow		draft	524
+ἀγωνίζομαι	v	compete	contend; fight; plead (a case)		draft	525
+οἴκαδε	d	homeward	home		draft	526
+ἀμφί	r	around	about; concerning	+acc: around, about; +gen: about	draft	527
+ἀσφαλής	a	safe	secure; certain		draft	528
+ἀπάγω	v	lead away	carry off; arrest (summarily)		draft	529
+ὑβρίζω	v	insult	treat violently; outrage		draft	530
+λανθάνω	v	escape notice	do unnoticed (+part.); mid: forget (+gen)		draft	531
+ἐξαμαρτάνω	v	err	do wrong		draft	532
+ποῖος	a	what kind?	which?		draft	533
+Ἀλκιβιάδης	n	Alcibiades			draft	534
+διαλέγω	v	pick out	mid: converse, talk with (+dat)		draft	535
+καταλιμπάνω	v	leave behind	abandon		draft	536
+ἐνθάδε	d	here	hither; there		draft	537
+ἀδελφή	n	sister			draft	538
+Ἀπολλόδωρος	n	Apollodorus			draft	539
+δυνατός	a	able	possible; powerful		draft	540
+ἥκιστος	a	least	ἥκιστα: least of all, not at all		draft	541
+ἑκατόν	a	hundred			draft	542
+Κερυκυραῖος	n	Corcyraean			draft	543
+πλούσιος	a	rich	wealthy		draft	544
+ἐπαινέω	v	praise	approve; recommend		draft	545
+φύσις	n	nature	origin; growth; character		draft	546
+ὑπολαμβάνω	v	take up	reply; suppose; understand		draft	547
+ἦ	g	truly	surely; (question marker)		draft	548
+βασανίζω	v	torture	test; question (under torture)		draft	549
+ἀποθνῄσκω	v	die	be killed		draft	550
+Φαρνάβαζος	n	Pharnabazus			draft	551
+οὐτε	g	and not	neither … nor (οὔτε … οὔτε)		draft	552
+ἀναγκαῖος	a	necessary	compulsory; related by blood		draft	553
+τιμωρία	n	vengeance	punishment; help		draft	554
+συμφορά	n	misfortune	event; disaster		draft	555
+ἥδομαι	v	be pleased	enjoy (+dat)		draft	556
+ἐλέγχω	v	refute	test; prove; cross-examine		draft	557
+συγγενής	a	related	kinsman (as noun); inborn		draft	558
+φόνος	n	murder	homicide; slaughter		draft	559
+λύω	v	loosen	release; undo; break (a treaty)	mid: ransom	draft	560
+πρόθυμος	a	eager	willing; zealous		draft	561
+δημόσιος	a	public	of the state		draft	562
+οἰκέτης	n	household slave	servant		draft	563
+θύρα	n	door			draft	564
+παραγγέλλω	v	pass on an order	command; summon		draft	565
+καταψηφίζομαι	v	vote against	condemn (+gen of person)		draft	566
+κατήγορος	n	accuser	prosecutor		draft	567
+πολιτεύω	v	be a citizen	mid: take part in politics; govern		draft	568
+τέλος	n	end	completion; tax; magistracy (pl.)		draft	569
+βλάπτω	v	harm	damage; hinder		draft	570
+σπονδή	n	libation	truce, treaty (pl.)		draft	571
+γένος	n	race	family; kind; birth		draft	572
+ὁρμάω	v	set in motion	rush; mid: start, set out		draft	573
+ξύλον	n	wood	timber; stick		draft	574
+γραμματεῖον	n	writing tablet	document; register		draft	575
+ἐξετάζω	v	examine	scrutinise; review (troops)		draft	576
+μέτριος	a	moderate	reasonable; ordinary		draft	577
+πλέος	a	full	+gen: full of		draft	578
+συλλαμβάνω	v	seize	arrest; help (+dat)		draft	579
+εὔνοια	n	goodwill	favour; kindness		draft	580
+πολιορκέω	v	besiege			draft	581
+ἀγνοέω	v	not know	be ignorant of; fail to recognise		draft	582
+ἑκών	a	willing	willingly; on purpose		draft	583
+μετέχω	v	share in	partake of (+gen)	+gen	draft	584
+ἐλπίς	n	hope	expectation		draft	585
+ἐλαύνω	v	drive	march; ride		draft	586
+σύνειμι	v	be with	associate with (+dat); come together (from εἶμι)		draft	587
+ὁπόσος	a	as many as	as great as; how many		draft	588
+συμβουλεύω	v	advise	counsel (+dat)	mid: consult, take counsel	draft	589
+Πασίων	n	Pasion			draft	590
+Κόνων	n	Conon			draft	591
+ἡγεμών	n	leader	guide; commander		draft	592
+ἄστυ	n	town	city (esp. Athens)		draft	593
+διατίθημι	v	arrange	dispose; put into a state		draft	594
+δεῖπνον	n	dinner	meal		draft	595
+Αἰσχίνης	n	Aeschines			draft	596
+ἅρμα	n	chariot			draft	597
+ἀκριβής	a	exact	precise; strict		draft	598
+συνίστημι	v	bring together	introduce; mid/intr: band together; be composed		draft	599
+ἀπαγγέλλω	v	report	announce		draft	600
+ἀνάγω	v	lead up	bring up; mid/pass: put out to sea		draft	601
+ἐφίστημι	v	set over	appoint; mid/intr: stand near, halt		draft	602
+Ἀστυάγης	n	Astyages			draft	603
+ἀδύνατος	a	impossible	unable; powerless		draft	604
+πάλαι	d	long ago	for a long time		draft	605
+μηδέ	g	and not	nor; not even		draft	606
+ἐντεῦθεν	d	from there	thereupon; from here		draft	607
+πεντήκοντα	a	fifty			draft	608
+τελευταῖος	a	last	final		draft	609
+προστίθημι	v	add	attach; mid: join (+dat), agree to		draft	610
+ἔχθρα	n	enmity	hatred		draft	611
+ὑστεραῖος	a	following	next; τῇ ὑστεραίᾳ: on the next day		draft	612
+ἐλευθερία	n	freedom	liberty		draft	613
+ἀλλότριος	a	belonging to another	foreign; alien		draft	614
+παιδεύω	v	educate	teach; bring up		draft	615
+ἀπορέω	v	be at a loss	be in difficulty; lack (+gen)		draft	616
+ἀνδράποδον	n	slave	captive		draft	617
+διηγέομαι	v	narrate	describe; relate in full		draft	618
+ἀμφισβητέω	v	dispute	disagree; claim		draft	619
+ἔνθα	d	there	where; then		draft	620
+ἀπολογία	n	defence	speech for the defence		draft	621
+Θηραμένης	n	Theramenes			draft	622
+ὕστερον	d	later	afterwards		draft	623
+ἐξελαύνω	v	drive out	expel; march out		draft	624
+Λακεδαίμων	n	Lacedaemon	Sparta		draft	625
+φυλακή	n	guard	watch; garrison; prison		draft	626
+διαβάλλω	v	slander	throw across; accuse falsely		draft	627
+πρᾶξις	n	action	deed; business; outcome		draft	628
+ἀποψηφίζομαι	v	vote to acquit	acquit (+gen)		draft	629
+πρόκλησις	n	challenge	formal offer (e.g. of a slave for torture)		draft	630
+τριήραρχος	n	trierarch	commander of a trireme		draft	631
+τρέπω	v	turn	put to flight	mid: turn oneself; flee	draft	632
+ἄλλως	d	otherwise	in vain; in another way		draft	633
+ναυμαχία	n	sea battle			draft	634
+πρόφασις	n	pretext	excuse; reason		draft	635
+οὔτε	g	and not	neither … nor (οὔτε … οὔτε)		draft	636
+ἡσυχία	n	quiet	rest; peace		draft	637
+τρίτος	a	third			draft	638
+γράμμα	n	letter	writing; document (pl.)		draft	639
+θεραπεύω	v	serve	attend to; tend; heal; flatter		draft	640
+καταγιγνώσκω	v	condemn	judge against (+gen of person)		draft	641
+ναί	g	yes	truly		draft	642
+νόος	n	mind	sense; intention		draft	643
+βαδίζω	v	walk	go		draft	644
+ἔνοχος	a	liable	subject to (+dat)		draft	645
+Κλέαρχος	n	Clearchus			draft	646
+κοινῇ	d	in common	jointly; publicly		draft	647
+στρατόπεδον	n	camp	army		draft	648
+πίστις	n	trust	faith; pledge; proof		draft	649
+βραχύς	a	short	brief; small		draft	650
+ἀδίκημα	n	wrong	injury; crime		draft	651
+ἡλικία	n	age	time of life; prime of life		draft	652
+σωτηρία	n	safety	deliverance		draft	653
+ἀνόσιος	a	unholy	impious		draft	654
+ταξίαρχος	n	taxiarch	infantry commander		draft	655
+Θεόφημος	n	Theophemus			draft	656
+Πελοπόννησος	n	Peloponnese			draft	657
+κράτιστος	a	strongest	best; most powerful		draft	658
+γοῦν	g	at any rate	at least		draft	659
+ἀπορία	n	difficulty	perplexity; lack		draft	660
+μηνύω	v	inform	reveal; disclose		draft	661
+κρίσις	n	judgement	trial; decision		draft	662
+τοιόσδε	p	such	of this kind (as follows)		draft	663
+χρήσιμος	a	useful	serviceable		draft	664
+χρηστός	a	good	useful; honest; kind		draft	665
+ἐγγράφω	v	inscribe	enrol; register		draft	666
+Μέλητος	n	Meletus			draft	667
+σφόδρα	d	very much	exceedingly		draft	668
+εἴσειμι	v	go in	enter; come into court		draft	669
+πότερον	g	whether	(introduces a double question: πότερον … ἤ)		draft	670
+γνήσιος	a	legitimate	genuine; true-born		draft	671
+παίω	v	strike	hit		draft	672
+οὐδαμοῦ	d	nowhere			draft	673
+Βοιωτός	n	Boeotian			draft	674
+παραχρῆμα	d	immediately	on the spot		draft	675
+στρατηγέω	v	be general	command (+gen)		draft	676
+δεῦρο	d	hither	here		draft	677
+ὧδε	d	thus	so; here		draft	678
+Ἑλλήσποντος	n	Hellespont			draft	679
+ἀπαλλάσσω	v	release	set free; mid/pass: depart, be rid of (+gen)		draft	680
+διαβολή	n	slander	false accusation; prejudice		draft	681
+δεσπότης	n	master	lord; owner		draft	682
+στεφανόω	v	crown	honour with a crown		draft	683
+εἰσφέρω	v	bring in	propose; pay (a property tax)		draft	684
+ἐρέω	v	will say	(future of λέγω)		draft	685
+ἐγγύς	d	near	close to (+gen)		draft	686
+Ἀγησίλαος	n	Agesilaus			draft	687
+ναυτικός	a	naval	nautical; τὸ ναυτικόν: the fleet		draft	688
+ἀποπέμπω	v	send away	dismiss		draft	689
+ἐνιαυτός	n	year			draft	690
+ἀφίστημι	v	cause to revolt	remove; mid/intr: revolt, stand away from		draft	691
+προεῖπον	v	proclaimed	announced beforehand; ordered		draft	692
+κέρας	n	horn	wing (of an army)		draft	693
+συγχωρέω	v	agree	concede; yield		draft	694
+σεαυτοῦ	p	yourself			draft	695
+ὕβρις	n	insolence	outrage; violence; assault		draft	696
+ἀνοίγνυμι	v	open			draft	697
+προδίδωμι	v	betray	abandon; give beforehand		draft	698
+φυλή	n	tribe			draft	699
+σαυτοῦ	p	yourself			draft	700
+Πελοποννήσιοι	n	Peloponnesians			draft	701
+παλαιός	a	old	ancient		draft	702
+φόβος	n	fear	panic		draft	703
+καταλύω	v	dissolve	put an end to; overthrow; lodge		draft	704
+ἀμύνω	v	ward off	help (+dat); mid: defend oneself, take revenge on		draft	705
+φράζω	v	tell	show; explain		draft	706
+ὕδωρ	n	water			draft	707
+τηλικοῦτος	a	so great	of such an age		draft	708
+πρόγονος	n	ancestor	forefather		draft	709
+πάππος	n	grandfather			draft	710
+συλλέγω	v	collect	gather		draft	711
+ῥήτωρ	n	orator	public speaker; politician		draft	712
+οὐκ	g	not			draft	713
+διαιτητής	n	arbitrator			draft	714
+ζέυς	n	Zeus			draft	715
+Ἀγόρατος	n	Agoratus			draft	716
+ἐκπέμπω	v	send out	dispatch		draft	717
+εὐδαίμων	a	happy	fortunate; prosperous		draft	718
+οὔπω	d	not yet			draft	719
+διότι	c	because	that		draft	720
+κατάγω	v	bring down	restore (an exile); mid/pass: put in to land		draft	721
+αὐτίκα	d	at once	immediately; for example		draft	722
+τέχνη	n	skill	art; craft; trick		draft	723
+σκηνή	n	tent	stage; booth		draft	724
+φιλία	n	friendship	love		draft	725
+κατηγορία	n	accusation	charge		draft	726
+διάκειμαι	v	be disposed	be in a condition		draft	727
+ἀποπλέω	v	sail away			draft	728
+ἐπιτίθημι	v	put on	impose; mid: attack (+dat)		draft	729
+ναύτης	n	sailor			draft	730
+πένης	n	poor man	poor (adj.)		draft	731
+λυπέω	v	grieve	vex; mid/pass: be grieved		draft	732
+ἔνιοι	a	some			draft	733
+ὁποῖος	a	of what kind	such as		draft	734
+μίσθωσις	n	letting	lease; hire		draft	735
+κλῆρος	n	lot	allotment; inheritance; estate		draft	736
+παρασκευή	n	preparation	equipment; armament		draft	737
+κατέχω	v	hold back	occupy; restrain		draft	738
+προσέχω	v	apply	προσέχειν τὸν νοῦν: pay attention (+dat)		draft	739
+ἀρχαῖος	a	ancient	old; original		draft	740
+ἀντιλέγω	v	speak against	contradict; oppose		draft	741
+διατελέω	v	continue	keep on (+part.); accomplish		draft	742
+ἐκπλέω	v	sail out	sail away		draft	743
+διαβαίνω	v	cross	go across		draft	744
+ἀμείνων	a	better	braver		draft	745
+ἀρκέω	v	suffice	be enough; ward off		draft	746
+ἀποφεύγω	v	escape	be acquitted		draft	747
+γαμέω	v	marry	(of a man); mid: marry (of a woman)		draft	748
+δῶρον	n	gift	bribe (pl.)		draft	749
+ἡνίκα	c	when	at the time when		draft	750
+νέμω	v	distribute	allot; pasture; mid: possess, graze		draft	751
+δίαιτα	n	way of life	arbitration; diet		draft	752
+ναυμαχέω	v	fight at sea			draft	753
+αὖθις	d	again	back; afterwards		draft	754
+ἀπέχω	v	keep away	be distant; mid: abstain from (+gen)		draft	755
+λιμήν	n	harbour			draft	756
+ἀπολύω	v	release	acquit; mid: defend oneself		draft	757
+παραβαίνω	v	transgress	break (an oath or treaty); go past		draft	758
+ἔφορος	n	ephor	overseer (Spartan magistrate)		draft	759
+ἐπιστολή	n	letter	message; command		draft	760
+μέλω	v	be a concern	μέλει μοι: I care about (+gen)		draft	761
+Εὐθύφρων	n	Euthyphro			draft	762
+πόσος	a	how much?	how many?		draft	763
+φράτηρ	n	phratry member	member of a phratry		draft	764
+λοχαγός	n	captain	commander of a company		draft	765
+ὁμοῖος	a	like	similar		draft	766
+νῆσος	n	island			draft	767
+πρόσοδος	n	revenue	income; approach		draft	768
+βία	n	force	violence; βίᾳ: by force		draft	769
+τεσσαράκοντα	a	forty			draft	770
+σώφρων	a	sensible	prudent; self-controlled; moderate		draft	771
+κολάζω	v	punish	chastise; restrain		draft	772
+ζημία	n	penalty	loss; fine		draft	773
+διάγω	v	pass (time)	live; carry across		draft	774
+μεταπέμπω	v	send for	mid: summon		draft	775
+ἐκδίδωμι	v	give up	surrender; give in marriage; let out		draft	776
+διδάσκαλος	n	teacher	master		draft	777
+ἐννοέω	v	consider	think of; understand		draft	778
+πονηρία	n	wickedness	villainy		draft	779
+εὔχομαι	v	pray	vow; boast		draft	780
+οἴκοι	d	at home			draft	781
+κηδεστής	n	relative by marriage	in-law		draft	782
+πίνω	v	drink			draft	783
+φιάλη	n	bowl	libation bowl		draft	784
+Κυαξάρης	n	Cyaxares			draft	785
+εἰκός	a	likely	reasonable; εἰκός ἐστι: it is likely		draft	786
+σφέτερος	a	their own	their		draft	787
+ἀπολαμβάνω	v	receive back	take; cut off		draft	788
+ἔπειμι	v	be upon	come upon, attack (from εἶμι); follow		draft	789
+ἀφεστήξω	v	will stand aloof	(fut. perf. of ἀφίστημι)		draft	790
+κτῆμα	n	possession	property		draft	791
+ὑπακούω	v	obey	listen to; answer (the door)	+dat/+gen	draft	792
+χειμών	n	winter	storm		draft	793
+ὀργή	n	anger	temper; passion		draft	794
+προσποιέω	v	claim	mid: pretend; claim; adopt		draft	795
+ὑπισχνέομαι	v	promise	undertake		draft	796
+ὑπομένω	v	endure	await; stand firm		draft	797
+ἄχθομαι	v	be annoyed	be grieved (+dat)		draft	798
+ἐξάγω	v	lead out	bring out		draft	799
+δεύτερος	a	second	next		draft	800
+εἰσαγγέλλω	v	impeach	announce; denounce		draft	801
+ἀγρός	n	field	countryside; farm		draft	802
+ἐπιδημέω	v	be at home	be in town; visit		draft	803
+τοι	g	surely	let me tell you		draft	804
+ἱππικός	a	of horses	τὸ ἱππικόν: cavalry		draft	805
+ἀκολουθέω	v	follow	accompany (+dat)	+dat	draft	806
+ἁμάρτημα	n	error	fault; offence		draft	807
+δωρεά	n	gift	grant; free gift		draft	808
+παράνομος	a	illegal	lawless; unconstitutional		draft	809
+τόπος	n	place	region; topic		draft	810
+Δημοσθένης	n	Demosthenes			draft	811
+ὑπηρετέω	v	serve	assist (+dat)		draft	812
+ἐλαχύς	a	small	ἐλάχιστος: smallest, least		draft	813
+πεδίον	n	plain	level ground		draft	814
+πελταστής	n	peltast	light-armed soldier		draft	815
+θηρίον	n	wild animal	beast		draft	816
+μακρός	a	long	large; tall		draft	817
+τροφή	n	food	nourishment; upbringing		draft	818
+λείπω	v	leave	abandon; pass: be left behind, be inferior		draft	819
+συμμαχία	n	alliance			draft	820
+ψηφίζομαι	v	vote	decree; resolve		draft	821
+δεξιός	a	right	clever; ἡ δεξιά: the right hand		draft	822
+τριακόσιοι	a	three hundred			draft	823
+ἅπτω	v	fasten	light; mid: touch, take hold of (+gen)		draft	824
+ἐκβάλλω	v	throw out	expel; banish		draft	825
+φροντίζω	v	think about	worry; take care (+gen)		draft	826
+ἀέκων	a	unwilling	involuntarily		draft	827
+βέλτιστος	a	best	ὦ βέλτιστε: my good man		draft	828
+ἱκετεύω	v	beg	supplicate; implore		draft	829
+ζημιόω	v	fine	punish		draft	830
+ἑταίρα	n	courtesan	companion		draft	831
+στάδιον	n	stade	stadium; racecourse		draft	832
+ὅποι	d	to where	whither		draft	833
+συνοικέω	v	live together	be married to (+dat)		draft	834
+Σιμωνίδης	n	Simonides			draft	835
+μέγεθος	n	size	greatness; magnitude		draft	836
+καθαιρέω	v	take down	destroy; condemn		draft	837
+κατατίθημι	v	lay down	deposit; pay		draft	838
+ἑβδομήκοντα	a	seventy			draft	839
+Καλλίας	n	Callias			draft	840
+ἐρῆμος	a	deserted	desolate; ἐρήμη (δίκη): by default		draft	841
+ἀρέσκω	v	please	satisfy (+dat)		draft	842
+ὑποψία	n	suspicion			draft	843
+ἄπειρος	a	inexperienced	ignorant of (+gen); boundless		draft	844
+χωρίς	r	apart from	separately; without (+gen)	+gen	draft	845
+ἀνάλωμα	n	expense	cost		draft	846
+μυρίος	a	countless	ten thousand (μύριοι)		draft	847
+ὀκνέω	v	hesitate	shrink from		draft	848
+ἔλεγχος	n	refutation	proof; scrutiny		draft	849
+διαλύω	v	dissolve	reconcile; settle		draft	850
+ἐπισκήπτω	v	charge	enjoin; denounce (mid., for perjury)		draft	851
+γελάω	v	laugh	laugh at (+dat/ἐπί)		draft	852
+ἐπαγγέλλω	v	announce	mid: promise; profess		draft	853
+ὥρα	n	season	hour; time; youthful beauty		draft	854
+προαιρέω	v	bring forward	mid: prefer, choose		draft	855
+διοικέω	v	manage	administer; govern		draft	856
+ἀναλαμβάνω	v	take up	recover; resume		draft	857
+οὗ	d	where			draft	858
+λειτουργέω	v	perform a public service	serve (as a liturgist)		draft	859
+ἔσχατος	a	last	furthest; extreme		draft	860
+ὠνέομαι	v	buy	bargain for		draft	861
+Φράστωρ	n	Phrastor			draft	862
+ἀποδημέω	v	go abroad	be away from home		draft	863
+παρασάγγης	n	parasang	(Persian measure of distance)		draft	864
+στέφανος	n	crown	wreath; garland		draft	865
+Ξενοφῶν	n	Xenophon			draft	866
+Ἱέρων	n	Hiero			draft	867
+ἐλπίζω	v	hope	expect		draft	868
+ἀσθενής	a	weak	sick; feeble		draft	869
+διακόσιοι	a	two hundred			draft	870
+Κροῖσος	n	Croesus			draft	871
+ὁπότερος	a	which of two	whichever of two		draft	872
+περίειμι	v	survive	be superior to (+gen); go around (from εἶμι)		draft	873
+ἀποστέλλω	v	send away	dispatch		draft	874
+ἐκεῖθεν	d	from there	thence		draft	875
+ἔργω	v	shut in	shut out; keep from (+gen)		draft	876
+πόνος	n	toil	labour; suffering		draft	877
+νόμιμος	a	lawful	customary; τὰ νόμιμα: customs		draft	878
+θαυμαστός	a	wonderful	marvellous; strange		draft	879
+κρείσσων	a	stronger	better; superior		draft	880
+Βυζάντιος	n	Byzantine	of Byzantium		draft	881
+ἀναμιμνήσκω	v	remind	mid/pass: remember		draft	882
+εἰσπράσσω	v	exact	collect (debts, taxes)		draft	883
+ἐγγυητής	n	guarantor	surety		draft	884
+φύλαξ	n	guard	watchman		draft	885
+γέλως	n	laughter	ridicule		draft	886
+κρατύς	a	strong	mighty		draft	887
+τριηραρχέω	v	serve as trierarch			draft	888
+Εὔεργος	n	Euergus			draft	889
+θήρα	n	hunting	hunt; game		draft	890
+ἐπέρχομαι	v	come upon	attack; occur to; approach		draft	891
+Ἀττική	n	Attica			draft	892
+ἀνθρώπινος	a	human	of humankind		draft	893
+μήτε	g	and not	neither … nor (μήτε … μήτε)		draft	894
+συγγνώμη	n	pardon	forgiveness; συγγνώμην ἔχειν: forgive		draft	895
+χείρων	a	worse	inferior		draft	896
+ἀνέχω	v	hold up	mid: endure, put up with		draft	897
+ἔθω	v	be accustomed	εἴωθα: I am accustomed		draft	898
+προθυμία	n	eagerness	readiness; goodwill		draft	899
+συμβάλλω	v	throw together	contribute; engage (in battle); compare	mid: contribute	draft	900
+δημοκρατία	n	democracy			draft	901
+σχολή	n	leisure	rest; school		draft	902
+ἑταῖρος	n	companion	comrade		draft	903
+θεάομαι	v	watch	behold; observe		draft	904
+σχεδόν	d	almost	nearly		draft	905
+θεράπαινα	n	maidservant	female slave		draft	906
+καταφρονέω	v	despise	look down on (+gen)		draft	907
+ἀφανίζω	v	make disappear	hide; destroy		draft	908
+ἐργαστήριον	n	workshop	factory		draft	909
+εὐφραίνω	v	cheer	delight; mid/pass: enjoy oneself		draft	910
+καταπλέω	v	sail down	sail in; put in to port		draft	911
+μηχανάομαι	v	contrive	devise; plan		draft	912
+βάσανος	n	torture	test; examination under torture		draft	913
+φάλαγξ	n	phalanx	battle line		draft	914
+ἀσκέω	v	practise	train; exercise		draft	915
+Δερκυλίδας	n	Dercylidas			draft	916
+βιάζω	v	force	mid: use force, constrain		draft	917
+στρατεία	n	expedition	campaign		draft	918
+ἀπιστέω	v	distrust	disbelieve; disobey		draft	919
+ποιητής	n	poet	maker		draft	920
+προέρχομαι	v	go forward	advance		draft	921
+σκοπάω	v	examine	consider (= σκοπέω)		draft	922
+Θεσσαλός	n	Thessalian			draft	923
+περιοράω	v	overlook	allow, let happen (+part.)		draft	924
+ἡσσάομαι	v	be defeated	be inferior to (+gen)		draft	925
+Ἀθῆναι	n	Athens			draft	926
+ἐπιτήδευμα	n	practice	pursuit; way of life		draft	927
+Παυσανίας	n	Pausanias			draft	928
+βάλλω	v	throw	hit; strike		draft	929
+πλεονεκτέω	v	have more	take advantage (+gen); be greedy		draft	930
+πορίζω	v	provide	procure; supply		draft	931
+κύκλος	n	circle	ring; κύκλῳ: all around		draft	932
+ἐπιτάσσω	v	command	enjoin (+dat)		draft	933
+φαῦλος	a	poor	mean; worthless; simple		draft	934
+παντάπασι	d	altogether	completely		draft	935
+ἰατρός	n	doctor	physician		draft	936
+ἔνδον	d	inside	at home		draft	937
+ἐκεῖσε	d	thither	to that place		draft	938
+ἀσπίς	n	shield			draft	939
+συντάσσω	v	arrange	organise; draw up		draft	940
+Ἡγήσανδρος	n	Hegesander			draft	941
+φύω	v	produce	beget; mid/intr: grow, be born, be by nature		draft	942
+εὔνους	a	well-disposed	friendly; loyal		draft	943
+ἀποφέρω	v	carry off	bring back; deliver (a report)		draft	944
+Πύρρος	n	Pyrrhus			draft	945
+Ἑλληνικός	a	Greek	Hellenic		draft	946
+σύμπας	a	all together	whole		draft	947
+αἰσχύνη	n	shame	disgrace; modesty		draft	948
+ἆθλον	n	prize			draft	949
+κοσμέω	v	arrange	order; adorn; equip		draft	950
+ὅθεν	d	whence	from where		draft	951
+ἄπορος	a	impassable	difficult; without resources		draft	952
+κῆρυξ	n	herald			draft	953
+προίημι	v	send forth	give up; mid: abandon, betray		draft	954
+δώδεκα	a	twelve			draft	955
+συντίθημι	v	put together	mid: agree, make an agreement		draft	956
+προσάγω	v	bring to	lead on; advance		draft	957
+ἀγανακτέω	v	be indignant	be vexed		draft	958
+παραλείπω	v	leave out	omit; neglect		draft	959
+δὲ	g	and	but		draft	960
+χαίρω	v	rejoice	be glad; χαῖρε: hello, farewell		draft	961
+ἱππεύω	v	ride	serve in the cavalry		draft	962
+πρίαμαι	v	buy	(aorist of ὠνέομαι)		draft	963
+ἀπαιτέω	v	demand back	ask for (what is due)		draft	964
+τριηραρχία	n	trierarchy	command and fitting-out of a trireme		draft	965
+ναύαρχος	n	admiral	fleet commander		draft	966
+Κάλλιππος	n	Callippus			draft	967
+ἐπάγω	v	bring on	lead against; incite		draft	968
+ἐνδεής	a	lacking	in need of (+gen); deficient		draft	969
+ἐπεξέρχομαι	v	prosecute	march out against; go through		draft	970
+ἄπιστος	a	untrustworthy	faithless; incredible		draft	971
+ἐπαίρω	v	raise	excite; mid/pass: be elated		draft	972
+Μεγαρεύς	n	Megarian			draft	973
+ὀκτώ	a	eight			draft	974
+θαρσέω	v	be confident	take courage; θάρρει: cheer up		draft	975
+ἀντεῖπον	v	spoke against	contradicted (aorist of ἀντιλέγω)		draft	976
+σωφροσύνη	n	self-control	moderation; prudence		draft	977
+ἀμελέω	v	neglect	be careless of (+gen)		draft	978
+παρίημι	v	let pass	admit; neglect		draft	979
+ἀριθμός	n	number	count		draft	980
+παρίστημι	v	place beside	mid/intr: stand by, help; come to mind		draft	981
+βωμός	n	altar			draft	982
+ἱερός	a	holy	sacred; τὰ ἱερά: sacrifices, rites		draft	983
+σοφία	n	wisdom	skill		draft	984
+ἔμπροσθεν	d	before	in front of (+gen)		draft	985
+ἐνδείκνυμι	v	indict	mid: display, show		draft	986
+ὑπηρέτης	n	servant	attendant; assistant		draft	987
+βοάω	v	shout	cry out		draft	988
+μοιχός	n	adulterer			draft	989
+βιόω	v	live	pass one's life		draft	990
+πρόνοια	n	foresight	forethought; premeditation		draft	991
+φονεύς	n	murderer	killer		draft	992
+Κρίτων	n	Crito			draft	993
+καταμαρτυρέω	v	testify against	bear witness against (+gen)		draft	994
+μιμνῄσκω	v	remind	mid: remember (+gen)		draft	995
+ἀστή	n	citizen woman	female citizen		draft	996
+φωνή	n	voice	sound; language		draft	997
+σταθμός	n	stage	day's march; station; weight		draft	998
+ἀπολιμπάνω	v	leave	abandon; fall short		draft	999
+πω	g	yet	up to this time (with negative)		draft	1000

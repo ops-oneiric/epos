@@ -118,14 +118,30 @@ pub fn default_dir() -> PathBuf {
 }
 
 impl Lexicon {
+    /// Load `dir` (grammar/lexicon/wikt) and, if present, its sibling
+    /// `supplement/` (LSJ gap fill, same format).
     pub fn load(dir: &Path) -> std::io::Result<Lexicon> {
-        Ok(Lexicon {
+        let mut lex = Lexicon {
             verbs: read_jsonl(&dir.join("verbs.jsonl"))?,
             nouns: read_jsonl(&dir.join("nouns.jsonl"))?,
             adjectives: read_jsonl(&dir.join("adjectives.jsonl"))?,
             other: read_jsonl(&dir.join("other.jsonl"))?,
             listed: read_jsonl(&dir.join("listed.jsonl"))?,
-        })
+        };
+        if let Some(sup) = dir.parent().map(|p| p.join("supplement")) {
+            let opt = |name: &str| -> std::io::Result<bool> { Ok(sup.join(name).exists()) };
+            if opt("nouns.jsonl")? {
+                lex.nouns.extend(read_jsonl(&sup.join("nouns.jsonl"))?);
+            }
+            if opt("adjectives.jsonl")? {
+                lex.adjectives
+                    .extend(read_jsonl(&sup.join("adjectives.jsonl"))?);
+            }
+            if opt("other.jsonl")? {
+                lex.other.extend(read_jsonl(&sup.join("other.jsonl"))?);
+            }
+        }
+        Ok(lex)
     }
 
     /// Keep only entries whose lemma is in `lemmas` (for fast tests).

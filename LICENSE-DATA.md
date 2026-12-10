@@ -15,6 +15,10 @@ source and its licence is listed in [`data/sources/LICENSES.md`](data/sources/LI
 - `grammar/lexicon/wikt/` is derived from **Wiktionary**'s Ancient Greek
   entries (© Wiktionary contributors, CC BY-SA 4.0,
   <https://en.wiktionary.org>), extracted with Wiktextract (kaikki.org).
+- `grammar/lexicon/lsj/` and `grammar/lexicon/supplement/` are derived from
+  the Liddell–Scott–Jones *Greek–English Lexicon* as digitised by the
+  **Perseus Digital Library** (Tufts University, CC BY-SA 4.0,
+  <https://www.perseus.tufts.edu>; source: PerseusDL/lexica).
 
 Source code (Rust, Swift, Python, build scripts) is licensed under the
 Apache License 2.0; see [`LICENSE`](LICENSE).
