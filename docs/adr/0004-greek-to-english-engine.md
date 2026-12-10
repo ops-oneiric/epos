@@ -121,10 +121,7 @@ Gold tags do not help, so tagging is not the bottleneck. The largest error class
 ## Data and licences
 
 - **Training data** is the dev split of AGLDT (CC BY-SA 3.0) and the Gorman trees.
-- **Gorman licence (open question):**
-  - The Gorman repository's README says CC BY-NC-SA 4.0, but its `TREEBANK LICENSE` file is the CC BY-SA 4.0 text.
-  - PLAN §11 assumed CC BY-SA. The question has to be settled before trained models ship in the app.
-  - If it turns out to be NC, the shipped models will be trained on AGLDT only, and Gorman will be used for evaluation.
+- **Gorman licence:** the repository's README mentions CC BY-NC-SA 4.0, but its `TREEBANK LICENSE` file is CC BY-SA 4.0 (and the Zenodo snapshot says CC0). The project owner confirmed CC BY-SA 4.0 (2026-12-10), as already recorded in `data/sources/LICENSES.md`. Models trained on it can ship under CC BY-SA 4.0 with attribution.
 - **Model binaries** are not committed. They are rebuilt from the dev split with `epos-syntax train` (about 4 minutes). Tests that need them are skipped when they are missing.
 - **Parallel set:**
   - The English of the 500-section parallel set comes from Perseus translations (CC BY-SA).
