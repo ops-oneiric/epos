@@ -4,12 +4,13 @@
 > It runs entirely on the phone: no server, no account. The interface is minimal, light and fluid.
 > Underneath is a transparent, rule-based linguistic engine built up from morphemes.
 
-Status: **Draft v0.1**, for review. Open questions are collected in [§14](#14-open-questions). Assumptions made until those are answered are marked **[A]**.
+Status: **Draft v0.2**. Core decisions are recorded in [§0](#0-decisions). Remaining questions are in [§14](#14-open-questions). Remaining assumptions are marked **[A]**.
 
 ---
 
 ## Contents
 
+0. [Decisions](#0-decisions)
 1. [Product vision](#1-product-vision)
 2. [Guiding principles](#2-guiding-principles)
 3. [Scope & non-goals](#3-scope--non-goals)
@@ -26,6 +27,22 @@ Status: **Draft v0.1**, for review. Open questions are collected in [§14](#14-o
 14. [Open questions](#14-open-questions)
 15. [Risks & mitigations](#15-risks--mitigations)
 16. [Appendix](#16-appendix)
+
+---
+
+## 0. Decisions
+
+Recorded 2026-12-10. These replace the earlier assumptions throughout the document.
+
+| # | Question | Decision | Main consequences |
+|---|---|---|---|
+| D1 | Platform | **iOS first** (iPhone; iPad comes free with SwiftUI layouts) | SwiftUI + Liquid Glass + Metal. The engine stays a portable Rust core so Android stays possible later, and so it can be built and tested on Linux. |
+| D2 | Engine | **Hybrid**: rules are the source of truth, and a model only polishes wording | §9.4: rule engine → constrained English polish → validation back against the rule analysis. |
+| D3 | Dialect | **Attic default** | Attic morphology and accent rules are built first. Koine and Homeric are added later as analysis overlays. |
+| D4 | English → Greek | **v1 must-have** | Generation-direction FST, E1–E6 rule layers and an English parser are all on the v1 critical path (§13). |
+| D5 | Business model | **Free and open source** | Share-alike data (LSJ, AGLDT, Wiktionary) can be used. Code is Apache-2.0 and the derived data is CC BY-SA 4.0 (§11). No ads, no tracking. |
+| D6 | Audience | **Mainly learners** | Literal mode is the default. Every translation can be explained step by step. Paradigms, grammar notes and a vocabulary list are v1 features (§5.4). |
+| D7 | Team | **Solo build: you as owner and reviewer, Claude as developer** | The roadmap is sequenced rather than parallel (§13). macOS-only steps need your Mac or CI (§10.5). Review leans on automated checks against treebanks (§12.3). |
 
 ---
 
@@ -51,7 +68,9 @@ Every word can be tapped. A tapped word splits into its morphemes: **ἄειδ-�
 | Polytonic input | Painful | First-class keyboard, Beta Code, transliteration |
 | Aesthetic | Utilitarian | Calm, airy, liquid |
 
-**Target users [A]:** (1) students of Greek, from beginner to university level; (2) self-learners and readers of classics; (3) clergy and seminarians (Koine); (4) researchers who want a quick parse.
+**Primary users (D6):** learners of Greek, from a first-year student working through an Attic textbook (for example Athenaze, Reading Greek, Hansen & Quinn or Mastronarde) to a self-learner reading Plato and Xenophon. Every design choice favours *understanding* a sentence over getting a fast gloss.
+
+**Secondary users:** returning readers of the classics who want a quick parse, and later Koine readers once that overlay ships.
 
 ---
 
@@ -70,25 +89,25 @@ Every word can be tapped. A tapped word splits into its morphemes: **ἄειδ-�
 
 **In scope (v1)**
 - Ancient Greek → English: words, phrases, sentences, short passages (~ a paragraph).
-- English → Ancient Greek: words, phrases, simple-to-moderate sentences.
-- Dialects: **Attic** (default), **Koine** and **Homeric/Epic** as switchable profiles for analysis. Generation in Attic first.
+- English → Ancient Greek (D4): words, phrases, and simple-to-moderate sentences in Attic. This covers textbook-level constructions: main clauses, all tenses and moods, participles, infinitives, common subordinate clauses and conditionals.
+- Dialect: **Attic** (D3) for analysis and generation. Koine and Homeric forms are recognised where the shared inventory covers them, and labelled "non-Attic", but they are not yet fully modelled.
 - Input: polytonic keyboard, Beta Code, Latin transliteration, paste.
 - Word inspector: lemma, morphemes, parse, dictionary senses, paradigm table.
+- **Learner features** (D6, §5.4): step-through explanation, grammar notes, paradigm explorer, personal vocabulary list.
 - History and favourites, stored locally.
 
 **Later (v1.x / v2)**
+- Full **Koine** overlay (New Testament, Septuagint) and **Homeric/Epic** overlay.
 - Camera OCR of printed polytonic text.
 - Metrical scansion (dactylic hexameter, iambic trimeter).
-- Audio pronunciation (restored Attic / Erasmian / Modern), with selectable system.
-- Other dialects (Ionic, Doric, Aeolic) and Mycenaean (out of scope realistically).
-- iPad split view for reading alongside a text; macOS.
+- Audio pronunciation (restored Attic / Erasmian).
+- Spaced-repetition review of the vocabulary list.
+- Android on the same Rust core; macOS via SwiftUI.
 
 **Non-goals**
 - Modern Greek translation.
-- Cloud accounts or social features.
-- Literary-quality verse translation (the app may offer a "fluent" mode, but it is not a poet).
-
----
+- Cloud accounts, social features, ads or analytics.
+- Literary verse translation.
 
 ## 4. Design language: "Liquid Whitespace"
 
@@ -174,6 +193,18 @@ Home (Translate)
 - **Custom keyboard extension** (iOS) / IME (Android): 24 letters plus final sigma. Long-press for vowels with breathing, accent, iota subscript and diaeresis. A *dead-key strip* above the keyboard holds ᾿ ῾ ´ ` ῀ ͅ ¨.
 - **Beta Code** (`mh=nin a)/eide qea/`) and **transliteration** (`mēnin aeide thea`) are converted live in the app's own field. Transliteration has no diacritics, so the engine restores accents during analysis.
 - **Normalisation:** all input is converted to Unicode NFC, with tonos (U+0301 on Greek and Coptic letters) mapped to oxia equivalents, and stray Latin or Cyrillic look-alike letters repaired.
+
+### 5.4 Learner features (D6)
+
+The app is a translator that teaches. These features are v1 scope, and each one is built on data the engine already produces.
+
+- **Literal by default.** Output starts in literal mode ("the man the child released" → "The man released the child"), and a slider moves it towards fluent English. Learners see the structure first.
+- **"Explain" step-through.** A button under any translation plays the rule trace as 4–6 short cards: *find the verb → find its subject → find the object → this construction → choose the English tense*. Each card highlights the relevant words in the Greek droplet.
+- **Grammar notes.** Every rule and feature links to a short in-app note written for learners. Notes cite the relevant section of Smyth (public domain) for depth. Writing the notes is part of building each rule (§9.3).
+- **Paradigm explorer.** From any word, open the full table of forms, generated live by the FST. The current form is highlighted. A "principal parts" view covers verbs.
+- **Vocabulary list.** Save any lemma with the sense seen in context. Lemmas are tagged with frequency band (top 250 / 1,000 / 5,000) so learners know what is worth memorising.
+- **Ambiguity as a lesson.** When a form has several readings, the satellite droplets explain *why* the app chose one ("τόν agrees with παῖδα, so it is masculine").
+- **Check my Greek** (E→G as feedback). The learner types their own Greek composition. The app parses it, flags agreement, case and accent errors it can detect, and shows its own rendering next to the learner's. This needs no extra engine, only the analyser and a diff view.
 
 ---
 
@@ -405,23 +436,27 @@ Word meaning = stem sense ⊕ derivational operators ⊕ grammatical features.
 - Rules have a **priority/specificity** order. Conflicts are resolved by specificity first, then by explicit priority.
 - A **rule trace** is kept for each translation. The Word Inspector and a debug "Why?" panel render it.
 
-### 9.4 Rules alone, or rules plus a small model? (decision needed)
+### 9.4 Hybrid design (D2)
 
-A purely rule-based system will be **excellent at word-level parsing and literal translation** and **brittle at fluent sentence-level English**, especially for poetry, idiom and long periodic sentences. Recommended (**[A]**, pending your answer in §14):
+Rules decide **what** the sentence means. A model helps only with **how** the English reads. The design has three tiers, and each lower tier works without the ones above it.
 
-- **Rules are the backbone and the source of truth** (Phases A–C as above). They are always used for analysis, inspection and constraints.
-- **A small on-device neural component is optional and constrained.** For example, a ~100–300M-parameter encoder–decoder, quantised to 4-bit (≈60–150 MB), trained on aligned Greek–English parallel text. It is used only to *rerank or smooth* rule-generated candidates, and is never allowed to contradict hard constraints (lemma, case roles, negation, tense).
-- A user setting, "Strictly rule-based", disables it entirely.
+**Tier 1: rules (always on).** L0–L5 produce a literal translation plus a structured analysis: lemmas, chosen senses, roles, tense/aspect/mood, polarity. Literal mode shows this output exactly as it is.
 
-This preserves explainability and gives noticeably better fluency. It also degrades gracefully: the app is still fully useful if the model is removed.
+**Tier 2: constrained polish (fluent mode).** The rule output and its analysis go to a language model with instructions to rewrite the English idiomatically *without changing meaning*.
+- **First choice: Apple's on-device Foundation Models framework** (iOS 26+, on Apple Intelligence devices). There is nothing to train or ship, it is fully offline, and it supports guided generation, so the output can be forced into a structured shape. It is available only on newer devices, so it is an enhancement, not a dependency.
+- **Fallback (later, if needed):** a small, purpose-trained model (~100–300M parameters, 4-bit, Core ML) trained on aligned Greek–English text and offered as an optional download. This is deferred until Tier 2 quality on Apple's model has been measured.
 
----
+**Tier 3: validation (always on when Tier 2 runs).** The polished English is checked against the Tier 1 analysis: every content lemma's English sense is still present (or a listed synonym is), negation count matches, the main verb's tense family matches, and no proper nouns were added or dropped. If a check fails, the app shows the Tier 1 output instead and logs the failure locally for debugging.
+
+**For English → Greek** the model is used only in E1: an optional normaliser that rewrites messy English ("gonna", fragments) into plain sentences before rule-based parsing. Greek is always generated by rules and the FST, never by the model, so learners always get grammatical, explainable Greek.
+
+**Settings:** "Fluent polish" (on/off), and "Strictly rule-based", which disables all model use.
 
 ## 10. Technical architecture (device-native)
 
-### 10.1 Platform strategy [A]
+### 10.1 Platform strategy (D1)
 
-**iOS / iPadOS first** (SwiftUI, Liquid Glass, Metal shaders, Core ML), then **Android** (Jetpack Compose, AGSL, LiteRT/ONNX). The linguistic engine is a shared **Rust core** so it is written once.
+**iOS first** (SwiftUI, Liquid Glass, Metal shaders, Foundation Models, Core ML). Minimum target: **iOS 26** [A]. That is required for Liquid Glass and Foundation Models, and keeps a single code path. The linguistic engine is a **Rust core**. That lets the whole engine be developed and tested on Linux and in CI, and keeps Android possible later.
 
 ```
 ┌──────────────────────── App (SwiftUI / Compose) ────────────────────────┐
@@ -470,11 +505,23 @@ epos/
 | Cold start to interactive | < 600 ms |
 | Single-word analysis | < 5 ms |
 | Sentence (≤ 25 words) G→E, rules only | < 150 ms |
-| Sentence with neural rerank | < 600 ms on A15 / Snapdragon 8 Gen 1 |
-| App download (base) | < 120 MB; neural pack as on-demand resource |
+| Sentence with fluent polish (Tier 2 + validation) | < 1.5 s on supported devices; literal result shown first, then the polished version |
+| App download | < 120 MB (no bundled model in v1) |
 | Memory peak | < 250 MB |
 
-### 10.4 Privacy and storage
+### 10.4 Development environment (D7)
+
+Most of the work happens where Claude runs (a Linux container): the data pipeline, grammar, FST compiler, Rust core, rules, evaluation, and a command-line `epos` tool for translating from the terminal. Everything that needs Apple tooling goes through one of two routes:
+
+| Task | Where |
+|---|---|
+| Data ingest, grammar, FST, Rust core, rules, eval, CLI | Linux container + GitHub Actions (Linux) |
+| Build the iOS app and the Rust → iOS XCFramework, unit and UI tests | **GitHub Actions macOS runners** (`xcodebuild`), triggered on each push |
+| Simulator screenshots for design review | macOS CI, with screenshots uploaded as build artifacts |
+| On-device runs, Instruments profiling, keyboard extension testing, TestFlight upload | **Your Mac and iPhone** (Claude can connect to your Mac through Remote Control when needed) |
+| Apple Developer account, App Store listing, signing certificates | You |
+
+### 10.5 Privacy and storage
 
 - No network calls in the translation path. Analytics are off by default; opt-in and aggregate-only if added at all.
 - History is stored locally (SwiftData/Room) and can be wiped. iCloud sync is optional.
@@ -500,7 +547,13 @@ All licences must be **verified before ingestion**. Some are share-alike, which 
 | **Public-domain translations** (aligned) | Parallel text | Eval references, optional NMT training | PD; check alignment sources |
 | **Smyth, *Greek Grammar*** (1920) | Rules | Rule authoring reference | Public domain |
 
-**Implication:** if the app is commercial and closed-source, share-alike data may require the **derived lexicon or database** to be released under the same licence. Options: (a) publish the data layer openly (good for credibility in the classics community), (b) re-author glosses independently, (c) use only permissive sources. See §14 Q5.
+**Licensing plan (D5: free and open):**
+
+- **Code:** Apache-2.0. **Derived data** (morpheme inventory, glosses, rules, compiled FST, lexicon DB): **CC BY-SA 4.0**, published in the repository and inside the app. This is compatible with LSJ, AGLDT, Gorman and Wiktionary.
+- **Attribution screen** in Settings lists every source and licence. A `NOTICE` file lives in the repository.
+- **Non-commercial sources (PROIEL, CC BY-NC-SA)** are used **for evaluation only** and are never mixed into the shipped data. NC and BY-SA data cannot be combined into one redistributable dataset.
+- Every source still gets a licence check before ingestion. That check is recorded in `data/sources/LICENSES.md`.
+- App Store distribution of GPL code is problematic, so **no GPL code is linked into the app**. GPL tools (some FST toolkits) may be used only at build time, since their output data is not covered by the GPL. This point gets a check in ADR-001.
 
 ---
 
@@ -518,8 +571,8 @@ All licences must be **verified before ingestion**. Some are share-alike, which 
 | Dependency parse | LAS | Treebank held-out | ≥ 75% |
 | Accent generation | Exact-match | 10k inflected forms | ≥ 99.5% |
 | G→E translation | chrF / COMET vs. reference translations | 500 sentences, stratified by author/genre | Baseline set at M3; +X per milestone |
-| G→E translation | Human adequacy & fluency (1–5) | 200 sentences, 3 classicists | Adequacy ≥ 4.0, fluency ≥ 3.5 |
-| E→G | Grammaticality (expert) | 200 sentences | ≥ 90% grammatical |
+| G→E translation | Human adequacy & fluency (1–5) | 100 sentences, rated by you (§12.3) | Adequacy ≥ 4.0, fluency ≥ 3.5 |
+| E→G | Grammaticality (FST re-analysis + your review) | 100 textbook-level sentences | ≥ 90% grammatical |
 
 ### 12.2 Test pyramid
 
@@ -530,66 +583,63 @@ All licences must be **verified before ingestion**. Some are share-alike, which 
 - **UI:** snapshot tests, XCUITest/Compose UI tests for key flows, performance tests on device farm.
 - **Accessibility audits** each release.
 
-### 12.3 Expert loop
+### 12.3 Review without a paid expert panel (D7)
 
-Retain 2–3 **classicist reviewers** (paid, part-time) to triage unknown words, review glosses, judge translations, and sign off on rule changes that affect >0.5% of the corpus.
+With no hired classicists, quality comes from three things:
 
----
+1. **Treebanks as the expert.** AGLDT and Gorman provide hundreds of thousands of tokens already parsed by specialists. Every analyser and parser change is scored against them automatically in CI.
+2. **Grammar-book paradigms as golden tests.** Full paradigms from Smyth and standard textbooks are encoded as fixtures. Any rule change that breaks one fails the build.
+3. **You as reviewer, plus the community later.** Claude prepares small review batches: 20 translations, 50 glosses, or a sample of generated forms. You judge them in a simple review page. Once the repository is public, a "report a translation" link in the app opens a prefilled GitHub issue (only if the user chooses to send it).
+
+The human evaluation targets in §12.1 become a **lighter v1 bar**: you rate a fixed set of 100 sentences per milestone, and the trend matters more than the absolute score.
 
 ## 13. Roadmap, milestones & team
 
-### 13.1 Phases (indicative; assumes the team in 13.2)
+### 13.1 Working model (D7)
 
-| # | Milestone | Duration | Deliverables | Exit criteria |
+- **Claude:** writes code, grammar, rules and tests; runs ingestion and evaluation; prepares review batches; writes ADRs and progress notes in `docs/`.
+- **You:** product owner and reviewer. You make decisions, judge review batches, run things on your Mac and iPhone, and own the Apple account and release.
+- **Cadence:** each milestone ends with a short demo (a CLI transcript or simulator screenshots), its metrics, and a go/no-go from you. Work happens on branches with PRs you can read.
+
+### 13.2 Milestones (sequenced for a solo build)
+
+Sizes are relative (S/M/L/XL) rather than calendar estimates, since the pace depends on how often sessions run. The order is chosen so that **something usable exists early**, as a CLI first and an app second.
+
+| # | Milestone | Size | Deliverables | Exit criteria |
 |---|---|---|---|---|
-| **M0** | Foundations | 3 wks | Licence review, repo scaffolding, ADRs, design moodboard, tokens v0 | Data sources approved; design direction chosen |
-| **M1** | Morpheme inventory (Phase A) | 8 wks | Ingest pipelines, reconciled staging DB, morphotactics + phonology + accent grammar, FST v1, coverage tooling | Coverage ≥ 95% on AGLDT; accent exact ≥ 98% |
-| **M2** | Meanings (Phase B) | 6 wks (overlaps M1) | Sense inventory, curated glosses for top 2,000 lemmas, derivational operators, feature→English tables | Top 2k curated; composition works on 100 held-out compounds |
-| **M3** | G→E engine alpha | 8 wks | L0–L6 rules-only, tagger, parser, rule trace; Rust core + CLI | Baseline metrics recorded; parse LAS ≥ 65% |
-| **M4** | App alpha (iOS) | 8 wks (overlaps M3) | SwiftUI shell, liquid renderer, polytonic input, Word Inspector, history | Internal TestFlight; perf budgets met |
-| **M5** | E→G engine | 8 wks | E1–E6, generation from FST, dialect profile (Attic) | Grammaticality ≥ 85% |
-| **M6** | Quality push | 6 wks | Coverage ≥ 98%, top 5k curated, optional neural rerank, human eval round | All v1 targets in 12.1 |
-| **M7** | Beta & launch (iOS) | 6 wks | Public TestFlight, onboarding, App Store assets, accessibility audit | Crash-free ≥ 99.5%; launch |
-| **M8** | Android | 10 wks | Compose app on shared core | Parity with iOS v1 |
+| **M0** | Foundations | S | Licence audit, repository scaffold, CI (Linux + macOS), ADR-001 (FST toolchain), ADR-002 (metaball rendering), ADR-003 (rule DSL), design tokens v0 | CI green; a toy FST for λύω/λόγος with accents passes its tests |
+| **M1** | Attic morphology (Phase A) | XL | Ingestion of LSJ, Wiktionary and Morpheus tables; reconciled inventory; morphotactics, phonology and accent grammar; FST in both directions; coverage tooling | AGLDT Attic-prose coverage ≥ 95%; accent exact-match ≥ 98%; 30 paradigm fixtures pass |
+| **M2** | Meanings (Phase B) | L | Sense inventory; headline glosses for the top 1,000 lemmas (Claude drafts, you spot-check); derivational operators; feature → English tables | Top 1k glossed; composition gives acceptable meanings on 50 held-out compounds |
+| **M3** | G→E engine + CLI | L | L0–L5 rules, tagger, parser, rule trace, `epos translate` CLI | Lemma accuracy ≥ 94%; LAS ≥ 65%; baseline chrF recorded |
+| **M4** | E→G engine (D4) | L | English parser, E2–E6, "Check my Greek" analysis | ≥ 85% grammatical on the 100-sentence textbook-level set |
+| **M5** | iOS app alpha | L | SwiftUI shell, Rust XCFramework, droplet renderer, polytonic input field (Beta Code and transliteration), Word Inspector, Explain cards, history | Runs on your iPhone; meets the performance budgets in §10.3 |
+| **M6** | Learner features + fluent polish | M | Paradigm explorer, vocabulary list, grammar notes for every rule, Foundation Models polish (Tier 2) with validation (Tier 3), custom keyboard extension | Validation rejects < 15% of polished outputs; notes cover 100% of rules |
+| **M7** | Quality push | L | Coverage ≥ 98%, top 3k glossed, regression suite, accessibility audit | v1 targets in §12.1 met (with the lighter human-eval bar from §12.3) |
+| **M8** | Beta & launch | M | TestFlight, onboarding, attribution screen, App Store listing, public repository and data release | Crash-free ≥ 99.5% on TestFlight; App Store approval |
 
-**Total to iOS v1:** ≈ 9–11 months with overlap. Android follows ≈ 2–3 months later.
+**Critical path:** M1 → M3 → M4. The app work (M5) can start once M3's CLI works, because the Rust API is stable by then.
 
-### 13.2 Team [A]
+### 13.3 Immediate next steps
 
-- 1 × **Computational linguist (Greek)**: grammar/FST/rules lead
-- 1 × **Rust engineer**: core engine, FFI, performance
-- 1 × **iOS engineer** (Metal experience a plus) → later 1 × Android engineer
-- 1 × **Product designer** (motion-heavy)
-- 0.5 × **Data engineer**: ingestion, pipelines, eval
-- 2–3 × **Classicist reviewers** (part-time)
-- Optional 0.5 × **ML engineer** for the neural reranker (M6)
-
-### 13.3 Immediate next steps (first two weeks)
-
-1. Answer the open questions (§14).
-2. Licence audit of the sources in §11. Decide on open versus closed data.
-3. Spike: compile a toy FST for λύω and λόγος with accent rules, in HFST/foma versus a custom Rust FST. Pick a toolchain (ADR-001).
-4. Spike: metaball split animation in SwiftUI + Metal at 120 Hz (ADR-002).
-5. Font evaluation sheet: render 200 hard diacritic combinations in each candidate font.
-6. Draft the rule DSL grammar with 10 example rules (ADR-003).
-
----
+1. Answer the follow-up questions in §14.
+2. **M0 in this repository:** scaffold, CI, licence audit, and the toy FST spike (λύω, λόγος, τιμάω with contraction and accents). The spike decides the FST toolchain.
+3. The metaball split animation spike runs on macOS CI, with simulator screenshots for you to judge the design direction.
+4. Font evaluation sheet (200 difficult diacritic combinations) rendered to an image for review.
 
 ## 14. Open questions
 
-1. **Platforms:** iOS-first (assumed), Android-first, or both at launch? Is iPad/Mac needed for v1?
-2. **Rules-only vs. hybrid:** must the engine be *strictly* rule-based, or is a small on-device neural reranker acceptable under rule constraints (§9.4)?
-3. **Dialect priority:** Attic as default, plus Koine and Homeric for analysis. Which matters most to your audience, Homer, Plato and the tragedians, or the New Testament?
-4. **English → Greek ambition:** is E→G a v1 must-have, or can v1 ship G→E plus the inspector, with E→G in v1.1?
-5. **Business model and licensing:** paid, freemium or free/open? This decides whether share-alike data (LSJ, treebanks) can be used as-is and whether the data layer is open-sourced.
-6. **Audience:** primarily learners (more pedagogy, paradigms, explanations) or readers (faster, fluent output)?
-7. **Pronunciation:** is audio wanted in v1? If so, which system: restored Attic, Erasmian or Modern?
-8. **Team and budget:** is there an existing team, or is this a solo or small build? That changes the timeline in §13 substantially.
-9. **Design references:** any apps, brands or moodboards you love? Is Apple's Liquid Glass the intended direction, or something more bespoke?
-10. **Input scope:** single sentences only, or whole passages and documents (with OCR)?
-11. **Name/brand:** "Epos" confirmed? Any existing logo or colour?
+**Answered (see §0):** platform, rules vs. hybrid, dialect, English → Greek scope, business model, audience, team.
 
----
+**Still open:**
+
+1. **Your Greek:** how much Greek do you read? This decides how much of the review in §12.3 you can do directly, and how much should be checked automatically or by outside volunteers.
+2. **Apple setup:** do you have a Mac, an iPhone that supports Apple Intelligence (needed to test Tier 2 polish), and an Apple Developer account?
+3. **Repository visibility:** make it public from day one, or keep it private until the beta?
+4. **Textbook alignment:** is there one Attic textbook learners should feel at home with (for example Athenaze or Reading Greek)? Its vocabulary and grammar order would shape glossing priorities and the English → Greek test set.
+5. **Minimum iOS version:** iOS 26 (assumed, for Liquid Glass and Foundation Models) or support for older devices without those features?
+6. **Pronunciation:** audio is deferred. Which system should come first when it arrives: restored Attic or Erasmian?
+7. **Design references:** any apps, brands or moodboards you love? Is Apple's Liquid Glass the intended direction, or something more bespoke?
+8. **Name/brand:** "Epos" confirmed? Any existing logo or colour?
 
 ## 15. Risks & mitigations
 
@@ -602,8 +652,12 @@ Retain 2–3 **classicist reviewers** (paid, part-time) to triage unknown words,
 | Syntax ambiguity in long periods and verse | Mistranslation | Show alternatives (satellite droplets), confidence display, sentence-length guidance |
 | Polytonic rendering bugs across fonts/OS | Broken text | Font evaluation, bundled font, NFC everywhere, snapshot tests |
 | Shader animations drain battery or janky | UX | Animate only on transitions, Reduce Motion path, perf CI on devices |
-| Scarcity of Greek NLP expertise | Schedule | Engage classicist reviewers early; lean on existing analysers as bootstrap |
-| App size | Downloads drop | On-demand resources for neural pack and long-tail lexicon |
+| Scarcity of Greek NLP expertise | Schedule | Lean on existing analysers and treebanks as the bootstrap; invite volunteer reviewers once the repository is public |
+| App size | Downloads drop | On-demand resources for long-tail lexicon (and the fallback model, if built) |
+| Solo build: one reviewer, limited Greek expertise | Undetected errors | Treebank-driven CI, paradigm fixtures, small review batches, open repository for community reports |
+| No local macOS for Claude | Slow iOS iteration | macOS CI builds with screenshots; keep logic in Rust so most work is testable on Linux |
+| Foundation Models unavailable on older devices or changes between iOS releases | Fluent mode missing or degraded | Tier 2 is optional; Tier 1 is always complete; validation guards output |
+| English → Greek as a v1 must-have lengthens the critical path | Later launch | Scope E→G to textbook-level constructions; widen in v1.x |
 
 ---
 
