@@ -1,0 +1,359 @@
+# Nominal endings (Attic). Used by nouns, adjectives and participles.
+#
+# Notation (see grammar/lexicon/spike.toml for the shared conventions):
+#   ᾱ ᾰ ῑ ῐ ῡ ῠ   vowel length (macron long, breve short); unmarked α/ι/υ are short
+#   ω̆             ω that counts as short for accent (πόλεως, πόλεων)
+#   ει* ου*       spurious diphthong (from contraction or lengthening)
+#   (ν)           movable ν
+#   a/b           alternative forms for one cell
+#   an accent written in an ending is fixed and overrides placement
+#   ^             if the accent falls on this ending's long final vowel, it is
+#                 a circumflex (oxytone gen./dat.: σοφοῦ; contraction: ἀληθοῦς)
+#
+# Cell keys: case.number for nouns, gender.case.number for adjectives and
+# participles. Cases nom gen dat acc voc; numbers sg du pl.
+
+[pattern.o-m]
+# 2nd declension masculine/feminine: λόγος, ἄνθρωπος, ὁδός
+cells = """
+nom.sg ος | gen.sg ου*^ | dat.sg ῳ^ | acc.sg ον | voc.sg ε
+nom.du ω | gen.du οιν^ | dat.du οιν^ | acc.du ω | voc.du ω
+nom.pl οι | gen.pl ων^ | dat.pl οις^ | acc.pl ου*ς | voc.pl οι
+"""
+
+[pattern.o-n]
+# 2nd declension neuter: δῶρον
+cells = """
+nom.sg ον | gen.sg ου*^ | dat.sg ῳ^ | acc.sg ον | voc.sg ον
+nom.du ω | gen.du οιν^ | dat.du οιν^ | acc.du ω | voc.du ω
+nom.pl ᾰ | gen.pl ων^ | dat.pl οις^ | acc.pl ᾰ | voc.pl ᾰ
+"""
+
+[pattern.a-eta]
+# 1st declension feminine in -η: τιμή, γνώμη
+cells = """
+nom.sg η | gen.sg ης^ | dat.sg ῃ^ | acc.sg ην | voc.sg η
+nom.du ᾱ | gen.du αιν^ | dat.du αιν^ | acc.du ᾱ | voc.du ᾱ
+nom.pl αι | gen.pl ῶν^ | dat.pl αις^ | acc.pl ᾱς | voc.pl αι
+"""
+
+[pattern.a-long]
+# 1st declension feminine in long -ᾱ: χώρα, οἰκίᾱ
+cells = """
+nom.sg ᾱ | gen.sg ᾱς^ | dat.sg ᾳ^ | acc.sg ᾱν | voc.sg ᾱ
+nom.du ᾱ | gen.du αιν^ | dat.du αιν^ | acc.du ᾱ | voc.du ᾱ
+nom.pl αι | gen.pl ῶν^ | dat.pl αις^ | acc.pl ᾱς | voc.pl αι
+"""
+
+[pattern.a-short-eta]
+# 1st declension feminine in short -ᾰ, genitive -ης: θάλαττα, δόξα
+cells = """
+nom.sg ᾰ | gen.sg ης^ | dat.sg ῃ^ | acc.sg ᾰν | voc.sg ᾰ
+nom.du ᾱ | gen.du αιν^ | dat.du αιν^ | acc.du ᾱ | voc.du ᾱ
+nom.pl αι | gen.pl ῶν^ | dat.pl αις^ | acc.pl ᾱς | voc.pl αι
+"""
+
+[pattern.a-short-alpha]
+# 1st declension feminine in short -ᾰ, genitive -ᾱς: μοῖρα, γέφυρα
+cells = """
+nom.sg ᾰ | gen.sg ᾱς^ | dat.sg ᾳ^ | acc.sg ᾰν | voc.sg ᾰ
+nom.du ᾱ | gen.du αιν^ | dat.du αιν^ | acc.du ᾱ | voc.du ᾱ
+nom.pl αι | gen.pl ῶν^ | dat.pl αις^ | acc.pl ᾱς | voc.pl αι
+"""
+
+[pattern.a-m-eta]
+# 1st declension masculine in -ης: Ἀτρείδης (voc -η); -της nouns use a-m-tes
+cells = """
+nom.sg ης | gen.sg ου*^ | dat.sg ῃ^ | acc.sg ην | voc.sg η
+nom.du ᾱ | gen.du αιν^ | dat.du αιν^ | acc.du ᾱ | voc.du ᾱ
+nom.pl αι | gen.pl ῶν^ | dat.pl αις^ | acc.pl ᾱς | voc.pl αι
+"""
+
+[pattern.a-m-tes]
+# 1st declension masculine in -της: πολίτης, στρατιώτης (voc -ᾰ)
+cells = """
+nom.sg ης | gen.sg ου*^ | dat.sg ῃ^ | acc.sg ην | voc.sg ᾰ
+nom.du ᾱ | gen.du αιν^ | dat.du αιν^ | acc.du ᾱ | voc.du ᾱ
+nom.pl αι | gen.pl ῶν^ | dat.pl αις^ | acc.pl ᾱς | voc.pl αι
+"""
+
+[pattern.a-m-alpha]
+# 1st declension masculine in -ᾱς: νεανίᾱς
+cells = """
+nom.sg ᾱς | gen.sg ου*^ | dat.sg ᾳ^ | acc.sg ᾱν | voc.sg ᾱ
+nom.du ᾱ | gen.du αιν^ | dat.du αιν^ | acc.du ᾱ | voc.du ᾱ
+nom.pl αι | gen.pl ῶν^ | dat.pl αις^ | acc.pl ᾱς | voc.pl αι
+"""
+
+[pattern.cons]
+# 3rd declension consonant stems (masculine/feminine): φύλαξ φύλακος.
+# The nominative and vocative singular come from the lexicon; σι is joined
+# to the stem by the dative-plural sandhi rules.
+cells = """
+gen.sg ος | dat.sg ῐ | acc.sg ᾰ
+nom.du ε | gen.du οιν | dat.du οιν | acc.du ε | voc.du ε
+nom.pl ες | gen.pl ων | dat.pl σῐ(ν) | acc.pl ᾰς | voc.pl ες
+"""
+
+[pattern.cons-n]
+# 3rd declension consonant stems (neuter): σῶμα σώματος
+cells = """
+gen.sg ος | dat.sg ῐ
+nom.du ε | gen.du οιν | dat.du οιν | acc.du ε | voc.du ε
+nom.pl ᾰ | gen.pl ων | dat.pl σῐ(ν) | acc.pl ᾰ | voc.pl ᾰ
+"""
+
+[pattern.s-n]
+# 3rd declension neuter σ-stems: γένος γένους (stem without -ος)
+cells = """
+nom.sg ος | gen.sg ου*ς | dat.sg ει | acc.sg ος | voc.sg ος
+nom.du ει | gen.du οῖν | dat.du οῖν | acc.du ει | voc.du ει
+nom.pl η | gen.pl ῶν | dat.pl εσῐ(ν) | acc.pl η | voc.pl η
+"""
+
+[pattern.s-mf]
+# 3rd declension masculine/feminine σ-stems: τριήρης τριήρους, Σωκράτης
+cells = """
+nom.sg ης | gen.sg ου*ς | dat.sg ει | acc.sg η | voc.sg ες!r
+nom.du ει | gen.du οιν | dat.du οιν | acc.du ει | voc.du ει
+nom.pl ει*ς | gen.pl ων | dat.pl εσῐ(ν) | acc.pl ει*ς | voc.pl ει*ς
+"""
+
+[pattern.i-ews]
+# 3rd declension ι-stems: πόλις πόλεως (ω̆: counts short for accent)
+cells = """
+nom.sg ῐς | gen.sg εω̆ς | dat.sg ει | acc.sg ῐν | voc.sg ῐ
+nom.du ει | gen.du εοιν | dat.du εοιν | acc.du ει | voc.du ει
+nom.pl ει*ς | gen.pl εω̆ν | dat.pl εσῐ(ν) | acc.pl ει*ς | voc.pl ει*ς
+"""
+
+[pattern.u-ews]
+# 3rd declension υ-stems with genitive -εως: πῆχυς πήχεως
+cells = """
+nom.sg ῠς | gen.sg εω̆ς | dat.sg ει | acc.sg ῠν | voc.sg ῠ
+nom.du ει | gen.du εοιν | dat.du εοιν | acc.du ει | voc.du ει
+nom.pl ει*ς | gen.pl εω̆ν | dat.pl εσῐ(ν) | acc.pl ει*ς | voc.pl ει*ς
+"""
+
+[pattern.eu]
+# 3rd declension ευ-stems: βασιλεύς βασιλέως (all accents fixed)
+cells = """
+nom.sg εύς | gen.sg έως | dat.sg εῖ | acc.sg έᾱ | voc.sg εῦ
+nom.du ῆ | gen.du έοιν | dat.du έοιν | acc.du ῆ | voc.du ῆ
+nom.pl ῆς/εῖς | gen.pl έων | dat.pl εῦσῐ(ν) | acc.pl έᾱς | voc.pl ῆς/εῖς
+"""
+
+# --- Adjectives (gender.case.number) ---------------------------------------
+
+[pattern.adj-o-eta]
+# 1st/2nd declension adjective, feminine in -η: σοφός σοφή σοφόν.
+# The feminine genitive plural follows the masculine accent (no fixed -ῶν).
+cells = """
+m.nom.sg ος | m.gen.sg ου*^ | m.dat.sg ῳ^ | m.acc.sg ον | m.voc.sg ε
+m.nom.du ω | m.gen.du οιν^ | m.dat.du οιν^ | m.acc.du ω | m.voc.du ω
+m.nom.pl οι | m.gen.pl ων^ | m.dat.pl οις^ | m.acc.pl ου*ς | m.voc.pl οι
+f.nom.sg η | f.gen.sg ης^ | f.dat.sg ῃ^ | f.acc.sg ην | f.voc.sg η
+f.nom.du ᾱ | f.gen.du αιν^ | f.dat.du αιν^ | f.acc.du ᾱ | f.voc.du ᾱ
+f.nom.pl αι | f.gen.pl ων^ | f.dat.pl αις^ | f.acc.pl ᾱς | f.voc.pl αι
+n.nom.sg ον | n.gen.sg ου*^ | n.dat.sg ῳ^ | n.acc.sg ον | n.voc.sg ον
+n.nom.du ω | n.gen.du οιν^ | n.dat.du οιν^ | n.acc.du ω | n.voc.du ω
+n.nom.pl ᾰ | n.gen.pl ων^ | n.dat.pl οις^ | n.acc.pl ᾰ | n.voc.pl ᾰ
+"""
+
+[pattern.adj-o-alpha]
+# 1st/2nd declension adjective, feminine in -ᾱ (after ε ι ρ): δίκαιος δικαίᾱ
+cells = """
+m.nom.sg ος | m.gen.sg ου*^ | m.dat.sg ῳ^ | m.acc.sg ον | m.voc.sg ε
+m.nom.du ω | m.gen.du οιν^ | m.dat.du οιν^ | m.acc.du ω | m.voc.du ω
+m.nom.pl οι | m.gen.pl ων^ | m.dat.pl οις^ | m.acc.pl ου*ς | m.voc.pl οι
+f.nom.sg ᾱ | f.gen.sg ᾱς^ | f.dat.sg ᾳ^ | f.acc.sg ᾱν | f.voc.sg ᾱ
+f.nom.du ᾱ | f.gen.du αιν^ | f.dat.du αιν^ | f.acc.du ᾱ | f.voc.du ᾱ
+f.nom.pl αι | f.gen.pl ων^ | f.dat.pl αις^ | f.acc.pl ᾱς | f.voc.pl αι
+n.nom.sg ον | n.gen.sg ου*^ | n.dat.sg ῳ^ | n.acc.sg ον | n.voc.sg ον
+n.nom.du ω | n.gen.du οιν^ | n.dat.du οιν^ | n.acc.du ω | n.voc.du ω
+n.nom.pl ᾰ | n.gen.pl ων^ | n.dat.pl οις^ | n.acc.pl ᾰ | n.voc.pl ᾰ
+"""
+
+[pattern.adj-o-2]
+# 2nd declension adjective of two endings: ἄδικος ἄδικον
+cells = """
+m.nom.sg ος | m.gen.sg ου*^ | m.dat.sg ῳ^ | m.acc.sg ον | m.voc.sg ε
+m.nom.du ω | m.gen.du οιν^ | m.dat.du οιν^ | m.acc.du ω | m.voc.du ω
+m.nom.pl οι | m.gen.pl ων^ | m.dat.pl οις^ | m.acc.pl ου*ς | m.voc.pl οι
+f.nom.sg ος | f.gen.sg ου*^ | f.dat.sg ῳ^ | f.acc.sg ον | f.voc.sg ε
+f.nom.du ω | f.gen.du οιν^ | f.dat.du οιν^ | f.acc.du ω | f.voc.du ω
+f.nom.pl οι | f.gen.pl ων^ | f.dat.pl οις^ | f.acc.pl ου*ς | f.voc.pl οι
+n.nom.sg ον | n.gen.sg ου*^ | n.dat.sg ῳ^ | n.acc.sg ον | n.voc.sg ον
+n.nom.du ω | n.gen.du οιν^ | n.dat.du οιν^ | n.acc.du ω | n.voc.du ω
+n.nom.pl ᾰ | n.gen.pl ων^ | n.dat.pl οις^ | n.acc.pl ᾰ | n.voc.pl ᾰ
+"""
+
+[pattern.adj-es]
+# 3rd declension adjective in -ης -ες: ἀληθής ἀληθές (stem without -ης)
+cells = """
+m.nom.sg ης | m.gen.sg ου*ς^ | m.dat.sg ει^ | m.acc.sg η^ | m.voc.sg ες!r
+m.nom.du ει^ | m.gen.du οιν^ | m.dat.du οιν^ | m.acc.du ει^ | m.voc.du ει^
+m.nom.pl ει*ς^ | m.gen.pl ων^ | m.dat.pl εσῐ(ν)^ | m.acc.pl ει*ς^ | m.voc.pl ει*ς^
+f.nom.sg ης | f.gen.sg ου*ς^ | f.dat.sg ει^ | f.acc.sg η^ | f.voc.sg ες!r
+f.nom.du ει^ | f.gen.du οιν^ | f.dat.du οιν^ | f.acc.du ει^ | f.voc.du ει^
+f.nom.pl ει*ς^ | f.gen.pl ων^ | f.dat.pl εσῐ(ν)^ | f.acc.pl ει*ς^ | f.voc.pl ει*ς^
+n.nom.sg ες!r | n.gen.sg ου*ς^ | n.dat.sg ει^ | n.acc.sg ες!r | n.voc.sg ες!r
+n.nom.du ει^ | n.gen.du οιν^ | n.dat.du οιν^ | n.acc.du ει^ | n.voc.du ει^
+n.nom.pl η^ | n.gen.pl ων^ | n.dat.pl εσῐ(ν)^ | n.acc.pl η^ | n.voc.pl η^
+"""
+
+[pattern.adj-on]
+# 3rd declension adjective in -ων -ον: εὐδαίμων εὔδαιμον (stem without -ων)
+cells = """
+m.nom.sg ων | m.gen.sg ονος | m.dat.sg ονῐ | m.acc.sg ονᾰ | m.voc.sg ον!r
+m.nom.du ονε | m.gen.du ονοιν | m.dat.du ονοιν | m.acc.du ονε | m.voc.du ονε
+m.nom.pl ονες | m.gen.pl ονων | m.dat.pl οσῐ(ν) | m.acc.pl ονᾰς | m.voc.pl ονες
+f.nom.sg ων | f.gen.sg ονος | f.dat.sg ονῐ | f.acc.sg ονᾰ | f.voc.sg ον!r
+f.nom.du ονε | f.gen.du ονοιν | f.dat.du ονοιν | f.acc.du ονε | f.voc.du ονε
+f.nom.pl ονες | f.gen.pl ονων | f.dat.pl οσῐ(ν) | f.acc.pl ονᾰς | f.voc.pl ονες
+n.nom.sg ον!r | n.gen.sg ονος | n.dat.sg ονῐ | n.acc.sg ον!r | n.voc.sg ον!r
+n.nom.du ονε | n.gen.du ονοιν | n.dat.du ονοιν | n.acc.du ονε | n.voc.du ονε
+n.nom.pl ονᾰ | n.gen.pl ονων | n.dat.pl οσῐ(ν) | n.acc.pl ονᾰ | n.voc.pl ονᾰ
+"""
+
+[pattern.adj-comp-on]
+# Comparatives in -(ί)ων: βελτίων βέλτιον, with Attic short forms (βελτίω, βελτίους)
+cells = """
+m.nom.sg ων | m.gen.sg ονος | m.dat.sg ονῐ | m.acc.sg ονᾰ/ω | m.voc.sg ον!r
+m.nom.du ονε | m.gen.du ονοιν | m.dat.du ονοιν | m.acc.du ονε | m.voc.du ονε
+m.nom.pl ονες/ου*ς | m.gen.pl ονων | m.dat.pl οσῐ(ν) | m.acc.pl ονᾰς/ου*ς | m.voc.pl ονες/ου*ς
+f.nom.sg ων | f.gen.sg ονος | f.dat.sg ονῐ | f.acc.sg ονᾰ/ω | f.voc.sg ον!r
+f.nom.du ονε | f.gen.du ονοιν | f.dat.du ονοιν | f.acc.du ονε | f.voc.du ονε
+f.nom.pl ονες/ου*ς | f.gen.pl ονων | f.dat.pl οσῐ(ν) | f.acc.pl ονᾰς/ου*ς | f.voc.pl ονες/ου*ς
+n.nom.sg ον!r | n.gen.sg ονος | n.dat.sg ονῐ | n.acc.sg ον!r | n.voc.sg ον!r
+n.nom.du ονε | n.gen.du ονοιν | n.dat.du ονοιν | n.acc.du ονε | n.voc.du ονε
+n.nom.pl ονᾰ/ω | n.gen.pl ονων | n.dat.pl οσῐ(ν) | n.acc.pl ονᾰ/ω | n.voc.pl ονᾰ/ω
+"""
+
+# --- Participles (stem + verb-set prefix + these endings) -------------------
+
+[pattern.part-ont]
+# -ων -ουσα -ον: present and future active (accent persistent from masc. nom.)
+cells = """
+m.nom.sg ων | m.gen.sg οντος | m.dat.sg οντῐ | m.acc.sg οντᾰ | m.voc.sg ων
+m.nom.du οντε | m.gen.du οντοιν | m.dat.du οντοιν | m.acc.du οντε | m.voc.du οντε
+m.nom.pl οντες | m.gen.pl οντων | m.dat.pl ου*σῐ(ν) | m.acc.pl οντᾰς | m.voc.pl οντες
+f.nom.sg ου*σᾰ | f.gen.sg ου*σης | f.dat.sg ου*σῃ | f.acc.sg ου*σᾰν | f.voc.sg ου*σᾰ
+f.nom.du ου*σᾱ | f.gen.du ου*σαιν | f.dat.du ου*σαιν | f.acc.du ου*σᾱ | f.voc.du ου*σᾱ
+f.nom.pl ου*σαι | f.gen.pl ουσῶν | f.dat.pl ου*σαις | f.acc.pl ου*σᾱς | f.voc.pl ου*σαι
+n.nom.sg ον | n.gen.sg οντος | n.dat.sg οντῐ | n.acc.sg ον | n.voc.sg ον
+n.nom.du οντε | n.gen.du οντοιν | n.dat.du οντοιν | n.acc.du οντε | n.voc.du οντε
+n.nom.pl οντᾰ | n.gen.pl οντων | n.dat.pl ου*σῐ(ν) | n.acc.pl οντᾰ | n.voc.pl οντᾰ
+"""
+
+[pattern.part-ont-ult]
+# -ών -οῦσα -όν: second aorist active (accent fixed on the ending)
+cells = """
+m.nom.sg ών | m.gen.sg όντος | m.dat.sg όντῐ | m.acc.sg όντᾰ | m.voc.sg ών
+m.nom.du όντε | m.gen.du όντοιν | m.dat.du όντοιν | m.acc.du όντε | m.voc.du όντε
+m.nom.pl όντες | m.gen.pl όντων | m.dat.pl οῦσῐ(ν) | m.acc.pl όντᾰς | m.voc.pl όντες
+f.nom.sg οῦσᾰ | f.gen.sg ούσης | f.dat.sg ούσῃ | f.acc.sg οῦσᾰν | f.voc.sg οῦσᾰ
+f.nom.du ούσᾱ | f.gen.du ούσαιν | f.dat.du ούσαιν | f.acc.du ούσᾱ | f.voc.du ούσᾱ
+f.nom.pl οῦσαι | f.gen.pl ουσῶν | f.dat.pl ούσαις | f.acc.pl ούσᾱς | f.voc.pl οῦσαι
+n.nom.sg όν | n.gen.sg όντος | n.dat.sg όντῐ | n.acc.sg όν | n.voc.sg όν
+n.nom.du όντε | n.gen.du όντοιν | n.dat.du όντοιν | n.acc.du όντε | n.voc.du όντε
+n.nom.pl όντᾰ | n.gen.pl όντων | n.dat.pl οῦσῐ(ν) | n.acc.pl όντᾰ | n.voc.pl όντᾰ
+"""
+
+[pattern.part-ant]
+# -ᾱς -ᾱσα -ᾰν: first aorist active (accent persistent from masc. nom.)
+cells = """
+m.nom.sg ᾱς | m.gen.sg αντος | m.dat.sg αντῐ | m.acc.sg αντᾰ | m.voc.sg ᾱς
+m.nom.du αντε | m.gen.du αντοιν | m.dat.du αντοιν | m.acc.du αντε | m.voc.du αντε
+m.nom.pl αντες | m.gen.pl αντων | m.dat.pl ᾱσῐ(ν) | m.acc.pl αντᾰς | m.voc.pl αντες
+f.nom.sg ᾱσᾰ | f.gen.sg ᾱσης | f.dat.sg ᾱσῃ | f.acc.sg ᾱσᾰν | f.voc.sg ᾱσᾰ
+f.nom.du ᾱσᾱ | f.gen.du ᾱσαιν | f.dat.du ᾱσαιν | f.acc.du ᾱσᾱ | f.voc.du ᾱσᾱ
+f.nom.pl ᾱσαι | f.gen.pl ᾱσῶν | f.dat.pl ᾱσαις | f.acc.pl ᾱσᾱς | f.voc.pl ᾱσαι
+n.nom.sg ᾰν | n.gen.sg αντος | n.dat.sg αντῐ | n.acc.sg ᾰν | n.voc.sg ᾰν
+n.nom.du αντε | n.gen.du αντοιν | n.dat.du αντοιν | n.acc.du αντε | n.voc.du αντε
+n.nom.pl αντᾰ | n.gen.pl αντων | n.dat.pl ᾱσῐ(ν) | n.acc.pl αντᾰ | n.voc.pl αντᾰ
+"""
+
+[pattern.part-ent]
+# -είς -εῖσα -έν: aorist passive (accent fixed)
+cells = """
+m.nom.sg είς | m.gen.sg έντος | m.dat.sg έντῐ | m.acc.sg έντᾰ | m.voc.sg είς
+m.nom.du έντε | m.gen.du έντοιν | m.dat.du έντοιν | m.acc.du έντε | m.voc.du έντε
+m.nom.pl έντες | m.gen.pl έντων | m.dat.pl εῖσῐ(ν) | m.acc.pl έντᾰς | m.voc.pl έντες
+f.nom.sg εῖσᾰ | f.gen.sg είσης | f.dat.sg είσῃ | f.acc.sg εῖσᾰν | f.voc.sg εῖσᾰ
+f.nom.du είσᾱ | f.gen.du είσαιν | f.dat.du είσαιν | f.acc.du είσᾱ | f.voc.du είσᾱ
+f.nom.pl εῖσαι | f.gen.pl εισῶν | f.dat.pl είσαις | f.acc.pl είσᾱς | f.voc.pl εῖσαι
+n.nom.sg έν | n.gen.sg έντος | n.dat.sg έντῐ | n.acc.sg έν | n.voc.sg έν
+n.nom.du έντε | n.gen.du έντοιν | n.dat.du έντοιν | n.acc.du έντε | n.voc.du έντε
+n.nom.pl έντᾰ | n.gen.pl έντων | n.dat.pl εῖσῐ(ν) | n.acc.pl έντᾰ | n.voc.pl έντᾰ
+"""
+
+[pattern.part-ot]
+# -ώς -υῖα -ός: perfect active (accent fixed)
+cells = """
+m.nom.sg ώς | m.gen.sg ότος | m.dat.sg ότῐ | m.acc.sg ότᾰ | m.voc.sg ώς
+m.nom.du ότε | m.gen.du ότοιν | m.dat.du ότοιν | m.acc.du ότε | m.voc.du ότε
+m.nom.pl ότες | m.gen.pl ότων | m.dat.pl όσῐ(ν) | m.acc.pl ότᾰς | m.voc.pl ότες
+f.nom.sg υῖᾰ | f.gen.sg υίᾱς | f.dat.sg υίᾳ | f.acc.sg υῖᾰν | f.voc.sg υῖᾰ
+f.nom.du υίᾱ | f.gen.du υίαιν | f.dat.du υίαιν | f.acc.du υίᾱ | f.voc.du υίᾱ
+f.nom.pl υῖαι | f.gen.pl υιῶν | f.dat.pl υίαις | f.acc.pl υίᾱς | f.voc.pl υῖαι
+n.nom.sg ός | n.gen.sg ότος | n.dat.sg ότῐ | n.acc.sg ός | n.voc.sg ός
+n.nom.du ότε | n.gen.du ότοιν | n.dat.du ότοιν | n.acc.du ότε | n.voc.du ότε
+n.nom.pl ότᾰ | n.gen.pl ότων | n.dat.pl όσῐ(ν) | n.acc.pl ότᾰ | n.voc.pl ότᾰ
+"""
+
+[pattern.part-ount]
+# -ούς -οῦσα -όν: present active of δίδωμι-type verbs (accent fixed)
+cells = """
+m.nom.sg ούς | m.gen.sg όντος | m.dat.sg όντῐ | m.acc.sg όντᾰ | m.voc.sg ούς
+m.nom.du όντε | m.gen.du όντοιν | m.dat.du όντοιν | m.acc.du όντε | m.voc.du όντε
+m.nom.pl όντες | m.gen.pl όντων | m.dat.pl οῦσῐ(ν) | m.acc.pl όντᾰς | m.voc.pl όντες
+f.nom.sg οῦσᾰ | f.gen.sg ούσης | f.dat.sg ούσῃ | f.acc.sg οῦσᾰν | f.voc.sg οῦσᾰ
+f.nom.du ούσᾱ | f.gen.du ούσαιν | f.dat.du ούσαιν | f.acc.du ούσᾱ | f.voc.du ούσᾱ
+f.nom.pl οῦσαι | f.gen.pl ουσῶν | f.dat.pl ούσαις | f.acc.pl ούσᾱς | f.voc.pl οῦσαι
+n.nom.sg όν | n.gen.sg όντος | n.dat.sg όντῐ | n.acc.sg όν | n.voc.sg όν
+n.nom.du όντε | n.gen.du όντοιν | n.dat.du όντοιν | n.acc.du όντε | n.voc.du όντε
+n.nom.pl όντᾰ | n.gen.pl όντων | n.dat.pl οῦσῐ(ν) | n.acc.pl όντᾰ | n.voc.pl όντᾰ
+"""
+
+[pattern.part-unt]
+# -ύς -ῦσα -ύν: present active of δείκνυμι-type verbs (accent fixed)
+cells = """
+m.nom.sg ύς | m.gen.sg ύντος | m.dat.sg ύντῐ | m.acc.sg ύντᾰ | m.voc.sg ύς
+m.nom.du ύντε | m.gen.du ύντοιν | m.dat.du ύντοιν | m.acc.du ύντε | m.voc.du ύντε
+m.nom.pl ύντες | m.gen.pl ύντων | m.dat.pl ῦσῐ(ν) | m.acc.pl ύντᾰς | m.voc.pl ύντες
+f.nom.sg ῦσᾰ | f.gen.sg ύσης | f.dat.sg ύσῃ | f.acc.sg ῦσᾰν | f.voc.sg ῦσᾰ
+f.nom.du ύσᾱ | f.gen.du ύσαιν | f.dat.du ύσαιν | f.acc.du ύσᾱ | f.voc.du ύσᾱ
+f.nom.pl ῦσαι | f.gen.pl υσῶν | f.dat.pl ύσαις | f.acc.pl ύσᾱς | f.voc.pl ῦσαι
+n.nom.sg ύν | n.gen.sg ύντος | n.dat.sg ύντῐ | n.acc.sg ύν | n.voc.sg ύν
+n.nom.du ύντε | n.gen.du ύντοιν | n.dat.du ύντοιν | n.acc.du ύντε | n.voc.du ύντε
+n.nom.pl ύντᾰ | n.gen.pl ύντων | n.dat.pl ῦσῐ(ν) | n.acc.pl ύντᾰ | n.voc.pl ύντᾰ
+"""
+
+[pattern.part-ant-ult]
+# -άς -ᾶσα -άν: present active of ἵστημι-type verbs and athematic aorists (fixed)
+cells = """
+m.nom.sg άς | m.gen.sg άντος | m.dat.sg άντῐ | m.acc.sg άντᾰ | m.voc.sg άς
+m.nom.du άντε | m.gen.du άντοιν | m.dat.du άντοιν | m.acc.du άντε | m.voc.du άντε
+m.nom.pl άντες | m.gen.pl άντων | m.dat.pl ᾶσῐ(ν) | m.acc.pl άντᾰς | m.voc.pl άντες
+f.nom.sg ᾶσᾰ | f.gen.sg άσης | f.dat.sg άσῃ | f.acc.sg ᾶσᾰν | f.voc.sg ᾶσᾰ
+f.nom.du άσᾱ | f.gen.du άσαιν | f.dat.du άσαιν | f.acc.du άσᾱ | f.voc.du άσᾱ
+f.nom.pl ᾶσαι | f.gen.pl ασῶν | f.dat.pl άσαις | f.acc.pl άσᾱς | f.voc.pl ᾶσαι
+n.nom.sg άν | n.gen.sg άντος | n.dat.sg άντῐ | n.acc.sg άν | n.voc.sg άν
+n.nom.du άντε | n.gen.du άντοιν | n.dat.du άντοιν | n.acc.du άντε | n.voc.du άντε
+n.nom.pl άντᾰ | n.gen.pl άντων | n.dat.pl ᾶσῐ(ν) | n.acc.pl άντᾰ | n.voc.pl άντᾰ
+"""
+
+[pattern.adj-u]
+# 3rd/1st declension adjective in -ύς -εῖα -ύ: ἡδύς ἡδεῖα ἡδύ (stem without -υς)
+cells = """
+m.nom.sg υς | m.gen.sg εος | m.dat.sg ει^ | m.acc.sg υν | m.voc.sg υ
+m.nom.du εε | m.gen.du εοιν | m.dat.du εοιν | m.acc.du εε | m.voc.du εε
+m.nom.pl ει*ς^ | m.gen.pl εων | m.dat.pl εσῐ(ν) | m.acc.pl ει*ς^ | m.voc.pl ει*ς^
+f.nom.sg ειᾰ | f.gen.sg ειᾱς | f.dat.sg ειᾳ | f.acc.sg ειᾰν | f.voc.sg ειᾰ
+f.nom.du ειᾱ | f.gen.du ειαιν | f.dat.du ειαιν | f.acc.du ειᾱ | f.voc.du ειᾱ
+f.nom.pl ειαι | f.gen.pl ειῶν | f.dat.pl ειαις | f.acc.pl ειᾱς | f.voc.pl ειαι
+n.nom.sg υ | n.gen.sg εος | n.dat.sg ει^ | n.acc.sg υ | n.voc.sg υ
+n.nom.du εε | n.gen.du εοιν | n.dat.du εοιν | n.acc.du εε | n.voc.du εε
+n.nom.pl εᾰ | n.gen.pl εων | n.dat.pl εσῐ(ν) | n.acc.pl εᾰ | n.voc.pl εᾰ
+"""

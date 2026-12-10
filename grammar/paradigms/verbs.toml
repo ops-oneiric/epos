@@ -1,0 +1,762 @@
+# Verb endings (Attic), grouped by tense system.
+#
+# Each [[set]] belongs to a group; [class.*] maps Wiktionary conjugation
+# class codes to groups and stem slots ("group@slot"; default slot 0).
+# Endings follow the notation in nominal.toml. Tag letters follow the AGLDT
+# scheme: tense p i f a r l t; mood i s o m n p; voice a m p e (e =
+# middle/passive).
+#
+# accent: recessive | penult | persistent-recessive | persistent-penult
+#   (an accent written in an ending is fixed and wins)
+# opt_long: final -οι/-αι count long (optative)
+# sandhi: join stem-final consonants to the ending (perfect middle)
+# part: participle; `pattern` names a nominal pattern and `prefix` is the
+#   part of the ending before the pattern (e.g. "ομεν" + "ος")
+
+# --- Present system (thematic) ---------------------------------------------
+
+[[set]]
+group = "present"
+id = "pres.ind.act"
+tense = "p"
+mood = "i"
+voice = "a"
+accent = "recessive"
+cells = "1sg ω | 2sg εις | 3sg ει | 2du ετον | 3du ετον | 1pl ομεν | 2pl ετε | 3pl ου*σῐ(ν)"
+
+[[set]]
+group = "present"
+id = "pres.ind.mp"
+tense = "p"
+mood = "i"
+voice = "e"
+accent = "recessive"
+cells = "1sg ομαι | 2sg ῃ/ει | 3sg εται | 2du εσθον | 3du εσθον | 1pl ομεθᾰ | 2pl εσθε | 3pl ονται"
+
+[[set]]
+group = "present"
+id = "pres.subj.act"
+tense = "p"
+mood = "s"
+voice = "a"
+accent = "recessive"
+cells = "1sg ω | 2sg ῃς | 3sg ῃ | 2du ητον | 3du ητον | 1pl ωμεν | 2pl ητε | 3pl ωσῐ(ν)"
+
+[[set]]
+group = "present"
+id = "pres.subj.mp"
+tense = "p"
+mood = "s"
+voice = "e"
+accent = "recessive"
+cells = "1sg ωμαι | 2sg ῃ | 3sg ηται | 2du ησθον | 3du ησθον | 1pl ωμεθᾰ | 2pl ησθε | 3pl ωνται"
+
+[[set]]
+group = "present-opt"
+id = "pres.opt.act"
+tense = "p"
+mood = "o"
+voice = "a"
+accent = "recessive"
+opt_long = true
+cells = "1sg οιμῐ | 2sg οις | 3sg οι | 2du οιτον | 3du οιτην | 1pl οιμεν | 2pl οιτε | 3pl οιεν"
+
+[[set]]
+group = "present-opt-contract"
+id = "pres.opt.act"
+tense = "p"
+mood = "o"
+voice = "a"
+accent = "recessive"
+opt_long = true
+cells = "1sg οιην/οιμῐ | 2sg οιης/οις | 3sg οιη/οι | 2du οιτον | 3du οιτην | 1pl οιμεν/οιημεν | 2pl οιτε/οιητε | 3pl οιεν/οιησᾰν"
+
+[[set]]
+group = ["present-opt", "present-opt-contract"]
+id = "pres.opt.mp"
+tense = "p"
+mood = "o"
+voice = "e"
+accent = "recessive"
+opt_long = true
+cells = "1sg οιμην | 2sg οιο | 3sg οιτο | 2du οισθον | 3du οισθην | 1pl οιμεθᾰ | 2pl οισθε | 3pl οιντο"
+
+[[set]]
+group = "present"
+id = "pres.imp.act"
+tense = "p"
+mood = "m"
+voice = "a"
+accent = "recessive"
+cells = "2sg ε | 3sg ετω | 2du ετον | 3du ετων | 2pl ετε | 3pl οντων"
+
+[[set]]
+group = "present"
+id = "pres.imp.mp"
+tense = "p"
+mood = "m"
+voice = "e"
+accent = "recessive"
+cells = "2sg ου* | 3sg εσθω | 2du εσθον | 3du εσθων | 2pl εσθε | 3pl εσθων"
+
+[[set]]
+group = "present"
+id = "pres.inf.act"
+tense = "p"
+mood = "n"
+voice = "a"
+accent = "recessive"
+cells = "- ει*ν"
+
+[[set]]
+group = "present"
+id = "pres.inf.mp"
+tense = "p"
+mood = "n"
+voice = "e"
+accent = "recessive"
+cells = "- εσθαι"
+
+[[set]]
+group = "present"
+id = "pres.part.act"
+tense = "p"
+mood = "p"
+voice = "a"
+accent = "persistent-recessive"
+pattern = "part-ont"
+prefix = ""
+
+[[set]]
+group = "present"
+id = "pres.part.mp"
+tense = "p"
+mood = "p"
+voice = "e"
+accent = "persistent-recessive"
+pattern = "adj-o-eta"
+prefix = "ομεν"
+
+# --- Imperfect ---------------------------------------------------------------
+
+[[set]]
+group = "imperfect"
+id = "impf.ind.act"
+tense = "i"
+mood = "i"
+voice = "a"
+accent = "recessive"
+cells = "1sg ον | 2sg ες | 3sg ε(ν) | 2du ετον | 3du ετην | 1pl ομεν | 2pl ετε | 3pl ον"
+
+[[set]]
+group = "imperfect"
+id = "impf.ind.mp"
+tense = "i"
+mood = "i"
+voice = "e"
+accent = "recessive"
+cells = "1sg ομην | 2sg ου* | 3sg ετο | 2du εσθον | 3du εσθην | 1pl ομεθᾰ | 2pl εσθε | 3pl οντο"
+
+# --- Future (stem includes σ, or a contract future in ε) -------------------
+
+[[set]]
+group = "future"
+id = "fut.ind.act"
+tense = "f"
+mood = "i"
+voice = "a"
+accent = "recessive"
+cells = "1sg ω | 2sg εις | 3sg ει | 2du ετον | 3du ετον | 1pl ομεν | 2pl ετε | 3pl ου*σῐ(ν)"
+
+[[set]]
+group = "future"
+id = "fut.ind.mid"
+tense = "f"
+mood = "i"
+voice = "m"
+accent = "recessive"
+cells = "1sg ομαι | 2sg ῃ/ει | 3sg εται | 2du εσθον | 3du εσθον | 1pl ομεθᾰ | 2pl εσθε | 3pl ονται"
+
+[[set]]
+group = "future"
+id = "fut.opt.act"
+tense = "f"
+mood = "o"
+voice = "a"
+accent = "recessive"
+opt_long = true
+cells = "1sg οιμῐ | 2sg οις | 3sg οι | 2du οιτον | 3du οιτην | 1pl οιμεν | 2pl οιτε | 3pl οιεν"
+
+[[set]]
+group = "future"
+id = "fut.opt.mid"
+tense = "f"
+mood = "o"
+voice = "m"
+accent = "recessive"
+opt_long = true
+cells = "1sg οιμην | 2sg οιο | 3sg οιτο | 2du οισθον | 3du οισθην | 1pl οιμεθᾰ | 2pl οισθε | 3pl οιντο"
+
+[[set]]
+group = "future"
+id = "fut.inf.act"
+tense = "f"
+mood = "n"
+voice = "a"
+accent = "recessive"
+cells = "- ει*ν"
+
+[[set]]
+group = "future"
+id = "fut.inf.mid"
+tense = "f"
+mood = "n"
+voice = "m"
+accent = "recessive"
+cells = "- εσθαι"
+
+[[set]]
+group = "future"
+id = "fut.part.act"
+tense = "f"
+mood = "p"
+voice = "a"
+accent = "persistent-recessive"
+pattern = "part-ont"
+prefix = ""
+
+[[set]]
+group = "future"
+id = "fut.part.mid"
+tense = "f"
+mood = "p"
+voice = "m"
+accent = "persistent-recessive"
+pattern = "adj-o-eta"
+prefix = "ομεν"
+
+# --- Future passive (aorist passive stem + ησ) ------------------------------
+
+[[set]]
+group = "future-passive"
+id = "fut.ind.pass"
+tense = "f"
+mood = "i"
+voice = "p"
+accent = "recessive"
+cells = "1sg ησομαι | 2sg ησῃ/ησει | 3sg ησεται | 2du ησεσθον | 3du ησεσθον | 1pl ησομεθᾰ | 2pl ησεσθε | 3pl ησονται"
+
+[[set]]
+group = "future-passive"
+id = "fut.opt.pass"
+tense = "f"
+mood = "o"
+voice = "p"
+accent = "recessive"
+opt_long = true
+cells = "1sg ησοιμην | 2sg ησοιο | 3sg ησοιτο | 2du ησοισθον | 3du ησοισθην | 1pl ησοιμεθᾰ | 2pl ησοισθε | 3pl ησοιντο"
+
+[[set]]
+group = "future-passive"
+id = "fut.inf.pass"
+tense = "f"
+mood = "n"
+voice = "p"
+accent = "recessive"
+cells = "- ησεσθαι"
+
+[[set]]
+group = "future-passive"
+id = "fut.part.pass"
+tense = "f"
+mood = "p"
+voice = "p"
+accent = "persistent-recessive"
+pattern = "adj-o-eta"
+prefix = "ησομεν"
+
+# --- First aorist (stem includes σ/ψ/ξ, or a liquid stem) -------------------
+
+[[set]]
+group = "aorist1-ind"
+id = "aor.ind.act"
+tense = "a"
+mood = "i"
+voice = "a"
+accent = "recessive"
+cells = "1sg ᾰ | 2sg ᾰς | 3sg ε(ν) | 2du ᾰτον | 3du ᾰτην | 1pl ᾰμεν | 2pl ᾰτε | 3pl ᾰν"
+
+[[set]]
+group = "aorist1-ind"
+id = "aor.ind.mid"
+tense = "a"
+mood = "i"
+voice = "m"
+accent = "recessive"
+cells = "1sg ᾰμην | 2sg ω | 3sg ᾰτο | 2du ᾰσθον | 3du ᾰσθην | 1pl ᾰμεθᾰ | 2pl ᾰσθε | 3pl ᾰντο"
+
+[[set]]
+group = "aorist1"
+id = "aor.subj.act"
+tense = "a"
+mood = "s"
+voice = "a"
+accent = "recessive"
+cells = "1sg ω | 2sg ῃς | 3sg ῃ | 2du ητον | 3du ητον | 1pl ωμεν | 2pl ητε | 3pl ωσῐ(ν)"
+
+[[set]]
+group = "aorist1"
+id = "aor.subj.mid"
+tense = "a"
+mood = "s"
+voice = "m"
+accent = "recessive"
+cells = "1sg ωμαι | 2sg ῃ | 3sg ηται | 2du ησθον | 3du ησθον | 1pl ωμεθᾰ | 2pl ησθε | 3pl ωνται"
+
+[[set]]
+group = "aorist1"
+id = "aor.opt.act"
+tense = "a"
+mood = "o"
+voice = "a"
+accent = "recessive"
+opt_long = true
+cells = "1sg αιμῐ | 2sg αις/ειᾰς | 3sg αι/ειε(ν) | 2du αιτον | 3du αιτην | 1pl αιμεν | 2pl αιτε | 3pl αιεν/ειᾰν"
+
+[[set]]
+group = "aorist1"
+id = "aor.opt.mid"
+tense = "a"
+mood = "o"
+voice = "m"
+accent = "recessive"
+opt_long = true
+cells = "1sg αιμην | 2sg αιο | 3sg αιτο | 2du αισθον | 3du αισθην | 1pl αιμεθᾰ | 2pl αισθε | 3pl αιντο"
+
+[[set]]
+group = "aorist1"
+id = "aor.imp.act"
+tense = "a"
+mood = "m"
+voice = "a"
+accent = "recessive"
+cells = "2sg ον | 3sg ᾰτω | 2du ᾰτον | 3du ᾰτων | 2pl ᾰτε | 3pl ᾰντων"
+
+[[set]]
+group = "aorist1"
+id = "aor.imp.mid"
+tense = "a"
+mood = "m"
+voice = "m"
+accent = "recessive"
+cells = "2sg αι | 3sg ᾰσθω | 2du ᾰσθον | 3du ᾰσθων | 2pl ᾰσθε | 3pl ᾰσθων"
+
+[[set]]
+group = "aorist1"
+id = "aor.inf.act"
+tense = "a"
+mood = "n"
+voice = "a"
+accent = "penult"
+cells = "- αι"
+
+[[set]]
+group = "aorist1"
+id = "aor.inf.mid"
+tense = "a"
+mood = "n"
+voice = "m"
+accent = "recessive"
+cells = "- ᾰσθαι"
+
+[[set]]
+group = "aorist1"
+id = "aor.part.act"
+tense = "a"
+mood = "p"
+voice = "a"
+accent = "persistent-recessive"
+pattern = "part-ant"
+prefix = ""
+
+[[set]]
+group = "aorist1"
+id = "aor.part.mid"
+tense = "a"
+mood = "p"
+voice = "m"
+accent = "persistent-recessive"
+pattern = "adj-o-eta"
+prefix = "ᾰμεν"
+
+# --- Second (thematic) aorist -------------------------------------------------
+
+[[set]]
+group = "aorist2-ind"
+id = "aor.ind.act"
+tense = "a"
+mood = "i"
+voice = "a"
+accent = "recessive"
+cells = "1sg ον | 2sg ες | 3sg ε(ν) | 2du ετον | 3du ετην | 1pl ομεν | 2pl ετε | 3pl ον"
+
+[[set]]
+group = "aorist2-ind"
+id = "aor.ind.mid"
+tense = "a"
+mood = "i"
+voice = "m"
+accent = "recessive"
+cells = "1sg ομην | 2sg ου* | 3sg ετο | 2du εσθον | 3du εσθην | 1pl ομεθᾰ | 2pl εσθε | 3pl οντο"
+
+[[set]]
+group = "aorist2"
+id = "aor.subj.act"
+tense = "a"
+mood = "s"
+voice = "a"
+accent = "recessive"
+cells = "1sg ω | 2sg ῃς | 3sg ῃ | 2du ητον | 3du ητον | 1pl ωμεν | 2pl ητε | 3pl ωσῐ(ν)"
+
+[[set]]
+group = "aorist2"
+id = "aor.subj.mid"
+tense = "a"
+mood = "s"
+voice = "m"
+accent = "recessive"
+cells = "1sg ωμαι | 2sg ῃ | 3sg ηται | 2du ησθον | 3du ησθον | 1pl ωμεθᾰ | 2pl ησθε | 3pl ωνται"
+
+[[set]]
+group = "aorist2"
+id = "aor.opt.act"
+tense = "a"
+mood = "o"
+voice = "a"
+accent = "recessive"
+opt_long = true
+cells = "1sg οιμῐ | 2sg οις | 3sg οι | 2du οιτον | 3du οιτην | 1pl οιμεν | 2pl οιτε | 3pl οιεν"
+
+[[set]]
+group = "aorist2"
+id = "aor.opt.mid"
+tense = "a"
+mood = "o"
+voice = "m"
+accent = "recessive"
+opt_long = true
+cells = "1sg οιμην | 2sg οιο | 3sg οιτο | 2du οισθον | 3du οισθην | 1pl οιμεθᾰ | 2pl οισθε | 3pl οιντο"
+
+[[set]]
+group = "aorist2"
+id = "aor.imp.act"
+tense = "a"
+mood = "m"
+voice = "a"
+accent = "recessive"
+cells = "2sg ε | 3sg ετω | 2du ετον | 3du ετων | 2pl ετε | 3pl οντων"
+
+[[set]]
+group = "aorist2"
+id = "aor.imp.mid"
+tense = "a"
+mood = "m"
+voice = "m"
+accent = "recessive"
+cells = "2sg οῦ | 3sg εσθω | 2du εσθον | 3du εσθων | 2pl εσθε | 3pl εσθων"
+
+[[set]]
+group = "aorist2"
+id = "aor.inf.act"
+tense = "a"
+mood = "n"
+voice = "a"
+accent = "recessive"
+cells = "- εῖν"
+
+[[set]]
+group = "aorist2"
+id = "aor.inf.mid"
+tense = "a"
+mood = "n"
+voice = "m"
+accent = "recessive"
+cells = "- έσθαι"
+
+[[set]]
+group = "aorist2"
+id = "aor.part.act"
+tense = "a"
+mood = "p"
+voice = "a"
+accent = "persistent-recessive"
+pattern = "part-ont-ult"
+prefix = ""
+
+[[set]]
+group = "aorist2"
+id = "aor.part.mid"
+tense = "a"
+mood = "p"
+voice = "m"
+accent = "persistent-recessive"
+pattern = "adj-o-eta"
+prefix = "ομεν"
+
+# --- Aorist passive (stem includes θ for the first passive) ----------------
+
+[[set]]
+group = "aorist-pass-ind"
+id = "aor.ind.pass"
+tense = "a"
+mood = "i"
+voice = "p"
+accent = "recessive"
+cells = "1sg ην | 2sg ης | 3sg η | 2du ητον | 3du ητην | 1pl ημεν | 2pl ητε | 3pl ησᾰν"
+
+[[set]]
+group = "aorist-pass"
+id = "aor.subj.pass"
+tense = "a"
+mood = "s"
+voice = "p"
+accent = "recessive"
+cells = "1sg ῶ | 2sg ῇς | 3sg ῇ | 2du ῆτον | 3du ῆτον | 1pl ῶμεν | 2pl ῆτε | 3pl ῶσῐ(ν)"
+
+[[set]]
+group = "aorist-pass"
+id = "aor.opt.pass"
+tense = "a"
+mood = "o"
+voice = "p"
+accent = "recessive"
+opt_long = true
+cells = "1sg είην | 2sg είης | 3sg είη | 2du εῖτον/είητον | 3du είτην/ειήτην | 1pl εῖμεν/είημεν | 2pl εῖτε/είητε | 3pl εῖεν/είησᾰν"
+
+[[set]]
+group = "aorist-pass"
+id = "aor.imp.pass"
+tense = "a"
+mood = "m"
+voice = "p"
+accent = "recessive"
+# 2sg: -ητι after θ (Grassmann's law: λύθητι), -ηθι otherwise (γράφηθι)
+cells = "2sg ηθῐ | 3sg ητω | 2du ητον | 3du ητων | 2pl ητε | 3pl εντων"
+
+[[set]]
+group = "aorist-pass"
+id = "aor.inf.pass"
+tense = "a"
+mood = "n"
+voice = "p"
+accent = "recessive"
+cells = "- ῆναι"
+
+[[set]]
+group = "aorist-pass"
+id = "aor.part.pass"
+tense = "a"
+mood = "p"
+voice = "p"
+accent = "persistent-recessive"
+pattern = "part-ent"
+prefix = ""
+
+# --- Perfect and pluperfect -------------------------------------------------
+
+[[set]]
+group = "perfect-act"
+id = "perf.ind.act"
+tense = "r"
+mood = "i"
+voice = "a"
+accent = "recessive"
+cells = "1sg ᾰ | 2sg ᾰς | 3sg ε(ν) | 2du ᾰτον | 3du ᾰτον | 1pl ᾰμεν | 2pl ᾰτε | 3pl ᾱσῐ(ν)"
+
+[[set]]
+group = "perfect-act"
+id = "perf.inf.act"
+tense = "r"
+mood = "n"
+voice = "a"
+accent = "recessive"
+cells = "- έναι"
+
+[[set]]
+group = "perfect-act"
+id = "perf.part.act"
+tense = "r"
+mood = "p"
+voice = "a"
+accent = "persistent-recessive"
+pattern = "part-ot"
+prefix = ""
+
+[[set]]
+group = "perfect-mp"
+id = "perf.ind.mp"
+tense = "r"
+mood = "i"
+voice = "e"
+accent = "recessive"
+sandhi = true
+cells = "1sg μαι | 2sg σαι | 3sg ται | 2du σθον | 3du σθον | 1pl μεθᾰ | 2pl σθε | 3pl νται"
+
+[[set]]
+group = "perfect-mp"
+id = "perf.imp.mp"
+tense = "r"
+mood = "m"
+voice = "e"
+accent = "recessive"
+sandhi = true
+cells = "2sg σο | 3sg σθω | 2du σθον | 3du σθων | 2pl σθε | 3pl σθων"
+
+[[set]]
+group = "perfect-mp"
+id = "perf.inf.mp"
+tense = "r"
+mood = "n"
+voice = "e"
+accent = "penult"
+sandhi = true
+cells = "- σθαι"
+
+[[set]]
+group = "perfect-mp"
+id = "perf.part.mp"
+tense = "r"
+mood = "p"
+voice = "e"
+accent = "persistent-penult"
+sandhi = true
+pattern = "adj-o-eta"
+prefix = "μεν"
+
+[[set]]
+group = "pluperfect-act"
+id = "plup.ind.act"
+tense = "l"
+mood = "i"
+voice = "a"
+accent = "recessive"
+cells = "1sg η/ει*ν | 2sg ης/ει*ς | 3sg ει(ν) | 2du ετον | 3du ετην | 1pl εμεν/ει*μεν | 2pl ετε/ει*τε | 3pl εσᾰν/ει*σᾰν"
+
+[[set]]
+group = "pluperfect-mp"
+id = "plup.ind.mp"
+tense = "l"
+mood = "i"
+voice = "e"
+accent = "recessive"
+sandhi = true
+cells = "1sg μην | 2sg σο | 3sg το | 2du σθον | 3du σθην | 1pl μεθᾰ | 2pl σθε | 3pl ντο"
+
+[[set]]
+group = "future-perfect"
+id = "futperf.ind.mp"
+tense = "t"
+mood = "i"
+voice = "e"
+accent = "recessive"
+cells = "1sg ομαι | 2sg ῃ/ει | 3sg εται | 2du εσθον | 3du εσθον | 1pl ομεθᾰ | 2pl εσθε | 3pl ονται"
+
+[[set]]
+group = "future-perfect"
+id = "futperf.inf.mp"
+tense = "t"
+mood = "n"
+voice = "e"
+accent = "recessive"
+cells = "- εσθαι"
+
+[[set]]
+group = "future-perfect"
+id = "futperf.part.mp"
+tense = "t"
+mood = "p"
+voice = "e"
+accent = "persistent-recessive"
+pattern = "adj-o-eta"
+prefix = "ομεν"
+
+# --- Class codes (Wiktionary grc-conj) → groups ----------------------------
+# vowel: contract vowel added to the stem; contract: apply contraction.
+
+[class.pres]
+groups = ["present", "present-opt"]
+
+[class.pres-con-a]
+groups = ["present", "present-opt-contract"]
+vowel = "α"
+
+[class.pres-con-e]
+groups = ["present", "present-opt-contract"]
+vowel = "ε"
+
+[class.pres-con-o]
+groups = ["present", "present-opt-contract"]
+vowel = "ο"
+
+[class.pres-con-eta]
+# ζάω, χράομαι: η-contraction (ζῇς, ζῆν)
+groups = ["present", "present-opt-contract"]
+vowel = "η"
+
+[class.imperf]
+groups = ["imperfect"]
+
+[class.imperf-con-a]
+groups = ["imperfect"]
+vowel = "α"
+
+[class.imperf-con-e]
+groups = ["imperfect"]
+vowel = "ε"
+
+[class.imperf-con-o]
+groups = ["imperfect"]
+vowel = "ο"
+
+[class.imperf-con-eta]
+groups = ["imperfect"]
+vowel = "η"
+
+[class.fut]
+groups = ["future", "future-passive@1"]
+passive = ["future-passive@0"]
+
+[class.fut-ln]
+# liquid/nasal future: ε-contract (μενῶ, βαλῶ)
+groups = ["future", "future-passive@1"]
+vowel = "ε"
+passive = ["future-passive@0"]
+
+[class.fut-con-e]
+groups = ["future", "future-passive@1"]
+vowel = "ε"
+passive = ["future-passive@0"]
+
+[class.fut-con-a]
+groups = ["future", "future-passive@1"]
+vowel = "α"
+passive = ["future-passive@0"]
+
+[class.aor-1]
+groups = ["aorist1-ind@0", "aorist1@1", "aorist-pass-ind@2", "aorist-pass@3"]
+passive = ["aorist-pass-ind@0", "aorist-pass@1"]
+
+[class.aor-2]
+groups = ["aorist2-ind@0", "aorist2@1", "aorist-pass-ind@2", "aorist-pass@3"]
+passive = ["aorist-pass-ind@0", "aorist-pass@1"]
+
+[class.perf]
+groups = ["perfect-act@0", "perfect-mp@1"]
+mp = ["perfect-mp@0"]
+
+[class.plup]
+groups = ["pluperfect-act@0", "pluperfect-mp@1"]
+mp = ["pluperfect-mp@0"]
+
+[class.futp]
+groups = ["future-perfect"]

@@ -1,6 +1,6 @@
 # ADR-001: Morphology toolchain
 
-- **Status:** Accepted (M0 spike), to be reviewed at the end of M1
+- **Status:** Accepted (M0 spike); reviewed and confirmed at the end of M1 (see ADR-002)
 - **Date:** 2026-12-10
 - **Context:** plan §7 (Phase A), §10.1, §11
 
@@ -45,3 +45,7 @@ input word ─► normalise ─► fold ─► lookup ─► candidate forms ─
 2. **Endings live in Rust tables for the spike.** They move to data files under `grammar/` in M1 (ADR-003 covers the rule DSL), so you can review and edit them without reading Rust.
 3. **Scope not yet covered:** consonant-stem futures and aorists (γράψω, ἔπεμψα), temporal augment, reduplication, athematic verbs, 1st and 3rd declension, the optative (whose final -αι/-οι counts long), enclitic accent and sentence-level grave. All are M1 work.
 4. **Toolkit escape hatch.** If M1 shows rules that would be much cleaner as two-level rewrite rules, foma can be used **at build time only** to produce the form list. Its output is data, so nothing from foma ships in the app.
+
+## Review at the end of M1
+
+The approach held at full scale. With 24k lexemes (Wiktionary, Attic only), generation produces 2.07M entries under 1.06M folded keys, and the FST is **578 KB**. Risk 1 (map size) did not materialise for the key map, because compound verbs are separate Wiktionary lemmas and are generated whole. The per-entry data (tag, lemma, morphemes) is what needs packing in M2. Risk 2 is resolved: endings now live in `grammar/paradigms/*.toml`. The scope items in risk 3 are covered, except the synthetic perfect subjunctive/optative and enclitic accent in context (see ADR-002). foma was not needed.

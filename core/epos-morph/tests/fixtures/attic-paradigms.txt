@@ -1,0 +1,401 @@
+# Golden Attic paradigms, written from the grammar tables (Smyth §§ 212–
+# 383, 657–770), not from the generator's output.
+#
+#   @ lemma  tag-prefix        starts a block
+#   key  form[/form…]           one cell; "(ν)" expands to both variants
+#
+# The cell's tag is the prefix joined to the key ("." after a verb prefix,
+# " " after a part of speech). Each cell must match exactly: no form missing,
+# none extra.
+
+@ λύω pres.ind.act
+1sg λύω
+2sg λύεις
+3sg λύει
+1pl λύομεν
+2pl λύετε
+3pl λύουσι(ν)
+
+@ λύω pres.ind.mp
+1sg λύομαι
+2sg λύῃ/λύει
+3sg λύεται
+1pl λυόμεθα
+2pl λύεσθε
+3pl λύονται
+
+@ λύω impf.ind.act
+1sg ἔλυον
+2sg ἔλυες
+3sg ἔλυε(ν)
+1pl ἐλύομεν
+2pl ἐλύετε
+3pl ἔλυον
+
+@ λύω aor.ind.act
+1sg ἔλυσα
+2sg ἔλυσας
+3sg ἔλυσε(ν)
+1pl ἐλύσαμεν
+2pl ἐλύσατε
+3pl ἔλυσαν
+
+@ λύω aor.ind.pass
+1sg ἐλύθην
+2sg ἐλύθης
+3sg ἐλύθη
+1pl ἐλύθημεν
+2pl ἐλύθητε
+3pl ἐλύθησαν
+
+@ λύω perf.ind.act
+1sg λέλυκα
+2sg λέλυκας
+3sg λέλυκε(ν)
+1pl λελύκαμεν
+2pl λελύκατε
+3pl λελύκασι(ν)
+
+@ λύω perf.ind.mp
+1sg λέλυμαι
+2sg λέλυσαι
+3sg λέλυται
+1pl λελύμεθα
+2pl λέλυσθε
+3pl λέλυνται
+
+@ λύω pres.subj.act
+1sg λύω
+2sg λύῃς
+3sg λύῃ
+1pl λύωμεν
+2pl λύητε
+3pl λύωσι(ν)
+
+@ λύω pres.opt.act
+1sg λύοιμι
+2sg λύοις
+3sg λύοι
+1pl λύοιμεν
+2pl λύοιτε
+3pl λύοιεν
+
+@ λύω pres.imp.act
+2sg λῦε
+3sg λυέτω
+2pl λύετε
+3pl λυόντων
+
+@ λύω pres.part.act
+nom.sg.m λύων
+gen.sg.m λύοντος
+dat.pl.m λύουσι(ν)
+nom.sg.f λύουσα
+gen.pl.f λυουσῶν
+nom.sg.n λῦον
+nom.pl.n λύοντα
+
+@ λύω -
+pres.inf.act λύειν
+pres.inf.mp λύεσθαι
+fut.inf.act λύσειν
+aor.inf.act λῦσαι
+aor.inf.pass λυθῆναι
+perf.inf.act λελυκέναι
+perf.inf.mp λελύσθαι
+
+@ τιμάω pres.ind.act
+1sg τιμῶ
+2sg τιμᾷς
+3sg τιμᾷ
+1pl τιμῶμεν
+2pl τιμᾶτε
+3pl τιμῶσι(ν)
+
+@ τιμάω impf.ind.act
+1sg ἐτίμων
+2sg ἐτίμας
+3sg ἐτίμα
+1pl ἐτιμῶμεν
+2pl ἐτιμᾶτε
+3pl ἐτίμων
+
+@ ποιέω pres.ind.act
+1sg ποιῶ
+2sg ποιεῖς
+3sg ποιεῖ
+1pl ποιοῦμεν
+2pl ποιεῖτε
+3pl ποιοῦσι(ν)
+
+@ ποιέω impf.ind.act
+1sg ἐποίουν
+2sg ἐποίεις
+3sg ἐποίει
+1pl ἐποιοῦμεν
+2pl ἐποιεῖτε
+3pl ἐποίουν
+
+@ δηλόω pres.ind.act
+1sg δηλῶ
+2sg δηλοῖς
+3sg δηλοῖ
+1pl δηλοῦμεν
+2pl δηλοῦτε
+3pl δηλοῦσι(ν)
+
+@ δηλόω pres.ind.mp
+1sg δηλοῦμαι
+2sg δηλοῖ
+3sg δηλοῦται
+1pl δηλούμεθα
+2pl δηλοῦσθε
+3pl δηλοῦνται
+
+@ λείπω aor.ind.act
+1sg ἔλιπον
+2sg ἔλιπες
+3sg ἔλιπε(ν)
+1pl ἐλίπομεν
+2pl ἐλίπετε
+3pl ἔλιπον
+
+@ γράφω perf.ind.mp
+1sg γέγραμμαι
+2sg γέγραψαι
+3sg γέγραπται
+1pl γεγράμμεθα
+2pl γέγραφθε
+
+@ τίθημι pres.ind.act
+1sg τίθημι
+2sg τίθης
+3sg τίθησι(ν)
+1pl τίθεμεν
+2pl τίθετε
+3pl τιθέασι(ν)
+
+@ εἰμί pres.ind.act
+1sg εἰμί
+2sg εἶ
+3sg ἐστί(ν)
+1pl ἐσμέν
+2pl ἐστέ
+3pl εἰσί(ν)
+
+@ λόγος noun
+nom.sg.m λόγος
+gen.sg.m λόγου
+dat.sg.m λόγῳ
+acc.sg.m λόγον
+voc.sg.m λόγε
+nom.pl.m λόγοι
+gen.pl.m λόγων
+dat.pl.m λόγοις
+acc.pl.m λόγους
+voc.pl.m λόγοι
+
+@ ποταμός noun
+nom.sg.m ποταμός
+gen.sg.m ποταμοῦ
+dat.sg.m ποταμῷ
+acc.sg.m ποταμόν
+voc.sg.m ποταμέ
+nom.pl.m ποταμοί
+gen.pl.m ποταμῶν
+dat.pl.m ποταμοῖς
+acc.pl.m ποταμούς
+
+@ δῶρον noun
+nom.sg.n δῶρον
+gen.sg.n δώρου
+dat.sg.n δώρῳ
+nom.pl.n δῶρα
+gen.pl.n δώρων
+
+@ χώρα noun
+nom.sg.f χώρα
+gen.sg.f χώρας
+dat.sg.f χώρᾳ
+acc.sg.f χώραν
+nom.pl.f χῶραι
+gen.pl.f χωρῶν
+dat.pl.f χώραις
+acc.pl.f χώρας
+
+@ τιμή noun
+nom.sg.f τιμή
+gen.sg.f τιμῆς
+dat.sg.f τιμῇ
+acc.sg.f τιμήν
+nom.pl.f τιμαί
+gen.pl.f τιμῶν
+dat.pl.f τιμαῖς
+acc.pl.f τιμάς
+
+@ μοῖρα noun
+nom.sg.f μοῖρα
+gen.sg.f μοίρας
+dat.sg.f μοίρᾳ
+acc.sg.f μοῖραν
+nom.pl.f μοῖραι
+gen.pl.f μοιρῶν
+acc.pl.f μοίρας
+
+@ πολίτης noun
+nom.sg.m πολίτης
+gen.sg.m πολίτου
+dat.sg.m πολίτῃ
+acc.sg.m πολίτην
+voc.sg.m πολῖτα
+nom.pl.m πολῖται
+gen.pl.m πολιτῶν
+acc.pl.m πολίτας
+
+@ νεανίας noun
+nom.sg.m νεανίας
+gen.sg.m νεανίου
+dat.sg.m νεανίᾳ
+acc.sg.m νεανίαν
+voc.sg.m νεανία
+gen.pl.m νεανιῶν
+
+@ φύλαξ noun
+nom.sg.m φύλαξ
+gen.sg.m φύλακος
+dat.sg.m φύλακι
+acc.sg.m φύλακα
+nom.pl.m φύλακες
+gen.pl.m φυλάκων
+dat.pl.m φύλαξι(ν)
+acc.pl.m φύλακας
+
+@ σῶμα noun
+nom.sg.n σῶμα
+gen.sg.n σώματος
+dat.sg.n σώματι
+acc.sg.n σῶμα
+nom.pl.n σώματα
+gen.pl.n σωμάτων
+dat.pl.n σώμασι(ν)
+
+@ γένος noun
+nom.sg.n γένος
+gen.sg.n γένους
+dat.sg.n γένει
+nom.pl.n γένη
+gen.pl.n γενῶν
+dat.pl.n γένεσι(ν)
+
+@ πόλις noun
+nom.sg.f πόλις
+gen.sg.f πόλεως
+dat.sg.f πόλει
+acc.sg.f πόλιν
+voc.sg.f πόλι
+nom.pl.f πόλεις
+gen.pl.f πόλεων
+dat.pl.f πόλεσι(ν)
+acc.pl.f πόλεις
+
+@ βασιλεύς noun
+nom.sg.m βασιλεύς
+gen.sg.m βασιλέως
+dat.sg.m βασιλεῖ
+acc.sg.m βασιλέα
+voc.sg.m βασιλεῦ
+gen.pl.m βασιλέων
+dat.pl.m βασιλεῦσι(ν)
+acc.pl.m βασιλέας
+
+@ ἀγαθός adj
+nom.sg.m ἀγαθός
+gen.sg.m ἀγαθοῦ
+voc.sg.m ἀγαθέ
+nom.sg.f ἀγαθή
+gen.sg.f ἀγαθῆς
+gen.pl.f ἀγαθῶν
+nom.sg.n ἀγαθόν
+nom.pl.n ἀγαθά
+
+@ δίκαιος adj
+nom.sg.f δικαία
+gen.sg.f δικαίας
+dat.sg.f δικαίᾳ
+acc.sg.f δικαίαν
+nom.pl.f δίκαιαι
+gen.pl.f δικαίων
+acc.pl.f δικαίας
+
+@ ἀληθής adj
+nom.sg.m ἀληθής
+gen.sg.m ἀληθοῦς
+dat.sg.m ἀληθεῖ
+acc.sg.m ἀληθῆ
+voc.sg.m ἀληθές
+nom.pl.m ἀληθεῖς
+gen.pl.m ἀληθῶν
+dat.pl.m ἀληθέσι(ν)
+nom.sg.n ἀληθές
+nom.pl.n ἀληθῆ
+
+@ εὐδαίμων adj
+nom.sg.m εὐδαίμων
+gen.sg.m εὐδαίμονος
+acc.sg.m εὐδαίμονα
+voc.sg.m εὔδαιμον
+gen.pl.m εὐδαιμόνων
+dat.pl.m εὐδαίμοσι(ν)
+nom.sg.n εὔδαιμον
+
+@ ἡδύς adj
+nom.sg.m ἡδύς
+gen.sg.m ἡδέος
+dat.sg.m ἡδεῖ
+acc.sg.m ἡδύν
+nom.pl.m ἡδεῖς
+gen.pl.m ἡδέων
+nom.sg.f ἡδεῖα
+gen.sg.f ἡδείας
+gen.pl.f ἡδειῶν
+nom.sg.n ἡδύ
+nom.pl.n ἡδέα
+
+@ ὁ article
+nom.sg.m ὁ
+gen.sg.m τοῦ
+dat.sg.m τῷ
+acc.sg.m τόν
+nom.pl.m οἱ
+gen.pl.m τῶν
+nom.sg.f ἡ
+gen.sg.f τῆς
+acc.pl.f τάς
+nom.sg.n τό
+nom.pl.n τά
+
+@ οὗτος pron
+nom.sg.m οὗτος
+gen.sg.m τούτου
+acc.sg.m τοῦτον
+nom.pl.m οὗτοι
+nom.sg.f αὕτη
+gen.sg.f ταύτης
+gen.pl.f τούτων
+nom.sg.n τοῦτο
+nom.pl.n ταῦτα
+
+# Compound verb: the accent does not recede past the augment (Smyth §450).
+@ ἀπάγω impf.ind.act
+1sg ἀπῆγον
+2sg ἀπῆγες
+3sg ἀπῆγε(ν)
+1pl ἀπήγομεν
+2pl ἀπήγετε
+3pl ἀπῆγον
+
+@ παῖς noun
+gen.sg.m παιδός
+dat.sg.m παιδί
+gen.pl.m παίδων
+dat.pl.m παισί(ν)

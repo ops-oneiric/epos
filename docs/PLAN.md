@@ -626,7 +626,7 @@ Sizes are relative (S/M/L/XL) rather than calendar estimates, since the pace dep
 | # | Milestone | Size | Deliverables | Exit criteria |
 |---|---|---|---|---|
 | **M0** | Foundations | S | Licence audit, repository scaffold, CI (Linux + macOS), ADR-001 (FST toolchain), ADR-002 (metaball rendering), ADR-003 (rule DSL), design tokens v0 | CI green; a toy FST for λύω/λόγος with accents passes its tests |
-| **M1** | Attic morphology (Phase A) | XL | Ingestion of LSJ, Wiktionary and Morpheus tables; reconciled inventory; morphotactics, phonology and accent grammar; FST in both directions; coverage tooling | AGLDT Attic-prose coverage ≥ 95%; accent exact-match ≥ 98%; 30 paradigm fixtures pass |
+| **M1** | Attic morphology (Phase A) | XL | Ingestion of LSJ, Wiktionary and Morpheus tables; reconciled inventory; morphotactics, phonology and accent grammar; FST in both directions; coverage tooling | AGLDT Attic-prose coverage ≥ 95%; accent exact-match ≥ 98%; 30 paradigm fixtures pass. **Done (2026-12-10):** 95.2% test coverage, 99.7% accent, 42 fixtures. LSJ and Morpheus ingestion moved to M2 (ADR-002) |
 | **M2** | Meanings (Phase B) | L | Sense inventory; headline glosses for the top 1,000 lemmas (Claude drafts, you spot-check); derivational operators; feature → English tables | Top 1k glossed; composition gives acceptable meanings on 50 held-out compounds |
 | **M3** | G→E engine + CLI | L | L0–L5 rules, tagger, parser, rule trace, `epos translate` CLI | Lemma accuracy ≥ 94%; LAS ≥ 65%; baseline chrF recorded |
 | **M4** | E→G engine (D4) | L | English parser, E2–E6, "Check my Greek" analysis | ≥ 85% grammatical on the 100-sentence textbook-level set |

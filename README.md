@@ -8,13 +8,18 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 
 ## Status
 
-**M0: Foundations** (in progress). A morphology spike in Rust generates and analyses λύω, τιμάω, λόγος, ἄνθρωπος, ποταμός and δῶρον, with accents computed by rule.
+**M1: Attic morphology** (done; see [ADR-002](docs/adr/0002-lexicon-and-listed-paradigms.md)).
+
+- The engine generates and analyses 24k Attic lexemes from the Wiktionary lexicon, with accents computed by rule.
+- On held-out Attic prose from the AGLDT and Gorman treebanks it recognises 95.2% of tokens.
+- Its accents agree with Wiktionary's tables on 99.7% of forms.
 
 ```bash
 cd core
 cargo test
-cargo run -q --bin epos-morph -- paradigm τιμάω
-cargo run -q --bin epos-morph -- analyze τιμᾷ ανθρωπου ποταμὸν
+cargo run -q --release --bin epos-morph -- paradigm τιμάω
+cargo run -q --release --bin epos-morph -- analyze τιμᾷ ανθρωπου ἐφ’ παρεῖχον
+python3 ../tools/eval/coverage.py --oracle --misses 30   # needs data/build (see tools/eval)
 ```
 
 ## Layout
@@ -22,9 +27,11 @@ cargo run -q --bin epos-morph -- analyze τιμᾷ ανθρωπου ποταμ�
 | Path | Contents |
 |---|---|
 | `core/` | Rust workspace: the translation engine (`epos-morph` so far) |
-| `grammar/` | Morpheme lexicon and, from M1, morphotactics and rules as data |
+| `grammar/` | Paradigm endings and accent flags (`paradigms/*.toml`) and the Wiktionary-derived lexicon (`lexicon/wikt/`) |
+| `tools/` | `ingest/kaikki.py` (lexicon), `eval/treebank.py`, `eval/coverage.py`, `eval/review_batch.py` |
+| `eval/review/` | Review batches for the expert reviewer |
 | `data/` | Source ingestion and licence records (`data/private/` is git-ignored) |
-| `rules/`, `eval/`, `tools/`, `design/`, `apps/ios/` | Reserved for later milestones (see the plan, §10.2) |
+| `rules/`, `design/`, `apps/ios/` | Reserved for later milestones (see the plan, §10.2) |
 
 ## Licences
 

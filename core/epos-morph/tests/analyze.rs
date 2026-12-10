@@ -1,17 +1,36 @@
-use epos_morph::spike_analyzer;
+use std::sync::OnceLock;
 
-fn tags(word: &str) -> Vec<(String, String, bool)> {
-    spike_analyzer()
+use epos_morph::{build_analyzer, Analyzer};
+
+fn analyzer() -> &'static Analyzer {
+    static A: OnceLock<Analyzer> = OnceLock::new();
+    A.get_or_init(|| {
+        build_analyzer(Some(&[
+            "λύω",
+            "τιμάω",
+            "ἄνθρωπος",
+            "δέ",
+            "ἐπί",
+            "οὗτος",
+            "νῦν",
+            "θάλασσα",
+        ]))
+        .expect("lexicon")
+    })
+}
+
+fn readings(word: &str) -> Vec<(String, String, bool)> {
+    analyzer()
         .analyze(word)
         .into_iter()
-        .map(|h| (h.form.lemma.clone(), h.form.tag.clone(), h.exact))
+        .map(|h| (h.lexeme.lemma.clone(), h.entry.gen.tag.readable(), h.exact))
         .collect()
 }
 
 #[test]
 fn exact_single_reading() {
     assert_eq!(
-        tags("ἐλύσαμεν"),
+        readings("ἐλύσαμεν"),
         vec![("λύω".into(), "aor.ind.act.1pl".into(), true)]
     );
 }
@@ -19,34 +38,41 @@ fn exact_single_reading() {
 #[test]
 fn ambiguity_is_reported() {
     // τιμᾷ: present active 3sg and present middle/passive 2sg.
-    let t = tags("τιμᾷ");
-    assert!(t.contains(&("τιμάω".into(), "pres.ind.act.3sg".into(), true)));
-    assert!(t.contains(&("τιμάω".into(), "pres.ind.mp.2sg".into(), true)));
+    let r = readings("τιμᾷ");
+    assert!(r.contains(&("τιμάω".into(), "pres.ind.act.3sg".into(), true)));
+    assert!(r.contains(&("τιμάω".into(), "pres.ind.mp.2sg".into(), true)));
 }
 
 #[test]
 fn unaccented_input_still_found() {
-    let t = tags("ανθρωπου");
-    assert_eq!(t, vec![("ἄνθρωπος".into(), "gen.sg.m".into(), false)]);
+    // ἄνθρωπος is masculine or feminine.
+    let r = readings("ανθρωπου");
+    assert_eq!(
+        r,
+        vec![
+            ("ἄνθρωπος".into(), "noun gen.sg.m".into(), false),
+            ("ἄνθρωπος".into(), "noun gen.sg.f".into(), false)
+        ]
+    );
 }
 
 #[test]
-fn exact_matches_rank_first() {
-    // λῦσαι (aor. inf.) shares its key with nothing else in the spike, but the
-    // folded key λυσαι must still find it from unaccented input.
-    let a = spike_analyzer();
-    let hits = a.analyze("λῦσαι");
-    assert!(hits[0].exact);
-    assert_eq!(hits[0].form.tag, "aor.inf.act");
+fn grave_and_capitals() {
+    assert!(readings("ἀνθρώπους")[0].2);
+    assert!(readings("Ἄνθρωπος").iter().any(|r| r.1 == "noun nom.sg.m"));
 }
 
 #[test]
-fn grave_in_context_is_accepted() {
-    let t = tags("ποταμὸν");
-    assert_eq!(t, vec![("ποταμός".into(), "acc.sg.m".into(), true)]);
+fn elision_restores_the_vowel() {
+    assert!(readings("δ’").iter().any(|r| r.0 == "δέ" && r.2));
+    // Aspirated before a rough breathing: ἐφ’ ἡμῖν
+    assert!(readings("ἐφ’").iter().any(|r| r.0 == "ἐπί" && r.2));
+    // Elision written as a breathing mark (δ̓)
+    assert!(readings("δ\u{0313}").iter().any(|r| r.0 == "δέ"));
 }
 
 #[test]
-fn unknown_word() {
-    assert!(tags("φιλοσοφία").is_empty());
+fn spelling_variants_and_deictic_iota() {
+    assert!(readings("θάλαττα").iter().any(|r| r.0 == "θάλασσα"));
+    assert!(readings("οὑτοσί").iter().any(|r| r.0 == "οὗτος"));
 }

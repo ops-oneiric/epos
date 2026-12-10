@@ -10,4 +10,5 @@ publish.workspace = true
 fst = "0.4"
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
+serde_json = "1"
 unicode-normalization = "0.1"

@@ -1,0 +1,19 @@
+# Lemmatisation conventions differ between dictionaries and treebanks.
+# Each line lists lemmas that name the same lexeme (or a suppletive set);
+# the first is the canonical lemma. Used by the analyzer's lemma grouping
+# and by tools/eval/coverage.py, which reports scores with and without it.
+σύ	ὑμεῖς	σοι
+ἐγώ	ἡμεῖς
+οὐ	οὐκ	οὐχ	οὔ
+ἐκ	ἐξ
+εἰς	ἐς
+ἑαυτοῦ	αὑτοῦ
+οὕτως	οὕτω
+ἀεί	αἰεί
+μάλα	μᾶλλον	μάλιστα
+ἀγαθός	ἀμείνων	βελτίων	κρείττων	κρείσσων	ἄριστος	βέλτιστος	κράτιστος
+κακός	κακίων	χείρων	ἥττων	ἥσσων	κάκιστος	χείριστος	ἥκιστα
+πολύς	πλείων	πλέων	πλεῖστος	πλέος
+ὀλίγος	ἐλάττων	ἐλάσσων	ἐλάχιστος	μείων
+μέγας	μείζων	μέγιστος
+ἐάν	ἤν	ἄν

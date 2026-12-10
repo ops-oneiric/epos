@@ -16,3 +16,6 @@ DerivedData/
 # Python
 __pycache__/
 .venv/
+
+# Build outputs (regenerable from sources)
+data/build/

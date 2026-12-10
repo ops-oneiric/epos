@@ -10,6 +10,12 @@ Several upstream sources are CC BY-SA 3.0. That licence allows adaptations
 to be released under a later version with the same licence elements. Each
 source and its licence is listed in [`data/sources/LICENSES.md`](data/sources/LICENSES.md).
 
+## Attribution
+
+- `grammar/lexicon/wikt/` is derived from **Wiktionary**'s Ancient Greek
+  entries (© Wiktionary contributors, CC BY-SA 4.0,
+  <https://en.wiktionary.org>), extracted with Wiktextract (kaikki.org).
+
 Source code (Rust, Swift, Python, build scripts) is licensed under the
 Apache License 2.0; see [`LICENSE`](LICENSE).
 

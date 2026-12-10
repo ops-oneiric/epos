@@ -1,290 +1,105 @@
-//! Golden paradigms (standard Attic forms, cf. Smyth §§383, 385, 229–230).
-//! Each expected form was written from the grammar tables, not from the
-//! generator's output.
+//! Golden Attic paradigms (tests/fixtures/attic-paradigms.txt) against the
+//! full engine: Wiktionary lexicon + paradigm rules + listed tables.
 
-use epos_morph::{all_forms, Form, Lexicon, SPIKE_LEXICON};
+use std::collections::BTreeSet;
+
+use epos_morph::{generate_all, Grammar, Lexicon, Src};
 use unicode_normalization::UnicodeNormalization;
 
-fn forms() -> Vec<Form> {
-    all_forms(&Lexicon::from_toml(SPIKE_LEXICON).unwrap())
+const FIXTURE: &str = include_str!("fixtures/attic-paradigms.txt");
+const POS_PREFIXES: &[&str] = &["noun", "adj", "pron", "article", "num"];
+
+struct Block {
+    lemma: String,
+    prefix: String,
+    cells: Vec<(String, BTreeSet<String>)>,
 }
 
-/// All surfaces for lemma + tag (movable-ν variants included).
-fn get(all: &[Form], lemma: &str, tag: &str) -> Vec<String> {
-    let lemma: String = lemma.nfc().collect();
-    all.iter()
-        .filter(|f| f.lemma == lemma && f.tag == tag)
-        .map(|f| f.surface.clone())
-        .collect()
+fn nfc(s: &str) -> String {
+    s.nfc().collect()
 }
 
-fn check(lemma: &str, prefix: &str, expected: &[(&str, &str)]) {
-    let all = forms();
-    let mut failures = Vec::new();
-    for (suffix, want) in expected {
-        let tag = if suffix.is_empty() {
-            prefix.to_string()
-        } else if prefix.is_empty() {
-            suffix.to_string()
-        } else {
-            format!("{prefix}.{suffix}")
-        };
-        let want: Vec<String> = want.split('/').map(|w| w.nfc().collect()).collect();
-        let got = get(&all, lemma, &tag);
-        if got != want {
-            failures.push(format!("{lemma} {tag}: want {want:?}, got {got:?}"));
+fn expand(forms: &str) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for f in forms.split('/') {
+        match f.split_once("(ν)") {
+            Some((a, b)) => {
+                out.insert(nfc(&format!("{a}{b}")));
+                out.insert(nfc(&format!("{a}ν{b}")));
+            }
+            None => {
+                out.insert(nfc(f));
+            }
         }
     }
-    assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+    out
 }
 
-const PN: [&str; 6] = ["1sg", "2sg", "3sg", "1pl", "2pl", "3pl"];
-
-fn six(lemma: &str, prefix: &str, forms: [&str; 6]) {
-    let pairs: Vec<(&str, &str)> = PN.iter().copied().zip(forms).collect();
-    check(lemma, prefix, &pairs);
-}
-
-#[test]
-fn luo_present() {
-    six(
-        "λύω",
-        "pres.ind.act",
-        ["λύω", "λύεις", "λύει", "λύομεν", "λύετε", "λύουσι/λύουσιν"],
-    );
-    six(
-        "λύω",
-        "pres.ind.mp",
-        ["λύομαι", "λύῃ", "λύεται", "λυόμεθα", "λύεσθε", "λύονται"],
-    );
-}
-
-#[test]
-fn luo_imperfect() {
-    six(
-        "λύω",
-        "impf.ind.act",
-        ["ἔλυον", "ἔλυες", "ἔλυε/ἔλυεν", "ἐλύομεν", "ἐλύετε", "ἔλυον"],
-    );
-    six(
-        "λύω",
-        "impf.ind.mp",
-        [
-            "ἐλυόμην",
-            "ἐλύου",
-            "ἐλύετο",
-            "ἐλυόμεθα",
-            "ἐλύεσθε",
-            "ἐλύοντο",
-        ],
-    );
-}
-
-#[test]
-fn luo_future_aorist() {
-    six(
-        "λύω",
-        "fut.ind.act",
-        [
-            "λύσω",
-            "λύσεις",
-            "λύσει",
-            "λύσομεν",
-            "λύσετε",
-            "λύσουσι/λύσουσιν",
-        ],
-    );
-    six(
-        "λύω",
-        "aor.ind.act",
-        [
-            "ἔλυσα",
-            "ἔλυσας",
-            "ἔλυσε/ἔλυσεν",
-            "ἐλύσαμεν",
-            "ἐλύσατε",
-            "ἔλυσαν",
-        ],
-    );
-}
-
-#[test]
-fn luo_infinitives() {
-    check("λύω", "pres.inf.act", &[("", "λύειν")]);
-    check("λύω", "pres.inf.mp", &[("", "λύεσθαι")]);
-    check("λύω", "fut.inf.act", &[("", "λύσειν")]);
-    check("λύω", "aor.inf.act", &[("", "λῦσαι")]);
-}
-
-#[test]
-fn timao_present() {
-    six(
-        "τιμάω",
-        "pres.ind.act",
-        [
-            "τιμῶ",
-            "τιμᾷς",
-            "τιμᾷ",
-            "τιμῶμεν",
-            "τιμᾶτε",
-            "τιμῶσι/τιμῶσιν",
-        ],
-    );
-    six(
-        "τιμάω",
-        "pres.ind.mp",
-        [
-            "τιμῶμαι",
-            "τιμᾷ",
-            "τιμᾶται",
-            "τιμώμεθα",
-            "τιμᾶσθε",
-            "τιμῶνται",
-        ],
-    );
-}
-
-#[test]
-fn timao_imperfect() {
-    six(
-        "τιμάω",
-        "impf.ind.act",
-        ["ἐτίμων", "ἐτίμας", "ἐτίμα", "ἐτιμῶμεν", "ἐτιμᾶτε", "ἐτίμων"],
-    );
-    six(
-        "τιμάω",
-        "impf.ind.mp",
-        [
-            "ἐτιμώμην",
-            "ἐτιμῶ",
-            "ἐτιμᾶτο",
-            "ἐτιμώμεθα",
-            "ἐτιμᾶσθε",
-            "ἐτιμῶντο",
-        ],
-    );
-}
-
-#[test]
-fn timao_future_aorist() {
-    six(
-        "τιμάω",
-        "fut.ind.act",
-        [
-            "τιμήσω",
-            "τιμήσεις",
-            "τιμήσει",
-            "τιμήσομεν",
-            "τιμήσετε",
-            "τιμήσουσι/τιμήσουσιν",
-        ],
-    );
-    six(
-        "τιμάω",
-        "aor.ind.act",
-        [
-            "ἐτίμησα",
-            "ἐτίμησας",
-            "ἐτίμησε/ἐτίμησεν",
-            "ἐτιμήσαμεν",
-            "ἐτιμήσατε",
-            "ἐτίμησαν",
-        ],
-    );
-}
-
-#[test]
-fn timao_infinitives() {
-    check("τιμάω", "pres.inf.act", &[("", "τιμᾶν")]);
-    check("τιμάω", "pres.inf.mp", &[("", "τιμᾶσθαι")]);
-    check("τιμάω", "fut.inf.act", &[("", "τιμήσειν")]);
-    check("τιμάω", "aor.inf.act", &[("", "τιμῆσαι")]);
-}
-
-const CASES: [&str; 10] = [
-    "nom.sg", "gen.sg", "dat.sg", "acc.sg", "voc.sg", "nom.pl", "gen.pl", "dat.pl", "acc.pl",
-    "voc.pl",
-];
-
-fn decl(lemma: &str, gender: &str, forms: [&str; 10]) {
-    let tags: Vec<String> = CASES.iter().map(|c| format!("{c}.{gender}")).collect();
-    let pairs: Vec<(&str, &str)> = tags.iter().map(String::as_str).zip(forms).collect();
-    check(lemma, "", &pairs);
-}
-
-#[test]
-fn second_declension() {
-    decl(
-        "λόγος",
-        "m",
-        [
-            "λόγος",
-            "λόγου",
-            "λόγῳ",
-            "λόγον",
-            "λόγε",
-            "λόγοι",
-            "λόγων",
-            "λόγοις",
-            "λόγους",
-            "λόγοι",
-        ],
-    );
-    decl(
-        "ἄνθρωπος",
-        "m",
-        [
-            "ἄνθρωπος",
-            "ἀνθρώπου",
-            "ἀνθρώπῳ",
-            "ἄνθρωπον",
-            "ἄνθρωπε",
-            "ἄνθρωποι",
-            "ἀνθρώπων",
-            "ἀνθρώποις",
-            "ἀνθρώπους",
-            "ἄνθρωποι",
-        ],
-    );
-    decl(
-        "ποταμός",
-        "m",
-        [
-            "ποταμός",
-            "ποταμοῦ",
-            "ποταμῷ",
-            "ποταμόν",
-            "ποταμέ",
-            "ποταμοί",
-            "ποταμῶν",
-            "ποταμοῖς",
-            "ποταμούς",
-            "ποταμοί",
-        ],
-    );
-    decl(
-        "δῶρον",
-        "n",
-        [
-            "δῶρον",
-            "δώρου",
-            "δώρῳ",
-            "δῶρον",
-            "δῶρον",
-            "δῶρα",
-            "δώρων",
-            "δώροις",
-            "δῶρα",
-            "δῶρα",
-        ],
-    );
-}
-
-#[test]
-fn lemma_is_first_form() {
-    let all = forms();
-    for lemma in ["λύω", "λόγος", "ἄνθρωπος", "ποταμός", "δῶρον"] {
-        let first = all.iter().find(|f| f.lemma == lemma).unwrap();
-        assert_eq!(first.surface, lemma);
+fn blocks() -> Vec<Block> {
+    let mut out: Vec<Block> = Vec::new();
+    for line in FIXTURE.lines().map(str::trim) {
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let mut parts = line.split_whitespace();
+        let first = parts.next().unwrap();
+        if first == "@" {
+            out.push(Block {
+                lemma: nfc(parts.next().unwrap()),
+                prefix: parts.next().unwrap().to_string(),
+                cells: Vec::new(),
+            });
+        } else {
+            let forms = parts.next().expect("cell needs a form");
+            out.last_mut()
+                .expect("cell before block")
+                .cells
+                .push((first.to_string(), expand(forms)));
+        }
     }
+    out
+}
+
+fn tag_name(prefix: &str, key: &str) -> String {
+    if prefix == "-" {
+        key.to_string()
+    } else if POS_PREFIXES.contains(&prefix) {
+        format!("{prefix} {key}")
+    } else {
+        format!("{prefix}.{key}")
+    }
+}
+
+#[test]
+fn golden_paradigms() {
+    let bs = blocks();
+    assert!(bs.len() >= 30, "at least 30 fixture paradigms");
+    let lemmas: Vec<String> = bs.iter().map(|b| b.lemma.clone()).collect();
+    let refs: Vec<&str> = lemmas.iter().map(String::as_str).collect();
+    let lex = Lexicon::load(&epos_morph::lexicon::default_dir())
+        .expect("lexicon")
+        .filtered(&refs);
+    let all = generate_all(&Grammar::load(), &lex);
+    let mut failures = Vec::new();
+    for b in &bs {
+        for (key, want) in &b.cells {
+            let tag = tag_name(&b.prefix, key);
+            let got: BTreeSet<String> = all
+                .iter()
+                .filter(|l| l.lemma == b.lemma)
+                .flat_map(|l| &l.forms)
+                .filter(|f| f.tag.readable() == tag && f.src != Src::Variant)
+                .map(|f| f.surface.clone())
+                .collect();
+            if &got != want {
+                failures.push(format!("{} {tag}: want {want:?}, got {got:?}", b.lemma));
+            }
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} cells wrong:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
 }

@@ -158,7 +158,13 @@ pub fn parse(s: &str) -> Word {
                     n.long = true
                 }
             }
-            '\u{0306}' => {} // breve: short is the default
+            '\u{0306}' => {
+                // Breve: short. On ω (ω̆) it marks a long vowel that counts
+                // short for accent (πόλεως).
+                if let Some(n) = last {
+                    n.long = false
+                }
+            }
             '\u{0313}' => {
                 if let Some(n) = last {
                     n.br = Br::Smooth
@@ -167,6 +173,9 @@ pub fn parse(s: &str) -> Word {
             '\u{0314}' => {
                 if let Some(n) = last {
                     n.br = Br::Rough
+                } else if out.last() == Some(&Seg::C('ρ')) {
+                    // ῥ: rough breathing on initial rho is kept as a letter.
+                    *out.last_mut().unwrap() = Seg::C('ῥ');
                 }
             }
             '\u{0301}' | '\u{0341}' | '\u{0300}' | '\u{0340}' => {
@@ -176,7 +185,9 @@ pub fn parse(s: &str) -> Word {
             }
             '\u{0342}' => {
                 if let Some(n) = last {
-                    n.acc = Acc::Circ
+                    // Only a long vowel can carry the circumflex.
+                    n.acc = Acc::Circ;
+                    n.long = true;
                 }
             }
             '\u{0345}' => {
