@@ -3,6 +3,16 @@
 version = 4
 
 [[package]]
+name = "epos-meaning"
+version = "0.0.1"
+dependencies = [
+ "epos-morph",
+ "serde",
+ "serde_json",
+ "unicode-normalization",
+]
+
+[[package]]
 name = "epos-morph"
 version = "0.0.1"
 dependencies = [

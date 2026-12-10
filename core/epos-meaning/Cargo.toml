@@ -1,0 +1,13 @@
+[package]
+name = "epos-meaning"
+version = "0.0.1"
+description = "Ancient Greek meaning: sense inventory, derivational composition and English realisation"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+epos-morph = { path = "../epos-morph" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+unicode-normalization = "0.1"

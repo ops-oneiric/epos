@@ -1,0 +1,137 @@
+# Irregular English verbs: base, past, past participle. Regular verbs follow rules in core/epos-meaning/src/english.rs.
+# A fourth column lists stative verbs (s), which take the simple past, not the progressive, for the imperfect.
+be	was	been	s
+have	had	had	s
+do	did	done
+go	went	gone
+say	said	said
+make	made	made
+take	took	taken
+see	saw	seen	s
+come	came	come
+know	knew	known	s
+give	gave	given
+find	found	found
+think	thought	thought	s
+tell	told	told
+become	became	become
+leave	left	left
+feel	felt	felt	s
+bring	brought	brought
+begin	began	begun
+keep	kept	kept
+hold	held	held
+write	wrote	written
+stand	stood	stood
+hear	heard	heard
+let	let	let
+mean	meant	meant	s
+set	set	set
+meet	met	met
+run	ran	run
+pay	paid	paid
+sit	sat	sat
+speak	spoke	spoken
+lie	lay	lain
+lead	led	led
+read	read	read
+grow	grew	grown
+lose	lost	lost
+fall	fell	fallen
+send	sent	sent
+build	built	built
+understand	understood	understood	s
+draw	drew	drawn
+break	broke	broken
+spend	spent	spent
+cut	cut	cut
+rise	rose	risen
+drive	drove	driven
+buy	bought	bought
+wear	wore	worn
+choose	chose	chosen
+seek	sought	sought
+throw	threw	thrown
+catch	caught	caught
+deal	dealt	dealt
+win	won	won
+forget	forgot	forgotten
+lay	laid	laid
+sell	sold	sold
+fight	fought	fought
+eat	ate	eaten
+teach	taught	taught
+put	put	put
+hit	hit	hit
+bear	bore	borne
+beat	beat	beaten
+bind	bound	bound
+bite	bit	bitten
+blow	blew	blown
+burn	burned	burned
+cast	cast	cast
+cling	clung	clung
+dig	dug	dug
+drink	drank	drunk
+feed	fed	fed
+flee	fled	fled
+fly	flew	flown
+forbid	forbade	forbidden
+forgive	forgave	forgiven
+freeze	froze	frozen
+get	got	got
+hang	hung	hung
+hide	hid	hidden
+hurt	hurt	hurt
+kneel	knelt	knelt
+lend	lent	lent
+light	lit	lit
+overtake	overtook	overtaken
+ride	rode	ridden
+ring	rang	rung
+seize	seized	seized
+shake	shook	shaken
+shine	shone	shone
+shoot	shot	shot
+show	showed	shown
+shut	shut	shut
+sing	sang	sung
+sink	sank	sunk
+slay	slew	slain
+sleep	slept	slept
+spread	spread	spread
+spring	sprang	sprung
+steal	stole	stolen
+strike	struck	struck
+strive	strove	striven
+swear	swore	sworn
+sweep	swept	swept
+swim	swam	swum
+swing	swung	swung
+tear	tore	torn
+undergo	underwent	undergone
+undertake	undertook	undertaken
+uphold	upheld	upheld
+upset	upset	upset
+wake	woke	woken
+weep	wept	wept
+wind	wound	wound
+withdraw	withdrew	withdrawn
+withhold	withheld	withheld
+withstand	withstood	withstood
+foresee	foresaw	foreseen
+overcome	overcame	overcome
+overthrow	overthrew	overthrown
+mislead	misled	misled
+outdo	outdid	outdone
+forsake	forsook	forsaken
+befall	befell	befallen
+behold	beheld	beheld	s
+beget	begot	begotten
+bid	bade	bidden
+dwell	dwelt	dwelt
+arise	arose	arisen
+awake	awoke	awoken
+can	could	been able	s
+must	had to	had to	s
+ought	ought	ought	s

@@ -58,7 +58,7 @@ lemma	pos	gloss	alternatives	frames	status	rank
 οἶδα	v	know	know how to (+inf)		draft	54
 νῦν	d	now	at present; as it is		draft	55
 ἐπεί	c	since	when; after		draft	56
-εἶπον	v	said	spoke; told (aorist of λέγω)		draft	57
+εἶπον	v	say	speak; tell (aorist of λέγω)		draft	57
 μετά	r	with	after (+acc); among (+gen)	+gen: with; +acc: after	draft	58
 Κῦρος	n	Cyrus			draft	59
 νόμος	n	law	custom; convention		draft	60
@@ -226,7 +226,7 @@ lemma	pos	gloss	alternatives	frames	status	rank
 ὀλίγος	a	little	few (pl.); small		draft	222
 ταχύς	a	fast	quick		draft	223
 ἵππος	n	horse	cavalry (fem. collective)		draft	224
-ἐρῶ	v	will say	will speak (future of λέγω)		draft	225
+ἐρῶ	v	say	speak (future of λέγω)		draft	225
 φανερός	a	visible	clear; evident		draft	226
 τριάκοντα	a	thirty	the Thirty (οἱ τριάκοντα)		draft	227
 βουλεύω	v	plan	deliberate; be a member of the Council	mid: deliberate, resolve	draft	228
@@ -326,7 +326,7 @@ lemma	pos	gloss	alternatives	frames	status	rank
 ἐπιμελέομαι	v	take care of	attend to (+gen)		draft	322
 πυνθάνομαι	v	learn	inquire; hear (+gen of person)		draft	323
 φοβέω	v	frighten		mid/pass: fear, be afraid	draft	324
-εἶδον	v	saw	(aorist of ὁράω)		draft	325
+εἶδον	v	see	catch sight of (aorist of ὁράω)		draft	325
 θάλασσα	n	sea			draft	326
 φάσκω	v	claim	assert; say		draft	327
 μόνον	d	only	alone		draft	328
@@ -350,7 +350,7 @@ lemma	pos	gloss	alternatives	frames	status	rank
 πλῆθος	n	number	crowd; the masses		draft	346
 ὅρκος	n	oath			draft	347
 καιρός	n	right moment	opportunity; critical time		draft	348
-εἶμι	v	will go	go (future sense in Attic)		draft	349
+εἶμι	v	go	will go (Attic future sense)		draft	349
 βίος	n	life	livelihood		draft	350
 ἴσος	a	equal	fair		draft	351
 δέχομαι	v	receive	accept; welcome		draft	352
@@ -686,14 +686,14 @@ lemma	pos	gloss	alternatives	frames	status	rank
 δεσπότης	n	master	lord; owner		draft	682
 στεφανόω	v	crown	honour with a crown		draft	683
 εἰσφέρω	v	bring in	propose; pay (a property tax)		draft	684
-ἐρέω	v	will say	(future of λέγω)		draft	685
+ἐρέω	v	say	speak (future of λέγω)		draft	685
 ἐγγύς	d	near	close to (+gen)		draft	686
 Ἀγησίλαος	n	Agesilaus			draft	687
 ναυτικός	a	naval	nautical; τὸ ναυτικόν: the fleet		draft	688
 ἀποπέμπω	v	send away	dismiss		draft	689
 ἐνιαυτός	n	year			draft	690
 ἀφίστημι	v	cause to revolt	remove; mid/intr: revolt, stand away from		draft	691
-προεῖπον	v	proclaimed	announced beforehand; ordered		draft	692
+προεῖπον	v	proclaim	announce beforehand; order		draft	692
 κέρας	n	horn	wing (of an army)		draft	693
 συγχωρέω	v	agree	concede; yield		draft	694
 σεαυτοῦ	p	yourself			draft	695
@@ -791,7 +791,7 @@ lemma	pos	gloss	alternatives	frames	status	rank
 σφέτερος	a	their own	their		draft	787
 ἀπολαμβάνω	v	receive back	take; cut off		draft	788
 ἔπειμι	v	be upon	come upon, attack (from εἶμι); follow		draft	789
-ἀφεστήξω	v	will stand aloof	(fut. perf. of ἀφίστημι)		draft	790
+ἀφεστήξω	v	stand aloof	(future perfect of ἀφίστημι)		draft	790
 κτῆμα	n	possession	property		draft	791
 ὑπακούω	v	obey	listen to; answer (the door)	+dat/+gen	draft	792
 χειμών	n	winter	storm		draft	793
@@ -977,7 +977,7 @@ lemma	pos	gloss	alternatives	frames	status	rank
 Μεγαρεύς	n	Megarian			draft	973
 ὀκτώ	a	eight			draft	974
 θαρσέω	v	be confident	take courage; θάρρει: cheer up		draft	975
-ἀντεῖπον	v	spoke against	contradicted (aorist of ἀντιλέγω)		draft	976
+ἀντεῖπον	v	speak against	contradict (aorist of ἀντιλέγω)		draft	976
 σωφροσύνη	n	self-control	moderation; prudence		draft	977
 ἀμελέω	v	neglect	be careless of (+gen)		draft	978
 παρίημι	v	let pass	admit; neglect		draft	979

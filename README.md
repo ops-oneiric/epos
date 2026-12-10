@@ -14,11 +14,18 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 - On held-out Attic prose from the AGLDT and Gorman treebanks it recognises 95.2% of tokens.
 - Its accents agree with Wiktionary's tables on 99.7% of forms.
 
+**M2: Meanings** (built, under review; see [ADR-003](docs/adr/0003-meaning-model.md)).
+
+- Headline glosses for the 1,000 most frequent lemmas, with LSJ and Wiktionary as fallbacks.
+- Composition from derivational operators and preverbs for words with no gloss.
+- Greek tense, mood, voice, case and number rendered in English (`ἐλύσαμεν` → "we loosened").
+
 ```bash
 cd core
 cargo test
 cargo run -q --release --bin epos-morph -- paradigm τιμάω
 cargo run -q --release --bin epos-morph -- analyze τιμᾷ ανθρωπου ἐφ’ παρεῖχον
+cargo run -q --release --bin epos-gloss -- ἐλύσαμεν ἤρξατο λόγων ἀπήγαγον
 python3 ../tools/eval/coverage.py --oracle --misses 30   # needs data/build (see tools/eval)
 ```
 
@@ -26,8 +33,8 @@ python3 ../tools/eval/coverage.py --oracle --misses 30   # needs data/build (see
 
 | Path | Contents |
 |---|---|
-| `core/` | Rust workspace: the translation engine (`epos-morph` so far) |
-| `grammar/` | Paradigm endings and accent flags (`paradigms/*.toml`) and the Wiktionary-derived lexicon (`lexicon/wikt/`) |
+| `core/` | Rust workspace: the translation engine (`epos-morph`: morphology; `epos-meaning`: glosses, composition, English) |
+| `grammar/` | Paradigm endings and accent flags (`paradigms/*.toml`) the Wiktionary-derived lexicon (`lexicon/wikt/`), LSJ senses (`lexicon/lsj/`) and glosses and English tables (`meaning/`) |
 | `tools/` | `ingest/kaikki.py` (lexicon), `eval/treebank.py`, `eval/coverage.py`, `eval/review_batch.py` |
 | `eval/review/` | Review batches for the expert reviewer |
 | `data/` | Source ingestion and licence records (`data/private/` is git-ignored) |
