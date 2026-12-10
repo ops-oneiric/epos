@@ -28,4 +28,27 @@ Python 3.11+, standard library only. All paths are relative to the repository ro
    python3 tools/eval/review_batch.py eval/review/m1-batch-02.md
    ```
 
-`data/build/` and `data/sources/raw/` are git-ignored.
+5. **Tagger and parser models** (M3). `treebank.py` also writes whole trees: `attic.{dev,test}.conll`, plus `other.conll` with non-Attic prose (Herodotus, Polybius, Plutarch, …) for training only. Sentences sharing six words in a row with the test split are dropped from `other.conll`. Train on dev + other, then score on the held-out test split:
+
+   ```bash
+   cd core
+   cargo build --release
+   ./target/release/epos-syntax train ../data/build/treebank/attic.dev.conll,../data/build/treebank/other.conll 6 8
+   ./target/release/epos-syntax eval ../data/build/treebank/attic.test.conll
+   ```
+
+   The models go to `grammar/models/` (or `$EPOS_MODELS`). They are git-ignored build outputs (about 20 MB). `EPOS_BY_REL=1` adds per-relation errors to `eval`.
+
+6. **Parallel set and chrF** (M3). Sparse-clone the Perseus Greek texts and their English translations, then extract 500 aligned sections of Xenophon and Lysias. Sections that overlap the treebanks are excluded. Translate them and score with chrF:
+
+   ```bash
+   git clone --filter=blob:none --sparse https://github.com/PerseusDL/canonical-greekLit ../perseusdl/canonical-greekLit
+   (cd ../perseusdl/canonical-greekLit && git sparse-checkout set data/tlg0032/tlg006 data/tlg0032/tlg002 data/tlg0059/tlg002 data/tlg0540)
+   python3 -I tools/eval/parallel.py ../perseusdl/canonical-greekLit/data .
+   core/target/release/epos translate --tsv < data/build/parallel/attic.tsv > data/build/parallel/hyp.tsv
+   python3 tools/eval/chrf.py data/build/parallel/attic.tsv data/build/parallel/hyp.tsv
+   ```
+
+   The English references are evaluation-only and are never shipped.
+
+`data/build/`, `data/sources/raw/` and `grammar/models/` are git-ignored.

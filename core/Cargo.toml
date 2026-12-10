@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["epos-morph", "epos-meaning"]
+members = ["epos-morph", "epos-meaning", "epos-syntax", "epos-translate"]
 
 [workspace.package]
 edition = "2021"

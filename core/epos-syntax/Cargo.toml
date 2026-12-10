@@ -1,0 +1,11 @@
+[package]
+name = "epos-syntax"
+version = "0.0.1"
+description = "Ancient Greek syntax: tokenisation, tagging and dependency parsing"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+epos-morph = { path = "../epos-morph" }
+unicode-normalization = "0.1"

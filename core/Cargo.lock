@@ -24,6 +24,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "epos-syntax"
+version = "0.0.1"
+dependencies = [
+ "epos-morph",
+ "unicode-normalization",
+]
+
+[[package]]
+name = "epos-translate"
+version = "0.0.1"
+dependencies = [
+ "epos-meaning",
+ "epos-morph",
+ "epos-syntax",
+ "unicode-normalization",
+]
+
+[[package]]
 name = "equivalent"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

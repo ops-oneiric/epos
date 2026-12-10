@@ -9,7 +9,7 @@ pub mod glossary;
 pub mod realize;
 
 pub use glossary::{Glossary, Sense, Source};
-pub use realize::{realize, Reading};
+pub use realize::{realize, realize_with, Options, Reading};
 
 use epos_morph::{Analyzer, Hit};
 

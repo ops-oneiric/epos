@@ -19,3 +19,6 @@ __pycache__/
 
 # Build outputs (regenerable from sources)
 data/build/
+
+# Trained tagger/parser models (built by epos-syntax train)
+grammar/models/

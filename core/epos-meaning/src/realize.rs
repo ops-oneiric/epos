@@ -35,8 +35,13 @@ pub fn deponent(lemma: &str) -> bool {
 }
 
 pub fn realize(tag: &Tag, sense: &Sense) -> Vec<Reading> {
+    realize_with(tag, sense, &Options::default())
+}
+
+/// As `realize`, with the syntax's choices (explicit subject, negation).
+pub fn realize_with(tag: &Tag, sense: &Sense, opts: &Options) -> Vec<Reading> {
     match tag.get(POS) {
-        b'v' => verb(tag, sense),
+        b'v' => verb(tag, sense, opts),
         b'n' => vec![r(noun(tag, sense))],
         b'a' => vec![r(adjective(tag, sense))],
         b'l' => vec![r(case_phrase(tag.get(CASE), "the"))],
@@ -47,7 +52,7 @@ pub fn realize(tag: &Tag, sense: &Sense) -> Vec<Reading> {
 
 // ---------------------------------------------------------------- nominals
 
-fn case_phrase(case: u8, np: &str) -> String {
+pub fn case_phrase(case: u8, np: &str) -> String {
     match case {
         b'g' => format!("of {np}"),
         b'd' => format!("to/for {np}"),
@@ -56,7 +61,7 @@ fn case_phrase(case: u8, np: &str) -> String {
     }
 }
 
-fn proper(lemma: &str) -> bool {
+pub fn proper(lemma: &str) -> bool {
     lemma.chars().next().is_some_and(char::is_uppercase)
 }
 
@@ -104,10 +109,10 @@ const ER: &[(&str, &str, &str)] = &[
     ("dear", "dearer", "dearest"),
 ];
 
-fn adjective(tag: &Tag, sense: &Sense) -> String {
+pub fn adjective(tag: &Tag, sense: &Sense) -> String {
     let g = &sense.gloss;
     let degree = tag.get(DEGREE);
-    if degree == b'-' || degree == b'p' {
+    if degree != b'c' && degree != b's' {
         return g.clone();
     }
     let sup = degree == b's';
@@ -119,7 +124,7 @@ fn adjective(tag: &Tag, sense: &Sense) -> String {
 
 /// Personal and demonstrative pronouns by case and number; other pronouns
 /// keep their gloss.
-fn pronoun(tag: &Tag, sense: &Sense) -> String {
+pub fn pronoun(tag: &Tag, sense: &Sense) -> String {
     let (case, pl) = (tag.get(CASE), tag.get(NUMBER) == b'p');
     let pick = |sg: [&str; 4], plu: [&str; 4]| -> String {
         let t = if pl { plu } else { sg };
@@ -175,8 +180,30 @@ fn pronoun(tag: &Tag, sense: &Sense) -> String {
 
 // ------------------------------------------------------------------- verbs
 
+/// Choices the syntax makes for a verb: an explicit subject noun phrase
+/// (replacing the pronoun implied by the ending) and negation.
+#[derive(Clone, Debug, Default)]
+pub struct Options {
+    pub subject: Option<String>,
+    pub negated: bool,
+    /// A direct question: the subject and the first auxiliary swap, with
+    /// do-support where there is no auxiliary ("what do you say").
+    pub question: bool,
+}
+
+/// "you do say" → "do you say": the word after the subject moves in front.
+fn invert(clause: &str, subject: &str) -> String {
+    match clause.strip_prefix(subject).map(str::trim_start) {
+        Some(rest) if !subject.is_empty() => match rest.split_once(' ') {
+            Some((aux, tail)) => format!("{aux} {subject} {tail}"),
+            None => format!("{rest} {subject}"),
+        },
+        _ => clause.to_string(),
+    }
+}
+
 struct Person {
-    subject: &'static str,
+    subject: String,
     reflexive: &'static str,
     p: u8,
     plural: bool,
@@ -196,54 +223,73 @@ fn person(tag: &Tag) -> Person {
         _ => ("they", "themselves"),
     };
     Person {
-        subject,
+        subject: subject.to_string(),
         reflexive,
         p: tag.get(PERSON),
         plural: n != b's',
     }
 }
 
+/// Insert "not" after the first word (an auxiliary): "will go" → "will not go".
+fn not_after_first(s: &str) -> String {
+    match s.split_once(' ') {
+        Some((a, b)) => format!("{a} not {b}"),
+        None => format!("{s} not"),
+    }
+}
+
 /// Finite verb phrase with subject, by tense, for an active-like gloss.
-fn finite_active(tense: u8, vp: &str, who: &Person) -> String {
+fn finite_active(tense: u8, vp: &str, who: &Person, neg: bool, q: bool) -> String {
+    // Questions need an auxiliary to invert, so they take do-support.
+    let support = neg || q;
+    let not = if neg { " not" } else { "" };
     let head = en::split_head(vp).head;
     let third_sg = who.p == b'3' && !who.plural;
-    let s = who.subject;
+    let s = &who.subject;
+    let aux = |a: &str, rest: String| {
+        if neg {
+            format!("{s} {a} not {rest}")
+        } else {
+            format!("{s} {a} {rest}")
+        }
+    };
     match tense {
         b'p' => {
             if head == "be" {
-                format!(
-                    "{s} {}",
-                    verb_with(vp, |_| en::be_present(who.p, who.plural).into())
-                )
+                let v = verb_with(vp, |_| en::be_present(who.p, who.plural).into());
+                format!("{s} {}", if neg { not_after_first(&v) } else { v })
+            } else if support {
+                format!("{s} {}{not} {vp}", if third_sg { "does" } else { "do" })
             } else if third_sg {
                 format!("{s} {}", verb_with(vp, en::third_singular))
             } else {
                 format!("{s} {vp}")
             }
         }
-        b'i' if !en::is_stative(head) => format!(
-            "{s} {} {}",
+        b'i' if !en::is_stative(head) => aux(
             en::be_past(who.p, who.plural),
-            verb_with(vp, en::present_participle)
+            verb_with(vp, en::present_participle),
         ),
         b'i' | b'a' => {
             if head == "be" {
-                format!(
-                    "{s} {}",
-                    verb_with(vp, |_| en::be_past(who.p, who.plural).into())
-                )
+                let v = verb_with(vp, |_| en::be_past(who.p, who.plural).into());
+                format!("{s} {}", if neg { not_after_first(&v) } else { v })
+            } else if support {
+                format!("{s} did{not} {vp}")
             } else {
                 format!("{s} {}", verb_with(vp, en::past))
             }
         }
-        b'f' => format!("{s} will {vp}"),
-        b'r' => format!(
-            "{s} {} {}",
+        b'f' => aux("will", vp.to_string()),
+        b'r' => aux(
             if third_sg { "has" } else { "have" },
-            verb_with(vp, en::past_participle)
+            verb_with(vp, en::past_participle),
         ),
-        b'l' => format!("{s} had {}", verb_with(vp, en::past_participle)),
-        b't' => format!("{s} will have {}", verb_with(vp, en::past_participle)),
+        b'l' => aux("had", verb_with(vp, en::past_participle)),
+        b't' => aux(
+            "will",
+            format!("have {}", verb_with(vp, en::past_participle)),
+        ),
         _ => format!("{s} {vp}"),
     }
 }
@@ -253,26 +299,21 @@ fn passive_vp(vp: &str) -> String {
     format!("be {}", verb_with(vp, en::past_participle))
 }
 
-fn finite_passive(tense: u8, vp: &str, who: &Person) -> String {
+fn finite_passive(tense: u8, vp: &str, who: &Person, neg: bool) -> String {
     let pp = verb_with(vp, en::past_participle);
-    let s = who.subject;
-    match tense {
-        b'p' => format!("{s} {} {pp}", en::be_present(who.p, who.plural)),
-        b'i' => format!("{s} {} being {pp}", en::be_past(who.p, who.plural)),
-        b'a' => format!("{s} {} {pp}", en::be_past(who.p, who.plural)),
-        b'f' => format!("{s} will be {pp}"),
-        b'r' => format!(
-            "{s} {} been {pp}",
-            if who.p == b'3' && !who.plural {
-                "has"
-            } else {
-                "have"
-            }
-        ),
-        b'l' => format!("{s} had been {pp}"),
-        b't' => format!("{s} will have been {pp}"),
-        _ => format!("{s} {} {pp}", en::be_present(who.p, who.plural)),
-    }
+    let s = &who.subject;
+    let third_sg = who.p == b'3' && !who.plural;
+    let rest = match tense {
+        b'p' => format!("{} {pp}", en::be_present(who.p, who.plural)),
+        b'i' => format!("{} being {pp}", en::be_past(who.p, who.plural)),
+        b'a' => format!("{} {pp}", en::be_past(who.p, who.plural)),
+        b'f' => format!("will be {pp}"),
+        b'r' => format!("{} been {pp}", if third_sg { "has" } else { "have" }),
+        b'l' => format!("had been {pp}"),
+        b't' => format!("will have been {pp}"),
+        _ => format!("{} {pp}", en::be_present(who.p, who.plural)),
+    };
+    format!("{s} {}", if neg { not_after_first(&rest) } else { rest })
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -281,7 +322,7 @@ enum Diathesis {
     Passive,
 }
 
-fn verb(tag: &Tag, sense: &Sense) -> Vec<Reading> {
+fn verb(tag: &Tag, sense: &Sense, opts: &Options) -> Vec<Reading> {
     let mut tense = tag.get(TENSE);
     if PERFECT_PRESENT.contains(&sense.lemma.as_str()) {
         tense = match tense {
@@ -349,7 +390,7 @@ fn verb(tag: &Tag, sense: &Sense) -> Vec<Reading> {
 
     let mut out = Vec::new();
     for (vp, d, note) in plans {
-        for mut reading in mood(&tag, tense, &vp, d, impersonal) {
+        for mut reading in mood(&tag, tense, &vp, d, impersonal, opts) {
             if note == Some("middle: for oneself") && d == Diathesis::Active {
                 let who = person(&tag);
                 let refl = if tag.get(PERSON) == b'-' {
@@ -369,10 +410,17 @@ fn verb(tag: &Tag, sense: &Sense) -> Vec<Reading> {
     out
 }
 
-fn mood(tag: &Tag, tense: u8, vp: &str, d: Diathesis, impersonal: bool) -> Vec<Reading> {
-    let who = if impersonal {
+fn mood(
+    tag: &Tag,
+    tense: u8,
+    vp: &str,
+    d: Diathesis,
+    impersonal: bool,
+    opts: &Options,
+) -> Vec<Reading> {
+    let mut who = if impersonal {
         Person {
-            subject: "it",
+            subject: "it".into(),
             reflexive: "itself",
             p: b'3',
             plural: false,
@@ -380,6 +428,12 @@ fn mood(tag: &Tag, tense: u8, vp: &str, d: Diathesis, impersonal: bool) -> Vec<R
     } else {
         person(tag)
     };
+    let pronoun = who.subject.clone();
+    if let Some(np) = &opts.subject {
+        who.subject = np.clone();
+    }
+    let neg = opts.negated;
+    let not = if neg { "not " } else { "" };
     let passive = d == Diathesis::Passive;
     let bare = if passive {
         passive_vp(vp)
@@ -395,19 +449,29 @@ fn mood(tag: &Tag, tense: u8, vp: &str, d: Diathesis, impersonal: bool) -> Vec<R
         }
     };
     match tag.get(MOOD) {
-        b'i' => vec![r(if passive {
-            finite_passive(tense, vp, &who)
-        } else {
-            finite_active(tense, vp, &who)
-        })],
+        b'i' => {
+            let v = if passive {
+                finite_passive(tense, vp, &who, neg)
+            } else {
+                finite_active(tense, vp, &who, neg, opts.question)
+            };
+            vec![r(if opts.question {
+                invert(&v, &who.subject)
+            } else {
+                v
+            })]
+        }
         b's' => {
             let v = if perfect { perf_bare() } else { bare.clone() };
             let mut out = Vec::new();
-            if who.p == b'1' {
+            if who.p == b'1' && opts.subject.is_none() {
                 let me = if who.plural { "us" } else { "me" };
-                out.push(rn(format!("let {me} {v}"), "hortatory"));
+                out.push(rn(format!("let {me} {not}{v}"), "hortatory"));
             }
-            out.push(rn(format!("(that) {} may {v}", who.subject), "purpose"));
+            out.push(rn(
+                format!("(that) {} may {not}{v}", who.subject),
+                "purpose",
+            ));
             if who.p == b'2' && tense == b'a' {
                 out.push(rn(format!("do not {v}"), "with μή: prohibition"));
             }
@@ -416,29 +480,37 @@ fn mood(tag: &Tag, tense: u8, vp: &str, d: Diathesis, impersonal: bool) -> Vec<R
         b'o' => {
             let v = if perfect { perf_bare() } else { bare.clone() };
             vec![
-                rn(format!("may {} {v}", who.subject), "wish"),
-                rn(format!("{} would {v}", who.subject), "with ἄν: potential"),
+                rn(format!("may {} {not}{v}", who.subject), "wish"),
+                rn(
+                    format!("{} would {not}{v}", who.subject),
+                    "with ἄν: potential",
+                ),
             ]
         }
         b'm' => {
-            let text = if who.p == b'3' {
-                format!("let {} {bare}!", object_form(who.subject))
+            let subj = if opts.subject.is_some() {
+                who.subject.clone()
             } else {
-                format!("{bare}!")
+                object_form(&pronoun).to_string()
+            };
+            let text = match (who.p == b'3', neg) {
+                (true, _) => format!("let {subj} {not}{bare}!"),
+                (false, true) => format!("do not {bare}!"),
+                (false, false) => format!("{bare}!"),
             };
             vec![r(text)]
         }
         b'n' => vec![r(match tense {
-            b'f' => format!("to be about to {bare}"),
-            _ if perfect => format!("to {}", perf_bare()),
-            _ => format!("to {bare}"),
+            b'f' => format!("{not}to be about to {bare}"),
+            _ if perfect => format!("{not}to {}", perf_bare()),
+            _ => format!("{not}to {bare}"),
         })],
-        b'p' => vec![r(participle(tense, vp, passive))],
+        b'p' => vec![r(format!("{not}{}", participle(tense, vp, passive)))],
         _ => vec![r(bare)],
     }
 }
 
-fn object_form(subject: &str) -> &str {
+pub fn object_form(subject: &str) -> &str {
     match subject {
         "he/she/it" => "him/her/it",
         "they" => "them",
@@ -507,6 +579,34 @@ mod tests {
         assert_eq!(first("v1sria---", &oida), "I know");
         let dunamai = sense("δύναμαι", "be able", &[]);
         assert_eq!(first("v3siie---", &dunamai), "he/she/it was able");
+        let neg = Options {
+            subject: Some("the man".into()),
+            negated: true,
+            ..Default::default()
+        };
+        let t = |tag: &str, s: &Sense| {
+            realize_with(&Tag::parse(tag).unwrap(), s, &neg)[0]
+                .text
+                .clone()
+        };
+        assert_eq!(t("v3saia---", &luo), "the man did not loosen");
+        let q = |tag: &str, s: &Sense, negated| {
+            let o = Options {
+                question: true,
+                negated,
+                ..Default::default()
+            };
+            realize_with(&Tag::parse(tag).unwrap(), s, &o)[0]
+                .text
+                .clone()
+        };
+        assert_eq!(q("v2spia---", &luo, false), "do you loosen");
+        assert_eq!(q("v3saia---", &luo, true), "did he/she/it not loosen");
+        assert_eq!(q("v2sfia---", &luo, false), "will you loosen");
+        assert_eq!(q("v3saip---", &luo, false), "was he/she/it loosened");
+        assert_eq!(t("v3spia---", &luo), "the man does not loosen");
+        assert_eq!(t("v3sfia---", &luo), "the man will not loosen");
+        assert_eq!(t("v3saip---", &luo), "the man was not loosened");
         let heko = sense("ἥκω", "have come", &[]);
         assert_eq!(first("v3spia---", &heko), "he/she/it has come");
     }
