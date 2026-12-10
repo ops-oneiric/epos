@@ -211,6 +211,7 @@ fn eval(path: &str, gold_tags: bool) -> io::Result<()> {
     let (mut words, mut lemma, mut tag, mut pos, mut uas, mut las, mut oracle) =
         (0usize, 0, 0, 0, 0, 0, 0);
     let mut by_rel: HashMap<String, (usize, usize)> = HashMap::new();
+    let mut coord_err: HashMap<String, usize> = HashMap::new();
     let mut confusion: HashMap<String, usize> = HashMap::new();
     let mut by_src: HashMap<String, (usize, usize, usize)> = HashMap::new();
     for s in &sents {
@@ -259,6 +260,27 @@ fn eval(path: &str, gold_tags: bool) -> io::Result<()> {
             e.0 += 1;
             e.1 += usize::from(w.head == g.head);
             e.2 += usize::from(w.head == g.head && w.rel == g.rel);
+            if g.rel == "COORD" && w.head != g.head {
+                let desc = |h: usize, rel: bool| -> String {
+                    if h == 0 {
+                        return "ROOT".into();
+                    }
+                    let t = &s.tokens[h - 1];
+                    if rel {
+                        format!("{}:{}", t.tag.get(0) as char, t.rel)
+                    } else {
+                        format!("{}", t.tag.get(0) as char)
+                    }
+                };
+                *coord_err
+                    .entry(format!(
+                        "{} gold {} → pred {}",
+                        g.lemma,
+                        desc(g.head, true),
+                        desc(w.head, false)
+                    ))
+                    .or_insert(0usize) += 1;
+            }
             if w.head == g.head && w.rel != g.rel {
                 *confusion
                     .entry(format!("{} → {}", g.rel, w.rel))
@@ -272,6 +294,11 @@ fn eval(path: &str, gold_tags: bool) -> io::Result<()> {
     }
     let pc = |n: usize| 100.0 * n as f64 / words as f64;
     if std::env::var("EPOS_BY_REL").is_ok() {
+        let mut v: Vec<_> = coord_err.iter().collect();
+        v.sort_by_key(|x| std::cmp::Reverse(*x.1));
+        for (k, n) in v.iter().take(25) {
+            println!("coord {k:50} {n}");
+        }
         let mut v: Vec<_> = by_rel.iter().collect();
         v.sort_by_key(|x| std::cmp::Reverse(x.1 .0 - x.1 .1));
         for (r, (n, ok)) in v.iter().take(20) {

@@ -20,12 +20,20 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 - Composition from derivational operators and preverbs for words with no gloss.
 - Greek tense, mood, voice, case and number rendered in English (`ἐλύσαμεν` → "we loosened").
 
+**M3: Greek → English engine** (built; see [ADR-004](docs/adr/0004-greek-to-english-engine.md)).
+
+- A tagger chooses each word's lemma and analysis in context (lemma accuracy LEMMA% on held-out Attic prose).
+- A dependency parser finds the sentence structure (LAS LAS%; the target is 65%).
+- A tree walk turns the structure into English, keeping a trace of every rule: `ὁ ἀνὴρ τὸν παῖδα ἔλυσεν.` → "The man loosened the child.", `τίνα ὁρᾷς;` → "Whom do you see?"
+- The models are built from the treebanks; see [tools/eval](tools/eval/README.md).
+
 ```bash
 cd core
 cargo test
 cargo run -q --release --bin epos-morph -- paradigm τιμάω
 cargo run -q --release --bin epos-morph -- analyze τιμᾷ ανθρωπου ἐφ’ παρεῖχον
 cargo run -q --release --bin epos-gloss -- ἐλύσαμεν ἤρξατο λόγων ἀπήγαγον
+cargo run -q --release --bin epos -- translate --trace "ὁ Κῦρος ἔπεμψε τοὺς στρατιώτας."   # needs grammar/models
 python3 ../tools/eval/coverage.py --oracle --misses 30   # needs data/build (see tools/eval)
 ```
 
@@ -33,9 +41,9 @@ python3 ../tools/eval/coverage.py --oracle --misses 30   # needs data/build (see
 
 | Path | Contents |
 |---|---|
-| `core/` | Rust workspace: the translation engine (`epos-morph`: morphology; `epos-meaning`: glosses, composition, English) |
+| `core/` | Rust workspace: the translation engine (`epos-morph`: morphology; `epos-meaning`: glosses, composition, English; `epos-syntax`: tagger and parser; `epos-translate`: English generation and the `epos` CLI) |
 | `grammar/` | Paradigm endings and accent flags (`paradigms/*.toml`) the Wiktionary-derived lexicon (`lexicon/wikt/`), LSJ senses (`lexicon/lsj/`) and glosses and English tables (`meaning/`) |
-| `tools/` | `ingest/kaikki.py` (lexicon), `eval/treebank.py`, `eval/coverage.py`, `eval/review_batch.py` |
+| `tools/` | `ingest/kaikki.py` (lexicon), `eval/treebank.py`, `eval/coverage.py`, `eval/review_batch.py`, `eval/parallel.py`, `eval/chrf.py` |
 | `eval/review/` | Review batches for the expert reviewer |
 | `data/` | Source ingestion and licence records (`data/private/` is git-ignored) |
 | `rules/`, `design/`, `apps/ios/` | Reserved for later milestones (see the plan, §10.2) |
