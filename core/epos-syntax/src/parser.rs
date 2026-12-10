@@ -458,6 +458,43 @@ pub fn label_features(out: &mut Vec<u64>, s: &[Node], heads: &[usize], d: usize)
     out.push(feat(12, &[&sib, &dp, &hp[..1]]));
     let nchildren = heads.iter().skip(1).filter(|&&x| x == d).count().min(3) as u8;
     out.push(feat(13, &[&[nchildren], &dp]));
+    // Voice and mood of the head decide SBJ/OBJ for a case (passive verbs
+    // and infinitives with accusative subjects).
+    let hv = [hn.tag.get(VOICE), hn.tag.get(MOOD), dn.tag.get(CASE)];
+    out.push(feat(14, &[&hv, &dir, &dp[..1]]));
+    out.push(feat(
+        15,
+        &[hn.lemma.as_bytes(), &hv[..1], &[dn.tag.get(CASE)], &dir],
+    ));
+    // What the dependent itself governs: article, preposition, infinitive.
+    let mut own = [0u8; 4];
+    for (i, &hh) in heads.iter().enumerate().skip(1) {
+        if hh == d {
+            match s[i].tag.get(POS) {
+                b'l' => own[0] = 1,
+                b'r' => own[1] = 1,
+                b'v' if s[i].tag.get(MOOD) == b'n' => own[2] = 1,
+                b'v' => own[3] = 1,
+                _ => {}
+            }
+        }
+    }
+    out.push(feat(16, &[&own, &dp, &hp[..1]]));
+    out.push(feat(17, &[dn.form.as_bytes(), &hp[..1]]));
+    let dist = (d as isize - h as isize).unsigned_abs().min(6) as u8;
+    out.push(feat(18, &[&[dist], &dir, &dp, &hp[..1]]));
+    if matches!(hn.tag.get(POS), b'c' | b'u') && g != 0 {
+        // Conjuncts: the governing word's voice/mood with the conjunct's case.
+        let gt = &s[g].tag;
+        out.push(feat(
+            19,
+            &[
+                &[gt.get(VOICE), gt.get(MOOD), dn.tag.get(CASE)],
+                &dp[..1],
+                &[u8::from(g < h)],
+            ],
+        ));
+    }
 }
 
 impl<S: Scorer> Parser<S> {
