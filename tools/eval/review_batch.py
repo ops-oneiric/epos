@@ -22,6 +22,44 @@ VERB_PARTS = [
 NOUN_PARTS = [("nom. sg.", "-sn"), ("gen. sg.", "-sg"), ("dat. pl.", "-pd"), ("acc. pl.", "-pa")]
 
 
+WIKT = {
+    "first-person": (1, "1"), "second-person": (1, "2"), "third-person": (1, "3"),
+    "singular": (2, "s"), "dual": (2, "d"), "plural": (2, "p"),
+    "indicative": (4, "i"), "subjunctive": (4, "s"), "optative": (4, "o"),
+    "imperative": (4, "m"), "infinitive": (4, "n"), "participle": (4, "p"),
+    "masculine": (6, "m"), "feminine": (6, "f"), "neuter": (6, "n"),
+    "nominative": (7, "n"), "genitive": (7, "g"), "dative": (7, "d"),
+    "accusative": (7, "a"), "vocative": (7, "v"),
+}
+TENSES = [("future perfect", "t"), ("pluperfect", "l"), ("imperfect", "i"),
+          ("perfect", "r"), ("aorist", "a"), ("future", "f"), ("present", "p")]
+
+
+def wikt_cell(header, tags):
+    """The parts of a Wiktionary cell's tag we can compare (cf. Tag::from_wikt):
+    person, number, tense, mood, voice, gender, case. Unknown positions '-'."""
+    t = ["-"] * 9
+    for w in tags:
+        if w in WIKT:
+            i, c = WIKT[w]
+            t[i] = c
+    if t[4] != "-":
+        t[3] = next((c for k, c in TENSES if k in header), "-")
+        t[5] = "a" if "active" in tags else "m" if "middle" in tags else "p" if "passive" in tags else "-"
+    return t
+
+
+def same_cell(ours, cell):
+    for i in range(1, 8):
+        a, w = ours[i], cell[i]
+        if w == "-" or a == w or (i == 5 and a == "e"):
+            continue
+        if i == 6 and a == "-":
+            continue
+        return False
+    return True
+
+
 def nfc(s):
     return unicodedata.normalize("NFC", s)
 
@@ -87,13 +125,22 @@ def main(out_path):
               "Lemmas that occur in the treebanks, most frequent first (at most 80).",
               "Our surface differs from Wiktionary's only in diacritics. Which is right?",
               "", "| | lemma | Wiktionary | ours |", "|---|---|---|---|"]
-    ours = collections.defaultdict(lambda: collections.defaultdict(set))
+    # (lemma, folded surface) → [(our surface, our tag)]
+    ours = collections.defaultdict(lambda: collections.defaultdict(list))
     for lemma, tags in forms.items():
-        for sfs in tags.values():
+        for tag, sfs in tags.items():
             for sf in sfs:
-                ours[lemma][strip_marks(sf)].add(sf)
+                ours[lemma][strip_marks(sf)].append((sf, tag))
     seen = set()
     rows = []
+    judged = set()
+    vpath = os.path.join(ROOT, "eval/review/verdicts.tsv")
+    if os.path.exists(vpath):
+        with open(vpath, encoding="utf-8") as vf:
+            for line in vf:
+                if not line.startswith("#"):
+                    lemma, form = line.split("\t")[:2]
+                    judged.add((lemma, form))
     lemma_freq = collections.Counter()
     for (lemma, _), c in freq.items():
         lemma_freq[lemma] += c
@@ -105,11 +152,16 @@ def main(out_path):
             if lemma not in ours or not form or "(" in form:
                 continue
             want = norm(form)
-            got = ours[lemma].get(strip_marks(want))
+            cell = wikt_cell(header, tags.split(","))
+            # Only forms of the same cell: ἀπόλαβε (imperative) is no
+            # disagreement with an unaugmented indicative ἀπολάβε.
+            got = {sf for sf, t in ours[lemma].get(strip_marks(want), []) if same_cell(t, cell)}
             accent_only = lambda x: unicodedata.normalize("NFC", "".join(
                 c for c in unicodedata.normalize("NFD", x) if c not in "\u0345\u0313\u0314"))
             if got and accent_only(want) in {accent_only(x) for x in got}:
                 continue  # differs only in iota subscript or breathing
+            if (lemma, want) in judged or any((lemma, g) in judged for g in got):
+                continue
             if got and want not in got and (lemma, want) not in seen and lemma_freq[lemma]:
                 seen.add((lemma, want))
                 rows.append((-lemma_freq[lemma], lemma, want, "/".join(sorted(got))))

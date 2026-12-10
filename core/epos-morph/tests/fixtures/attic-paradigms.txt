@@ -399,3 +399,26 @@ gen.sg.m παιδός
 dat.sg.m παιδί
 gen.pl.m παίδων
 dat.pl.m παισί(ν)
+
+# From review batch M1-01 (expert verdicts).
+@ θυγάτηρ noun
+nom.sg.f θυγάτηρ
+voc.sg.f θύγατερ
+gen.sg.f θυγατρός
+acc.sg.f θυγατέρα
+
+@ ἀδελφός noun
+voc.sg.m ἀδελφέ
+
+@ αὐτόχθων adj
+nom.sg.n αὔτοχθον
+
+@ ἀνάγω impf.ind.act
+1sg ἀνῆγον
+3sg ἀνῆγε(ν)
+
+@ ἀφαιρέω aor.ind.act
+3sg ἀφεῖλε(ν)/ἀφῄρησε(ν)
+
+@ ἐξάγω aor.ind.act
+1sg ἐξήγαγον/ἐξῆξα

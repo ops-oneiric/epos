@@ -244,26 +244,46 @@ fn preverb_in(lemma: &str, stem: &str) -> Option<String> {
     let is_vowel = |c: Option<char>| c.is_some_and(|c| "αεηιουω".contains(c));
     let p = PREVERBS.iter().find(|p| {
         if l.starts_with(*p) {
-            return l.chars().count() > p.chars().count() + 2;
+            // at least a two-letter simplex remains (ἀνά-γω, διά-γω)
+            return l.chars().count() >= p.chars().count() + 2;
         }
-        // elided in the lemma too: ἀπ-άγω, παρ-έχω
+        // elided in the lemma too: ἀπ-άγω, παρ-έχω, aspirated ἀφ-αιρέω
+        // περί never elides (περιάγω)
         let mut e = p.to_string();
-        e.pop().filter(|c| "αεο".contains(*c)).is_some()
-            && l.starts_with(&e)
-            && is_vowel(l[e.len()..].chars().next())
+        if p.starts_with("περι") || e.pop().filter(|c| "αειο".contains(*c)).is_none() {
+            return false;
+        }
+        [e.clone(), aspirate(&e)]
+            .iter()
+            .any(|e| l.starts_with(e.as_str()) && is_vowel(l[e.len()..].chars().next()))
     })?;
     if st.starts_with(p) {
         return Some(p.to_string());
     }
     let mut elided = p.to_string();
-    if elided.ends_with(['α', 'ε', 'ι', 'ο']) {
+    if *p != "περι" && elided.ends_with(['α', 'ε', 'ι', 'ο']) {
         elided.pop();
     }
-    // ἐκ before the augment is ἐξ (ἐξέβαλον)
+    // ἐκ before the augment is ἐξ (ἐξέβαλον); before a rough breathing
+    // the elided consonant is aspirated (ἀφεῖλον, καθῆκε).
     let alt = elided.replace("εκ", "εξ");
-    [elided, alt]
+    let asp = aspirate(&elided);
+    [elided, alt, asp]
         .into_iter()
         .find(|e| st.starts_with(e.as_str()))
+}
+
+/// ἀπ → ἀφ, κατ → καθ, ἐπ → ἐφ, ἀντ → ἀνθ (before a rough breathing).
+fn aspirate(elided: &str) -> String {
+    let mut s = elided.to_string();
+    match s.pop() {
+        Some('π') => s.push('φ'),
+        Some('τ') => s.push('θ'),
+        Some('κ') => s.push('χ'),
+        Some(c) => s.push(c),
+        None => {}
+    }
+    s
 }
 
 /// Syllable of the augment or reduplication in a compound verb: the accent
@@ -881,6 +901,9 @@ fn noun_plans(n: &NounLex) -> Vec<NomPlan> {
         if nom == "irreg" {
             continue; // positional irregular paradigm: listed from the table
         }
+        if d.get("titleapp").is_some_and(|t| t.contains("crasis")) {
+            continue; // crasis forms (τἀνδρός): listed by crasis_forms
+        }
         let overrides: BTreeMap<String, String> = d
             .iter()
             .filter(|(k, _)| k.len() == 2 && k.chars().all(|c| c.is_ascii_uppercase()))
@@ -920,6 +943,69 @@ fn override_key(tag: &Tag) -> String {
         format!("{g}{case}{num}")
     } else {
         format!("{case}{num}")
+    }
+}
+
+/// Dual cells share forms: gen. = dat., nom. = acc. = voc. Wiktionary often
+/// gives only the first (GD, ND).
+fn dual_fallback(key: &str) -> Option<String> {
+    let b = key.as_bytes();
+    let n = b.len();
+    if n < 2 || b[n - 1] != b'D' {
+        return None;
+    }
+    let case = b[n - 2];
+    let base = match case {
+        b'D' => 'G',
+        b'A' | b'V' => 'N',
+        _ => return None,
+    };
+    Some(format!("{}{base}D", &key[..n - 2]))
+}
+
+/// Forms from a crasis declension (ὁ ἀνήρ → ἁνήρ, τοῦ ἀνδρός → τἀνδρός):
+/// only the cells it lists, as variants.
+fn crasis_forms(n: &NounLex, genders: &[u8], sink: &mut Sink) {
+    for d in &n.decl {
+        if !d.get("titleapp").is_some_and(|t| t.contains("crasis")) {
+            continue;
+        }
+        for (k, v) in d {
+            let b = k.as_bytes();
+            if b.len() != 2 || !b.iter().all(u8::is_ascii_uppercase) {
+                continue;
+            }
+            let case = match b[0] {
+                b'N' => "nom",
+                b'G' => "gen",
+                b'D' => "dat",
+                b'A' => "acc",
+                b'V' => "voc",
+                _ => continue,
+            };
+            let num = match b[1] {
+                b'S' => "sg",
+                b'D' => "du",
+                b'P' => "pl",
+                _ => continue,
+            };
+            let Some(tag) = Tag::new(b'n').cell(&format!("{case}.{num}")) else {
+                continue;
+            };
+            for alt in v.split(['/', ',']).map(str::trim) {
+                if alt.is_empty() || alt == "-" {
+                    continue;
+                }
+                for &gd in genders {
+                    sink.push(
+                        surface_of(alt),
+                        tag.with(GENDER, gd),
+                        "crasis".into(),
+                        Src::Variant,
+                    );
+                }
+            }
+        }
     }
 }
 
@@ -972,9 +1058,11 @@ fn gen_nominal(
             }
         }
         let mut key = override_key(&f.tag);
-        if !plan.overrides.contains_key(&key) {
-            if let Some(k) = neuter_fallback(&key) {
-                key = k;
+        for fallback in [neuter_fallback, dual_fallback] {
+            if !plan.overrides.contains_key(&key) {
+                if let Some(k) = fallback(&key).filter(|k| plan.overrides.contains_key(k)) {
+                    key = k;
+                }
             }
         }
         if let Some(ov) = plan.overrides.get(&key) {
@@ -1042,6 +1130,9 @@ pub fn noun_forms(g: &Grammar, n: &NounLex) -> Vec<Gen> {
         upper,
     };
     let plans = noun_plans(n);
+    if let Some(p) = plans.first() {
+        crasis_forms(n, &p.genders.clone(), &mut sink);
+    }
     if plans.is_empty() && !n.tables.is_empty() {
         let genders = gender_letters("", &n.genders);
         table_forms(g, b'n', &n.tables, &genders, &mut sink);
@@ -1065,7 +1156,20 @@ pub fn noun_forms(g: &Grammar, n: &NounLex) -> Vec<Gen> {
                 for case in cases {
                     for &gd in &plan.genders {
                         let tag = Tag::new(b'n').cell(case).unwrap().with(GENDER, gd);
-                        sink.push(nom.clone(), tag, "nom".into(), Src::Rule);
+                        // NS/VS overrides (θυγάτηρ, θύγατερ) win over the citation form.
+                        match plan.overrides.get(&override_key(&tag)) {
+                            Some(ov) => {
+                                let alts = ov
+                                    .split(['/', ','])
+                                    .map(|a| a.trim().rsplit(' ').next().unwrap_or(""))
+                                    .filter(|a| !a.is_empty() && *a != "-");
+                                for (i, alt) in alts.enumerate() {
+                                    let src = if i == 0 { Src::Table } else { Src::Variant };
+                                    sink.push(surface_of(alt), tag, "override".into(), src);
+                                }
+                            }
+                            None => sink.push(nom.clone(), tag, "nom".into(), Src::Rule),
+                        }
                     }
                 }
             }
@@ -1361,6 +1465,12 @@ pub fn generate_all(g: &Grammar, lex: &Lexicon) -> Vec<LexemeForms> {
         }
         let out = adjective_forms(g, a);
         for adv in out.adverbs {
+            // Κορινθίως, from Κορίνθιος
+            let adv = if is_upper(&a.lemma) {
+                capitalize(&adv)
+            } else {
+                adv
+            };
             // Treebanks lemmatise -ως adverbs under their adjective.
             all.push(LexemeForms {
                 lemma: a.lemma.clone(),
@@ -1410,4 +1520,25 @@ pub fn generate_all(g: &Grammar, lex: &Lexicon) -> Vec<LexemeForms> {
         });
     }
     all
+}
+
+#[cfg(test)]
+mod floor_tests {
+    use super::*;
+
+    #[test]
+    fn augment_floor_values() {
+        for (lemma, stem, want) in [
+            ("ἐπάγω", "ἐπηγ", 1),
+            ("κατάγω", "κατηγ", 1),
+            ("ἀφαιρέω", "ἀφειλ", 1),
+            ("ἐπέρχομαι", "ἐπηλθ", 1),
+            ("λύω", "ἐλυ", 0),
+            ("εὑρίσκω", "ηὑρ", 0),
+            ("περιάγω", "περιηγ", 2),
+            ("ἀντιλέγω", "ἀντελεγ", 1),
+        ] {
+            assert_eq!(augment_floor(lemma, stem), want, "{lemma} {stem}");
+        }
+    }
 }
