@@ -1,0 +1,18 @@
+# Rust
+core/target/
+
+# Raw downloads (fetched by script; never committed)
+data/sources/raw/
+
+# Private, non-distributable data (e.g. textbook chapter mappings)
+data/private/
+
+# macOS / Xcode
+.DS_Store
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# Python
+__pycache__/
+.venv/

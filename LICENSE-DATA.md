@@ -1,0 +1,17 @@
+# Data licence
+
+The linguistic data in this repository and anything derived from it are
+licensed under **Creative Commons Attribution-ShareAlike 4.0 International
+(CC BY-SA 4.0)**: <https://creativecommons.org/licenses/by-sa/4.0/>.
+This covers grammar files, lexicon files, glosses, rules, test fixtures and
+compiled artifacts such as FST files and lexicon databases.
+
+Several upstream sources are CC BY-SA 3.0. That licence allows adaptations
+to be released under a later version with the same licence elements. Each
+source and its licence is listed in [`data/sources/LICENSES.md`](data/sources/LICENSES.md).
+
+Source code (Rust, Swift, Python, build scripts) is licensed under the
+Apache License 2.0; see [`LICENSE`](LICENSE).
+
+Files under `data/private/` are not covered by either licence. They are
+git-ignored and never distributed.

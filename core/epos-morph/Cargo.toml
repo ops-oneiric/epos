@@ -1,0 +1,13 @@
+[package]
+name = "epos-morph"
+version = "0.0.1"
+description = "Ancient Greek morphology: generation by rule, analysis by lookup"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+fst = "0.4"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+unicode-normalization = "0.1"

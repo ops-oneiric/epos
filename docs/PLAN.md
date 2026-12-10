@@ -4,7 +4,7 @@
 > It runs entirely on the phone: no server, no account. The interface is minimal, light and fluid.
 > Underneath is a transparent, rule-based linguistic engine built up from morphemes.
 
-Status: **Draft v0.2**. Core decisions are recorded in [§0](#0-decisions). Remaining questions are in [§14](#14-open-questions). Remaining assumptions are marked **[A]**.
+Status: **Draft v0.3**. Core decisions are recorded in [§0](#0-decisions). Remaining questions are in [§14](#14-open-questions). Remaining assumptions are marked **[A]**.
 
 ---
 
@@ -42,7 +42,10 @@ Recorded 2026-12-10. These replace the earlier assumptions throughout the docume
 | D4 | English → Greek | **v1 must-have** | Generation-direction FST, E1–E6 rule layers and an English parser are all on the v1 critical path (§13). |
 | D5 | Business model | **Free and open source** | Share-alike data (LSJ, AGLDT, Wiktionary) can be used. Code is Apache-2.0 and the derived data is CC BY-SA 4.0 (§11). No ads, no tracking. |
 | D6 | Audience | **Mainly learners** | Literal mode is the default. Every translation can be explained step by step. Paradigms, grammar notes and a vocabulary list are v1 features (§5.4). |
-| D7 | Team | **Solo build: you as owner and reviewer, Claude as developer** | The roadmap is sequenced rather than parallel (§13). macOS-only steps need your Mac or CI (§10.5). Review leans on automated checks against treebanks (§12.3). |
+| D7 | Team | **Solo build: you as owner and expert reviewer (advanced Greek reader), Claude as developer** | The roadmap is sequenced rather than parallel (§13). macOS-only steps need your Mac or CI (§10.5). Review leans on automated checks against treebanks (§12.3). |
+| D8 | Apple setup | **Mac, Apple Intelligence iPhone and Developer account available** | On-device testing, Tier 2 polish and TestFlight are all possible from M5 on. |
+| D9 | Repository | **Existing private repository (`ops-oneiric/epos`), public at beta** | The open-data and community parts of D5 start at M8. Until then, nothing from the repository is published. |
+| D10 | Textbook alignment | **Athenaze** | Glossing priority, grammar-note order and the textbook-level E→G test set follow Athenaze's chapter sequence (see §8.4). |
 
 ---
 
@@ -368,7 +371,15 @@ Word meaning = stem sense ⊕ derivational operators ⊕ grammatical features.
 
 **Lexicalisation wins:** if a compound or derivative has its own dictionary entry, that entry's senses outrank the composed meaning. Composition is used for *unseen* words, which is a major strength: the app can give a plausible meaning for a rare compound that no dictionary lists, marked as "composed".
 
-### 8.4 English realisation tables (feature → English)
+### 8.4 Athenaze alignment (D10)
+
+Athenaze (Balme & Lawall, Oxford University Press) is copyrighted. Its readings, glossary and exercises must **not** be copied into the repository, which will become public. What is used instead:
+
+- **Chapter sequence as metadata.** Each grammar feature and rule gets an `athenaze_chapter` tag recording where Athenaze introduces it (for example "aorist: ch. 11"). The tags come from your own knowledge of the book or a table of contents, not its text. Learner explanations and the Explain cards can then say "you meet this in chapter 11" and avoid assuming grammar a learner hasn't reached yet.
+- **Vocabulary priority.** Lemmas the textbook introduces early are glossed and reviewed first. The mapping of lemma → chapter is kept in a **private file outside the public data** (`data/private/`, ignored by git) unless you confirm it can be published.
+- **Own test sentences.** The E→G and G→E test sets are written fresh, at Athenaze-level difficulty and in its grammar order. They are never taken from the book.
+
+### 8.5 English realisation tables (feature → English)
 
 | Greek feature | Default English | Alternatives (rule-selected) |
 |---|---|---|
@@ -583,15 +594,22 @@ All licences must be **verified before ingestion**. Some are share-alike, which 
 - **UI:** snapshot tests, XCUITest/Compose UI tests for key flows, performance tests on device farm.
 - **Accessibility audits** each release.
 
-### 12.3 Review without a paid expert panel (D7)
+### 12.3 Review loop (D7)
 
-With no hired classicists, quality comes from three things:
+You read advanced Greek, so you are the expert reviewer. Quality comes from four sources, cheapest first:
 
-1. **Treebanks as the expert.** AGLDT and Gorman provide hundreds of thousands of tokens already parsed by specialists. Every analyser and parser change is scored against them automatically in CI.
-2. **Grammar-book paradigms as golden tests.** Full paradigms from Smyth and standard textbooks are encoded as fixtures. Any rule change that breaks one fails the build.
-3. **You as reviewer, plus the community later.** Claude prepares small review batches: 20 translations, 50 glosses, or a sample of generated forms. You judge them in a simple review page. Once the repository is public, a "report a translation" link in the app opens a prefilled GitHub issue (only if the user chooses to send it).
+1. **Treebanks as automatic reference.** AGLDT and Gorman provide hundreds of thousands of tokens already parsed by specialists. Every analyser and parser change is scored against them in CI.
+2. **Grammar-book paradigms as golden tests.** Full paradigms (from Smyth and standard grammars) are encoded as test fixtures. A rule change that breaks one fails the build.
+3. **Your review batches.** Claude prepares small, focused batches in `eval/review/`, each answerable in about 15 minutes:
+   - 50 randomly generated forms (catches overgeneration)
+   - 30 glosses for one frequency band
+   - 20 translations in each direction
+   - unknown corpus words grouped by suspected cause
 
-The human evaluation targets in §12.1 become a **lighter v1 bar**: you rate a fixed set of 100 sentences per milestone, and the trend matters more than the absolute score.
+   You mark each item ✓ / ✗ with an optional correction. Corrections become fixtures, so the same error cannot come back.
+4. **Community reports after beta (D9).** Once the repository is public, a "report a translation" option in the app opens a prefilled GitHub issue, sent only if the user chooses.
+
+Human-evaluation targets in §12.1 use your ratings on a fixed set of 100 sentences per milestone.
 
 ## 13. Roadmap, milestones & team
 
@@ -628,18 +646,15 @@ Sizes are relative (S/M/L/XL) rather than calendar estimates, since the pace dep
 
 ## 14. Open questions
 
-**Answered (see §0):** platform, rules vs. hybrid, dialect, English → Greek scope, business model, audience, team.
+**Answered:** see §0 (D1–D10).
 
-**Still open:**
+**Still open (none of these block M0–M4):**
 
-1. **Your Greek:** how much Greek do you read? This decides how much of the review in §12.3 you can do directly, and how much should be checked automatically or by outside volunteers.
-2. **Apple setup:** do you have a Mac, an iPhone that supports Apple Intelligence (needed to test Tier 2 polish), and an Apple Developer account?
-3. **Repository visibility:** make it public from day one, or keep it private until the beta?
-4. **Textbook alignment:** is there one Attic textbook learners should feel at home with (for example Athenaze or Reading Greek)? Its vocabulary and grammar order would shape glossing priorities and the English → Greek test set.
-5. **Minimum iOS version:** iOS 26 (assumed, for Liquid Glass and Foundation Models) or support for older devices without those features?
-6. **Pronunciation:** audio is deferred. Which system should come first when it arrives: restored Attic or Erasmian?
-7. **Design references:** any apps, brands or moodboards you love? Is Apple's Liquid Glass the intended direction, or something more bespoke?
-8. **Name/brand:** "Epos" confirmed? Any existing logo or colour?
+1. **Minimum iOS version:** iOS 26 (assumed, for Liquid Glass and Foundation Models), or support for older devices without those features?
+2. **Pronunciation:** audio is deferred. Which system should come first when it arrives: restored Attic or Erasmian?
+3. **Design references:** any apps, brands or moodboards you love? Is Apple's Liquid Glass the intended direction, or something more bespoke? Needed by M5.
+4. **Name/brand:** "Epos" confirmed? Any existing logo or colour?
+5. **Athenaze chapter tags:** are you happy to supply or confirm the chapter in which each grammar point is introduced, and may that mapping be public at beta?
 
 ## 15. Risks & mitigations
 
@@ -654,7 +669,7 @@ Sizes are relative (S/M/L/XL) rather than calendar estimates, since the pace dep
 | Shader animations drain battery or janky | UX | Animate only on transitions, Reduce Motion path, perf CI on devices |
 | Scarcity of Greek NLP expertise | Schedule | Lean on existing analysers and treebanks as the bootstrap; invite volunteer reviewers once the repository is public |
 | App size | Downloads drop | On-demand resources for long-tail lexicon (and the fallback model, if built) |
-| Solo build: one reviewer, limited Greek expertise | Undetected errors | Treebank-driven CI, paradigm fixtures, small review batches, open repository for community reports |
+| Solo build: one reviewer | Undetected errors; reviewer time is the bottleneck | Treebank-driven CI, paradigm fixtures, small review batches, open repository for community reports |
 | No local macOS for Claude | Slow iOS iteration | macOS CI builds with screenshots; keep logic in Rust so most work is testable on Linux |
 | Foundation Models unavailable on older devices or changes between iOS releases | Fluent mode missing or degraded | Tier 2 is optional; Tier 1 is always complete; validation guards output |
 | English → Greek as a v1 must-have lengthens the critical path | Later launch | Scope E→G to textbook-level constructions; widen in v1.x |
