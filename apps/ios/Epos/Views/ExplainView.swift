@@ -34,7 +34,7 @@ struct ExplainView: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(SheetDetents.standard)
     }
 
     private func cardView(_ card: ExplainCard, index: Int, of count: Int) -> some View {

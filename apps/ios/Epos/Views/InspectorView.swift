@@ -43,7 +43,7 @@ struct InspectorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .referenceDestinations()
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(SheetDetents.standard)
         .presentationBackground(Theme.canvas)
         .task {
             do {
@@ -200,9 +200,13 @@ struct MorphemeSplit: View {
                                 frames[i] = $0
                                 layout()
                             }
+                        // Spoken through the combined label below; capped so a
+                        // one-word capsule never outgrows its morpheme.
                         Text(role(i))
                             .font(.caption.weight(.medium))
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                             .fixedSize()
+                            .accessibilityHidden(true)
                             .foregroundStyle(Theme.ink)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
