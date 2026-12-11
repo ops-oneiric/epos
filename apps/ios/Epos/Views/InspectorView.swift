@@ -200,12 +200,12 @@ struct MorphemeSplit: View {
                                 frames[i] = $0
                                 layout()
                             }
-                        // Spoken through the combined label below; capped so a
-                        // one-word capsule never outgrows its morpheme.
+                        // Spoken through the combined label below. In a row
+                        // the capsule keeps its width; stacked, at accessibility
+                        // sizes, it may wrap to the column instead.
                         Text(role(i))
                             .font(.caption.weight(.medium))
-                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                            .fixedSize()
+                            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
                             .accessibilityHidden(true)
                             .foregroundStyle(Theme.ink)
                             .padding(.horizontal, 7)
