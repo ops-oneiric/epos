@@ -1134,7 +1134,14 @@ pub fn noun_forms(g: &Grammar, n: &NounLex) -> Vec<Gen> {
         crasis_forms(n, &p.genders.clone(), &mut sink);
     }
     if plans.is_empty() && !n.tables.is_empty() {
-        let genders = gender_letters("", &n.genders);
+        // Irregular paradigms state their gender in the form code (μήτηρ: F).
+        let code = n
+            .decl
+            .iter()
+            .find_map(|d| d.get("form"))
+            .map(String::as_str)
+            .unwrap_or("");
+        let genders = gender_letters(code, &n.genders);
         table_forms(g, b'n', &n.tables, &genders, &mut sink);
         return out;
     }

@@ -1,0 +1,164 @@
+# English → Greek preferences for common textbook English (E3). The reverse
+# glossary index handles everything else; this table settles ambiguity in
+# favour of the usual Attic prose word and records object cases.
+# Columns: english, pos (n/v/a/d), Greek lemma, notes (+gen/+dat: object case; pl: noun used in the plural;
+# mid: the verb is used in the middle voice; aor-pass: its aorist is passive in form).
+sea	n	θάλαττα
+book	n	βιβλίον
+ox	n	βοῦς
+student	n	μαθητής
+pupil	n	μαθητής
+gate	n	πύλη
+girl	n	κόρη
+maiden	n	κόρη
+boy	n	παῖς
+child	n	παῖς
+old man	n	γέρων
+young man	n	νεανίας
+letter	n	ἐπιστολή
+gift	n	δῶρον
+money	n	χρῆμα	pl
+army	n	στράτευμα
+story	n	μῦθος
+myth	n	μῦθος
+rain	n	ὑετός
+food	n	σῖτος
+grain	n	σῖτος
+enemy	n	πολέμιος	pl
+country	n	πατρίς
+fatherland	n	πατρίς
+home	n	οἶκος
+wall	n	τεῖχος
+temple	n	ἱερόν
+voice	n	φωνή
+fear	n	φόβος
+life	n	βίος
+mountain	n	ὄρος
+door	n	θύρα
+camp	n	στρατόπεδον
+plain	n	πεδίον
+sun	n	ἥλιος
+time	n	χρόνος
+year	n	ἔτος
+journey	n	ὁδός
+shout	n	βοή
+danger	n	κίνδυνος
+victory	n	νίκη
+peace	n	εἰρήνη
+law	n	νόμος
+assembly	n	ἐκκλησία
+people	n	δῆμος
+brother	n	ἀδελφός
+sister	n	ἀδελφή
+wife	n	γυνή
+husband	n	ἀνήρ
+servant	n	θεράπων
+guard	n	φύλαξ
+sheep	n	πρόβατον
+wolf	n	λύκος
+bird	n	ὄρνις
+flower	n	ἄνθος
+hand	n	χείρ
+head	n	κεφαλή
+eye	n	ὀφθαλμός
+body	n	σῶμα
+soul	n	ψυχή
+wisdom	n	σοφία
+truth	n	ἀλήθεια
+save	v	σῴζω
+guard	v	φυλάττω
+wait	v	μένω
+wait for	v	μένω
+stay	v	μένω
+remain	v	μένω
+defeat	v	νικάω
+win	v	νικάω
+learn	v	μανθάνω
+say	v	λέγω
+speak	v	λέγω
+tell	v	λέγω
+lead	v	ἄγω
+go	v	ἔρχομαι
+know	v	γιγνώσκω
+live	v	οἰκέω
+dwell	v	οἰκέω
+listen	v	ἀκούω	+gen
+listen to	v	ἀκούω	+gen
+obey	v	πείθω	+dat, mid
+sing	v	ᾄδω
+sit	v	κάθημαι
+help	v	βοηθέω	+dat
+rule	v	ἄρχω	+gen
+follow	v	ἕπομαι	+dat
+trust	v	πιστεύω	+dat
+believe	v	πιστεύω	+dat
+look at	v	βλέπω
+look	v	βλέπω
+watch	v	θεάομαι
+call	v	καλέω
+shout	v	βοάω
+return	v	ἐπανέρχομαι
+arrive	v	ἀφικνέομαι
+climb	v	ἀναβαίνω
+eat	v	ἐσθίω
+work	v	ἐργάζομαι
+rest	v	ἀναπαύω	mid
+sleep	v	καθεύδω
+fear	v	φοβέω	mid
+be afraid	v	φοβέω	mid
+choose	v	αἱρέω
+prepare	v	παρασκευάζω
+build	v	οἰκοδομέω
+plough	v	ἀρόω
+answer	v	ἀποκρίνω	mid
+ask	v	ἐρωτάω
+bring	v	φέρω
+drive	v	ἐλαύνω
+march	v	πορεύω	mid
+journey	v	πορεύω	mid
+travel	v	πορεύω	mid
+hurry	v	σπεύδω
+wish	v	βούλομαι
+want	v	βούλομαι
+brave	a	ἀνδρεῖος
+courageous	a	ἀνδρεῖος
+many	a	πολύς
+much	a	πολύς
+immortal	a	ἀθάνατος
+old	a	γεραιός
+free	a	ἐλεύθερος
+first	a	πρῶτος
+other	a	ἄλλος
+whole	a	ὅλος
+dangerous	a	χαλεπός
+angry	a	ὀργίλος
+afraid	a	φοβερός
+glad	a	ἄσμενος
+near	d	ἐγγύς
+here	d	ἐνθάδε
+there	d	ἐκεῖ
+now	d	νῦν
+today	d	τήμερον
+always	d	ἀεί
+never	d	οὔποτε
+often	d	πολλάκις
+already	d	ἤδη
+soon	d	ταχέως
+quickly	d	ταχέως
+slowly	d	βραδέως
+well	d	εὖ
+badly	d	κακῶς
+bravely	d	ἀνδρείως
+wisely	d	σοφῶς
+together	d	ὁμοῦ
+also	d	καί
+then	d	τότε
+again	d	αὖθις
+home	d	οἴκαδε
+rejoice	v	χαίρω	aor-pass
+be glad	v	χαίρω	aor-pass
+be happy	v	χαίρω	aor-pass
+great	a	μέγας
+large	a	μέγας
+huge	a	μέγας
+little	a	μικρός

@@ -1,0 +1,12 @@
+[package]
+name = "epos-compose"
+version = "0.0.1"
+description = "English to Greek composition by rule (E1-E6) and Check my Greek"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+epos-morph = { path = "../epos-morph" }
+epos-meaning = { path = "../epos-meaning" }
+unicode-normalization = "0.1"

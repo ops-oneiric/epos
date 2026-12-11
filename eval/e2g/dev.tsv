@@ -1,0 +1,62 @@
+# M4 English → Greek development set (used while building the engine; the test set is held out).
+# Columns: id, construction, English, reference Greek.
+1	present	The girl loosens the horse.	ἡ κόρη τὸν ἵππον λύει.
+2	present	The boys write the words.	οἱ παῖδες τοὺς λόγους γράφουσιν.
+3	present	The slave leads the oxen to the field.	ὁ δοῦλος τοὺς βοῦς εἰς τὸν ἀγρὸν ἄγει.
+4	present	We see the sea.	τὴν θάλατταν ὁρῶμεν.
+5	present	The farmers love the gods.	οἱ γεωργοὶ τοὺς θεοὺς φιλοῦσιν.
+6	adjective	The small child has a beautiful dog.	ὁ μικρὸς παῖς καλὸν κύνα ἔχει.
+7	adjective	The bad slaves steal the wine.	οἱ κακοὶ δοῦλοι τὸν οἶνον κλέπτουσιν.
+8	genitive	The ship of the sailors is big.	ἡ τῶν ναυτῶν ναῦς μεγάλη ἐστίν.
+9	genitive	The general's horse runs.	ὁ τοῦ στρατηγοῦ ἵππος τρέχει.
+10	possessive	You love your mother.	τὴν μητέρα σου φιλεῖς.
+11	aorist	The general sent the messenger.	ὁ στρατηγὸς τὸν ἄγγελον ἔπεμψεν.
+12	aorist	The children heard the story.	οἱ παῖδες τὸν μῦθον ἤκουσαν.
+13	aorist	We saved the ship.	τὴν ναῦν ἐσώσαμεν.
+14	imperfect	The women were carrying water.	αἱ γυναῖκες ὕδωρ ἔφερον.
+15	future	The farmer will loosen the oxen.	ὁ γεωργὸς τοὺς βοῦς λύσει.
+16	future	I will write a letter.	ἐπιστολὴν γράψω.
+17	perfect	The general has freed the city.	ὁ στρατηγὸς τὴν πόλιν ἠλευθέρωκεν.
+18	negation	The slave does not work.	ὁ δοῦλος οὐκ ἐργάζεται.
+19	negation	The horses did not run.	οἱ ἵπποι οὐκ ἔδραμον.
+20	negation	I do not see the road.	τὴν ὁδὸν οὐχ ὁρῶ.
+21	preposition	The farmer goes into the field.	ὁ γεωργὸς εἰς τὸν ἀγρὸν βαίνει.
+22	preposition	The sailors are in the ship.	οἱ ναῦται ἐν τῇ νηΐ εἰσιν.
+23	preposition	The boy runs from the house.	ὁ παῖς ἀπὸ τῆς οἰκίας τρέχει.
+24	preposition	The woman walks with her daughter.	ἡ γυνὴ μετὰ τῆς θυγατρὸς βαδίζει.
+25	preposition	The citizens speak about the war.	οἱ πολῖται περὶ τοῦ πολέμου λέγουσιν.
+26	imperative	Carry the stones, slaves!	φέρετε τοὺς λίθους, ὦ δοῦλοι.
+27	imperative	Write the letter!	γράφε τὴν ἐπιστολήν.
+28	prohibition	Do not steal the horse!	μὴ κλέπτε τὸν ἵππον.
+29	hortatory	Let us pursue the enemy.	τοὺς πολεμίους διώξωμεν.
+30	question	Where are the children?	ποῦ εἰσιν οἱ παῖδες;
+31	question	What do you want?	τί βούλει;
+32	question	Who saved the city?	τίς τὴν πόλιν ἔσωσεν;
+33	question	Do you hear the dog?	ἆρα ἀκούεις τοῦ κυνός;
+34	question	Why did the slave flee?	διὰ τί ἔφυγεν ὁ δοῦλος;
+35	copula	The house is big.	ἡ οἰκία μεγάλη ἐστίν.
+36	copula	The farmers are good men.	οἱ γεωργοὶ ἀγαθοὶ ἄνδρες εἰσίν.
+37	copula	The poet was wise.	ὁ ποιητὴς σοφὸς ἦν.
+38	copula	You are a slave.	δοῦλος εἶ.
+39	infinitive	The girl wants to sing.	ἡ κόρη βούλεται ᾄδειν.
+40	infinitive	We are able to help the citizens.	δυνάμεθα τοῖς πολίταις βοηθεῖν.
+41	infinitive	The master ordered the slave to carry the water.	ὁ δεσπότης ἐκέλευσε τὸν δοῦλον τὸ ὕδωρ φέρειν.
+42	infinitive	You must work.	δεῖ σε ἐργάζεσθαι.
+43	subordinate	The children ran because they saw the wolf.	οἱ παῖδες ἔδραμον διότι τὸν λύκον εἶδον.
+44	subordinate	When the sailors saw the island, they rejoiced.	ἐπεὶ οἱ ναῦται τὴν νῆσον εἶδον, ἐχάρησαν.
+45	conditional	If the enemy come, we will flee.	ἐὰν οἱ πολέμιοι ἔλθωσιν, φευξόμεθα.
+46	purpose	The farmer works in order to feed his children.	ὁ γεωργὸς ἐργάζεται ἵνα τοὺς παῖδας τρέφῃ.
+47	relative	The boy who wrote the letter is wise.	ὁ παῖς ὃς τὴν ἐπιστολὴν ἔγραψε σοφός ἐστιν.
+48	relative	I honour the gods who save the city.	τιμῶ τοὺς θεοὺς οἳ τὴν πόλιν σῴζουσιν.
+49	relative	The horse which you bought is beautiful.	ὁ ἵππος ὃν ἐπρίω καλός ἐστιν.
+50	passive	The ship was saved by the sailors.	ἡ ναῦς ὑπὸ τῶν ναυτῶν ἐσώθη.
+51	passive	The horses are loosened by the slave.	οἱ ἵπποι ὑπὸ τοῦ δούλου λύονται.
+52	dative	The mother gives food to the children.	ἡ μήτηρ σῖτον τοῖς παισὶ δίδωσιν.
+53	coordination	The father writes and the mother reads.	ὁ πατὴρ γράφει καὶ ἡ μήτηρ ἀναγιγνώσκει.
+54	coordination	The slaves and the farmers work.	οἱ δοῦλοι καὶ οἱ γεωργοὶ ἐργάζονται.
+55	vocative	Listen, citizens!	ἀκούετε, ὦ πολῖται.
+56	pronoun	The teacher teaches us.	ὁ διδάσκαλος ἡμᾶς διδάσκει.
+57	pronoun	We saw them.	εἴδομεν αὐτούς.
+58	pronoun	I gave him the book.	ἔδωκα αὐτῷ τὸ βιβλίον.
+59	present	The god sends the rain.	ὁ θεὸς τὸν ὑετὸν πέμπει.
+60	adjective	The young men pursue the old wolf.	οἱ νεανίαι τὸν γεραιὸν λύκον διώκουσιν.
