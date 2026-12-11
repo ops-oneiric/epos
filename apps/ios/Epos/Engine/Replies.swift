@@ -121,6 +121,23 @@ struct LsjSense: Decodable, Hashable {
 struct ParadigmReply: Decodable {
     let lemma: String
     let forms: [ParadigmForm]
+    let tables: [ParadigmTable]
+    let principalParts: [PrincipalPart]
+}
+
+/// A paradigm laid out as a grammar prints it; `cells[row][col]` lists the
+/// forms of that cell (more than one where the lexicon has variants).
+struct ParadigmTable: Decodable, Hashable, Identifiable {
+    let title: String
+    let rows: [String]
+    let cols: [String]
+    let cells: [[[String]]]
+    var id: String { title }
+}
+
+struct PrincipalPart: Decodable, Hashable {
+    let label: String
+    let forms: [String]
 }
 
 struct ParadigmForm: Decodable, Hashable {

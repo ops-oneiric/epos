@@ -37,6 +37,9 @@ final class EngineTests: XCTestCase {
     func testParadigm() async throws {
         let p = try await engine.paradigm("λύω")
         XCTAssertTrue(p.forms.contains { $0.form == "ἔλυσαν" })
+        XCTAssertEqual(p.principalParts.first?.forms.first, "λύω")
+        XCTAssertEqual(p.tables.first?.title, "present indicative active")
+        XCTAssertGreaterThan(ParadigmView.sections(p.tables).count, 4)
     }
 
     func testTranslate() async throws {

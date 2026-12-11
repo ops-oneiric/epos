@@ -11,7 +11,7 @@
 //! | `compose`   | `text`                      | `sentences` with Greek, frame, trace   |
 //! | `check`     | `text`                      | `words`, `issues`, `corrected`         |
 //! | `inspect`   | `word`                      | `analyses` (lemma, parse, morphemes, senses) |
-//! | `paradigm`  | `lemma`                     | `forms`                                |
+//! | `paradigm`  | `lemma`                     | `forms`, `tables`, `principal_parts`   |
 //! | `notes`     | `rule`?                     | `rules`: title, note, Smyth §§ per rule |
 //! | `warm`      | `parts`? (`["translate"]`…) | loads engines ahead of use             |
 //!
@@ -31,6 +31,8 @@ use std::ffi::{c_char, CStr, CString};
 use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::time::Instant;
+
+mod tables;
 
 static TRANSLATOR: OnceLock<Result<Translator, String>> = OnceLock::new();
 static COMPOSER: OnceLock<Result<Composer, String>> = OnceLock::new();
@@ -423,8 +425,23 @@ fn paradigm(lemma: &str) -> Result<Value, String> {
             }));
         }
     }
+    let tagged: Vec<(String, Tag)> = forms
+        .iter()
+        .filter_map(|f| {
+            Some((
+                f["form"].as_str()?.to_string(),
+                Tag::parse(f["tag"].as_str()?)?,
+            ))
+        })
+        .collect();
+    let tagged: Vec<(&str, Tag)> = tagged.iter().map(|(f, t)| (f.as_str(), *t)).collect();
     match found {
-        Some(l) => Ok(json!({"lemma": l, "forms": forms})),
+        Some(l) => Ok(json!({
+            "lemma": l,
+            "forms": forms,
+            "tables": tables::tables(&tagged),
+            "principal_parts": tables::principal_parts(&tagged),
+        })),
         None => Err(format!("{lemma} is not in the lexicon")),
     }
 }
@@ -655,6 +672,36 @@ mod tests {
 
         let r = run(json!({"op": "paradigm", "lemma": "λόγος"}));
         assert!(r["forms"].as_array().unwrap().len() >= 10, "{r}");
+        let t = &r["tables"][0];
+        assert_eq!(t["title"], "noun, masculine");
+        assert_eq!(t["rows"][0], "nom.");
+        assert_eq!(t["cells"][1][0][0], "λόγου");
+        let r = run(json!({"op": "paradigm", "lemma": "λύω"}));
+        let pp: Vec<String> = r["principal_parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["forms"][0].as_str().unwrap_or("—").to_string())
+            .collect();
+        assert_eq!(pp, ["λύω", "λύσω", "ἔλυσα", "λέλυκα", "λέλυμαι", "ἐλύθην"]);
+        let titles: Vec<&str> = r["tables"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|t| t["title"].as_str())
+            .collect();
+        assert_eq!(titles[0], "present indicative active");
+        let aor = r["tables"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["title"] == "aorist indicative active")
+            .unwrap();
+        assert_eq!(aor["rows"], json!(["1st", "2nd", "3rd"]));
+        assert_eq!(
+            aor["cells"][2].as_array().unwrap().last().unwrap()[0],
+            "ἔλυσαν"
+        );
 
         let r = run(json!({"op": "check", "text": "ὁ ἄνθρωπος λύει τὸν ἵππον."}));
         assert_eq!(r["errors"], 0, "{r}");
