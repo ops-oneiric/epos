@@ -87,7 +87,24 @@ impl Store {
         // SAFETY: the file is a read-only asset; Epos never writes to it while
         // it is mapped (a rebuild writes a new file and renames it into place).
         let map = unsafe { memmap2::Mmap::map(&file)? };
-        Store::from_bytes(Bytes::Mapped(map))
+        let store = Store::from_bytes(Bytes::Mapped(map))?;
+        store.read_ahead();
+        Ok(store)
+    }
+
+    /// Ask the kernel to page in everything but the string pool (about 120
+    /// of 267 MB) in the background. A lookup reads one record from each
+    /// entry column, spread through the file, so a cold first lookup faults
+    /// in many pages (about 7 ms on a simulator against the 5 ms budget).
+    /// The pages are clean file pages: the system may drop them again, and
+    /// they do not count towards the app's memory footprint.
+    fn read_ahead(&self) {
+        #[cfg(unix)]
+        if let Bytes::Mapped(m) = &*self.bytes {
+            let (start, end) = (self.sec[1].0, self.sec[12].0 + self.sec[12].1);
+            // Advice is a hint: failure only means no read-ahead.
+            let _ = m.advise_range(memmap2::Advice::WillNeed, start, end - start);
+        }
     }
 
     pub fn from_bytes(bytes: Bytes) -> io::Result<Store> {

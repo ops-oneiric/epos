@@ -68,6 +68,7 @@ struct WordButton: View {
                 .foregroundStyle(color)
                 .padding(.vertical, 3)
                 .padding(.horizontal, 2)
+                .frame(minWidth: 44, minHeight: 44)
                 .overlay(alignment: .bottom) {
                     if let underline {
                         Capsule().fill(underline).frame(height: 2.5).offset(y: 1)

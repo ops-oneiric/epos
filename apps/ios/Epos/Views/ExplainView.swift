@@ -50,7 +50,7 @@ struct ExplainView: View {
                             let lit = card.words.contains(i + 1)
                             Text(w)
                                 .font(Theme.greek(20))
-                                .foregroundStyle(lit ? Theme.ink : Theme.quiet.opacity(0.6))
+                                .foregroundStyle(lit ? Theme.ink : Theme.quiet)
                                 .padding(.horizontal, lit ? 6 : 0)
                                 .padding(.vertical, 2)
                                 .background {
@@ -90,7 +90,9 @@ private struct StepView: View {
                     NoteText(note: note)
                         .transition(.liquid)
                 } else {
-                    Button("Why?") { withAnimation(.jelly) { open = true } }
+                    Button { withAnimation(.jelly) { open = true } } label: {
+                        Text("Why?").frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                    }
                         .font(.footnote.weight(.medium))
                         .buttonStyle(.plain)
                         .foregroundStyle(Theme.accentInk)

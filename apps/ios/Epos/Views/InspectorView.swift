@@ -54,22 +54,25 @@ struct InspectorView: View {
     }
 
     private func readingsPicker(_ analyses: [Analysis]) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(Array(analyses.enumerated()), id: \.offset) { i, a in
-                    Button {
-                        withAnimation(.jelly) { selected = i }
-                    } label: {
-                        Text("\(a.lemma) · \(a.short)")
-                            .font(.footnote)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                    }
-                    .buttonStyle(.plain)
-                    .glassEffect(i == selected ? .regular.tint(Theme.aetherStart.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
+        // Wraps rather than scrolling sideways, so every reading stays on
+        // screen at large text sizes.
+        FlowLayout(spacing: 8, lineSpacing: 8) {
+            ForEach(Array(analyses.enumerated()), id: \.offset) { i, a in
+                Button {
+                    withAnimation(.jelly) { selected = i }
+                } label: {
+                    Text("\(a.lemma) · \(a.short)")
+                        .font(.footnote)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .contentShape(Capsule())
                 }
+                .buttonStyle(.plain)
+                .glassEffect(i == selected ? .regular.tint(Theme.aetherStart.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
+                .accessibilityAddTraits(i == selected ? .isSelected : [])
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityLabel("\(analyses.count) possible readings")
     }
 
@@ -85,7 +88,8 @@ struct InspectorView: View {
             Label(entry == nil ? "Save to vocabulary" : "Saved", systemImage: entry == nil ? "plus" : "checkmark")
                 .font(.footnote.weight(.medium))
                 .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .frame(minHeight: 44)
+                .contentShape(Capsule())
                 .contentTransition(.symbolEffect(.replace))
         }
         .buttonStyle(.plain)
@@ -162,10 +166,15 @@ struct MorphemeSplit: View {
     @State private var field = DropletField()
     @State private var frames: [Int: CGRect] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // At accessibility text sizes the morphemes stack, so none is clipped.
+        let row = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: split ? 12 : 0))
+            : AnyLayout(HStackLayout(spacing: split ? 16 : 0))
         VStack(spacing: 10) {
-            HStack(spacing: split ? 16 : 0) {
+            row {
                 ForEach(Array(parts.enumerated()), id: \.offset) { i, p in
                     VStack(spacing: 8) {
                         Text(p)

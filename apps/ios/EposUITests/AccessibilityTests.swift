@@ -22,8 +22,9 @@ final class AccessibilityTests: XCTestCase {
         do {
             try app.performAccessibilityAudit { issue in
                 // Every finding is printed and fails the test (none ignored).
-                let element = issue.element?.identifier ?? ""
-                print("audit \(screen): \(issue.auditType) \(issue.compactDescription) [\(element)]")
+                let e = issue.element
+                let what = e.map { "\($0.elementType.rawValue) '\($0.label)' id=\($0.identifier) \($0.frame)" } ?? "-"
+                print("audit \(screen): \(issue.compactDescription) [\(what)] \(issue.detailedDescription)")
                 return false
             }
         } catch {
