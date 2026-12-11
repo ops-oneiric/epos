@@ -53,6 +53,12 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 - Smaller models (6-byte records, pruning): the parser is 25 MB, down from 52 MB, and the download is about 75 MB compressed.
 - 1,939 more headline glosses (to frequency rank ~3,000), a quality regression gate in CI, an accessibility pass (Gentium Plus with Dynamic Type, contrast, VoiceOver labels, audit tests), and long-press accented forms on the keyboard.
 
+**M8: Reference** (in progress; see [ADR-009](docs/adr/0009-reference.md)).
+
+- Four sections (Translate, Read, Learn, Reference) in a floating tab bar, with one search and one Word Inspector shared by all.
+- Dictionary search in Greek (with or without accents), Beta Code, transliteration or English; entries with LSJ senses, paradigm and principal parts.
+- A reference grammar in Smyth's order: 176 topics on sounds, inflection, word formation and syntax, with engine-drawn tables and Smyth section numbers, in `grammar/reference/` (built by `tools/reference/build.py`). All topics await review (`eval/review/m8-batch-*.md`).
+
 ```bash
 cd core
 cargo test
@@ -72,7 +78,7 @@ python3 ../tools/eval/coverage.py --oracle --misses 30   # needs data/build (see
 | `core/` | Rust workspace: the translation engine (`epos-morph`: morphology and input conversion; `epos-meaning`: glosses, composition, English; `epos-syntax`: tagger and parser; `epos-translate`: English generation and the `epos` CLI; `epos-compose`: English → Greek and Check my Greek; `epos-ffi`: the C ABI for the app) |
 | `apps/ios/` | The SwiftUI app (XcodeGen project; build steps in its README) |
 | `grammar/` | Paradigm endings and accent flags (`paradigms/*.toml`) the Wiktionary-derived lexicon (`lexicon/wikt/`), LSJ senses (`lexicon/lsj/`) glosses and English tables (`meaning/`) and the English → Greek table and lemma frequencies (`e2g/`) |
-| `tools/` | `ios/build-xcframework.sh`, `ios/bundle-assets.sh`, `ingest/kaikki.py` (lexicon), `eval/treebank.py`, `eval/coverage.py`, `eval/review_batch.py`, `eval/parallel.py`, `eval/chrf.py`, `eval/e2g.py`, `ingest/lemma_freq.py` |
+| `tools/` | `ios/build-xcframework.sh`, `ios/bundle-assets.sh`, `ingest/kaikki.py` (lexicon), `eval/treebank.py`, `eval/coverage.py`, `eval/review_batch.py`, `reference/build.py`, `reference/review_batch.py`, `eval/parallel.py`, `eval/chrf.py`, `eval/e2g.py`, `ingest/lemma_freq.py` |
 | `eval/review/` | Review batches for the expert reviewer |
 | `eval/e2g/` | English → Greek sentence sets: `dev.tsv` (development) and `test.tsv` (held out) |
 | `data/` | Source ingestion and licence records (`data/private/` is git-ignored) |

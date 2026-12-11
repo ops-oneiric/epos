@@ -15,4 +15,4 @@ corrections become fixtures or lexicon fixes.
 | `m8-batch-02.md` | `tools/reference/review_batch.py` | Reference grammar Part II: nouns, adjectives, comparison, pronouns, adverbs (42 topics) |
 | `m8-batch-03.md` | `tools/reference/review_batch.py` | Reference grammar Part II: numerals and verbs (38 topics) |
 | `m8-batch-04.md` | `tools/reference/review_batch.py` | Reference grammar Parts III–IV: word formation; sentence, article, pronouns, cases, prepositions (30 topics) |
-| `m8-batch-05.md` | `tools/reference/review_batch.py` | Reference grammar Part IV: voice, moods, tenses, verbal nouns, clauses, discourse, negatives, particles (28 topics) |
+| `m8-batch-05.md` | `tools/reference/review_batch.py` | Reference grammar Part IV: voice, moods, tenses, verbal nouns, clauses, discourse, negatives, particles, figures (30 topics) |
