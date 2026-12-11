@@ -27,6 +27,7 @@ struct ExplainView: View {
             .background(Theme.canvas)
             .navigationTitle(content.title)
             .navigationBarTitleDisplayMode(.inline)
+            .referenceDestinations()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -81,13 +82,13 @@ private struct StepView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(note?.title ?? ExplainCard.name(of: step.rule))
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.quiet)
+                .foregroundStyle(Theme.ink)
             Text(step.note)
                 .font(.body)
                 .foregroundStyle(Theme.ink)
             if let note {
                 if open {
-                    NoteText(note: note)
+                    NoteText(note: note, rule: step.rule)
                         .transition(.liquid)
                 } else {
                     Button { withAnimation(.jelly) { open = true } } label: {
@@ -105,16 +106,28 @@ private struct StepView: View {
 /// A grammar note and its Smyth reference.
 struct NoteText: View {
     let note: RuleNote
+    /// The rule's name, to link the reference topic that explains it.
+    var rule: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(note.note)
                 .font(.callout)
-                .foregroundStyle(Theme.ink.opacity(0.85))
+                .foregroundStyle(Theme.ink)
             if let c = note.citation {
                 Text(c)
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(Theme.quiet)
+            }
+            if let rule, let topic = ReferenceGrammar.shared.topic(forRule: rule) {
+                NavigationLink(value: ReferenceRoute.topic(topic.id)) {
+                    Text("Read more: \(topic.title)")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(Theme.accentInk)
+                        .frame(minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
         .padding(12)

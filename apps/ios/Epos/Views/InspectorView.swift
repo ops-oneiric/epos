@@ -41,9 +41,10 @@ struct InspectorView: View {
             .background(Theme.canvas)
             .navigationTitle(word)
             .navigationBarTitleDisplayMode(.inline)
+            .referenceDestinations()
         }
         .presentationDetents([.medium, .large])
-        .presentationBackground(.regularMaterial)
+        .presentationBackground(Theme.canvas)
         .task {
             do {
                 let r = try await Engine.shared.inspect(word)
@@ -63,6 +64,7 @@ struct InspectorView: View {
                 } label: {
                     Text("\(a.lemma) · \(a.short)")
                         .font(.footnote)
+                        .foregroundStyle(Theme.ink)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 44)
                         .contentShape(Capsule())
@@ -85,7 +87,7 @@ struct InspectorView: View {
                 }
             }
         } label: {
-            Label(entry == nil ? "Save to vocabulary" : "Saved", systemImage: entry == nil ? "plus" : "checkmark")
+            Label(entry == nil ? "Add to My words" : "In My words", systemImage: entry == nil ? "plus" : "checkmark")
                 .font(.footnote.weight(.medium))
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
@@ -146,15 +148,24 @@ struct InspectorView: View {
                     .accessibilityLabel("Frequency: \(a.band.label)")
                 saveButton(a)
             }
-            NavigationLink {
-                ParadigmView(lemma: a.lemma, current: a.form)
-            } label: {
-                Label("Paradigm of \(a.lemma)", systemImage: "tablecells")
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
+            FlowLayout(spacing: 10, lineSpacing: 10) {
+                NavigationLink {
+                    ParadigmView(lemma: a.lemma, current: a.form)
+                } label: {
+                    Label("Paradigm", systemImage: "tablecells")
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .capsule)
+                NavigationLink(value: ReferenceRoute.entry(a.lemma)) {
+                    Label("Dictionary", systemImage: "character.book.closed")
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .capsule)
             }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .capsule)
         }
     }
 }
@@ -187,7 +198,8 @@ struct MorphemeSplit: View {
                                 layout()
                             }
                         Text(role(i))
-                            .font(.caption2.weight(.medium))
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(Theme.ink)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
                             .background(Capsule().fill(tint(i)))

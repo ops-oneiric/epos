@@ -46,11 +46,10 @@ struct HomeView: View {
     @State private var field = DropletField()
     @State private var inputFrame: CGRect = .zero
     @State private var outputFrame: CGRect = .zero
-    @State private var inspecting: InspectTarget?
+    @Environment(\.inspect) private var inspect
     @State private var explaining: ExplainContent?
     @State private var showHistory = false
     @State private var showSettings = false
-    @State private var showVocabulary = false
     @FocusState private var focused: Bool
 
     private let engine = Engine.shared
@@ -95,12 +94,10 @@ struct HomeView: View {
             .background(Theme.canvas.ignoresSafeArea())
             .navigationTitle("Epos")
             .navigationBarTitleDisplayMode(.inline)
+            .referenceDestinations()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("History", systemImage: "clock") { showHistory = true }
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Vocabulary", systemImage: "character.book.closed") { showVocabulary = true }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Settings", systemImage: "slider.horizontal.3") { showSettings = true }
@@ -121,7 +118,6 @@ struct HomeView: View {
             .onChange(of: fluent) {
                 if fluent, case .translation(let r) = outcome { Task { await polish(r) } }
             }
-            .sheet(item: $inspecting) { t in InspectorView(word: t.word, context: t.context, preferredTag: t.tag) }
             .sheet(item: $explaining) { e in ExplainView(content: e) }
             .sheet(isPresented: $showHistory) {
                 HistoryView { entry in
@@ -130,7 +126,6 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
-            .sheet(isPresented: $showVocabulary) { VocabularyView() }
             .onAppear {
                 field.reduceMotion = reduceMotion
                 loadDemo()
@@ -255,7 +250,7 @@ struct HomeView: View {
                                     Text(w.form).font(Theme.greek(18)).foregroundStyle(Theme.quiet)
                                 } else {
                                     WordButton(word: w.form, size: 18, color: Theme.quiet) {
-                                        inspecting = InspectTarget(word: w.form, context: s.greek, tag: w.tag)
+                                        inspect(InspectTarget(word: w.form, context: s.greek, tag: w.tag))
                                     }
                                 }
                             }
@@ -283,19 +278,20 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             FlowLayout(spacing: 7) {
                                 ForEach(Array(greek.greekWords.enumerated()), id: \.offset) { _, w in
-                                    WordButton(word: w, size: 28) { inspecting = InspectTarget(word: w, context: greek) }
+                                    WordButton(word: w, size: 28) { inspect(InspectTarget(word: w, context: greek)) }
                                 }
                             }
                             HStack(spacing: 6) {
                                 Text("Attic")
                                     .font(.caption.weight(.medium))
+                                    .foregroundStyle(Theme.ink)
                                     .padding(.horizontal, 8).padding(.vertical, 3)
                                     .background(Capsule().fill(Theme.aetherStart.opacity(0.25)))
                                 Text(greek)
                                     .font(.caption)
                                     .foregroundStyle(Theme.quiet)
-                                    .textSelection(.enabled)
                             }
+                            .accessibilityElement(children: .combine)
                         }
                     } else {
                         Text(s.error ?? "Could not compose this sentence.")
@@ -332,7 +328,7 @@ struct HomeView: View {
                         underline: issues.contains(where: \.isError) ? Theme.error
                             : (issues.isEmpty ? nil : Theme.warning),
                         flag: issues.contains(where: \.isError) ? "error" : (issues.isEmpty ? nil : "note")
-                    ) { inspecting = InspectTarget(word: w, context: r.input) }
+                    ) { inspect(InspectTarget(word: w, context: r.input)) }
                 }
             }
             if r.issues.isEmpty {
@@ -344,10 +340,11 @@ struct HomeView: View {
                         Circle()
                             .fill(issue.isError ? Theme.error : Theme.warning)
                             .frame(width: 8, height: 8)
-                            .accessibilityLabel(issue.isError ? "Error" : "Note")
+                            .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(r.words.indices.contains(issue.word) ? r.words[issue.word] : "")
                                 .font(Theme.greek(17))
+                                .accessibilityLabel("\(issue.isError ? "Error" : "Note"): \(r.words.indices.contains(issue.word) ? r.words[issue.word] : "")")
                             Text(issue.message)
                                 .font(.callout)
                                 .foregroundStyle(Theme.quiet)
@@ -355,9 +352,9 @@ struct HomeView: View {
                                 Text("→ \(s)").font(Theme.greek(17)).foregroundStyle(Theme.ink)
                             }
                             if let note = RuleNotes.note(for: issue.rule, checker: true) {
-                                DisclosureGroup(note.title) { NoteText(note: note) }
+                                DisclosureGroup(note.title) { NoteText(note: note, rule: "check.\(issue.rule)") }
                                     .font(.footnote)
-                                    .tint(Theme.accentInk)
+                                    .tint(Theme.ink)
                             }
                         }
                     }
@@ -418,7 +415,7 @@ struct HomeView: View {
                 .accessibilityIdentifier("explain")
             Spacer()
             Text(String(format: "%.0f ms", ms))
-                .font(.caption2.monospacedDigit())
+                .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.quiet)
                 .accessibilityLabel(String(format: "Took %.0f milliseconds", ms))
         }

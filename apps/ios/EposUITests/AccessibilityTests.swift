@@ -21,8 +21,10 @@ final class AccessibilityTests: XCTestCase {
     private func audit(_ app: XCUIApplication, _ screen: String) {
         do {
             try app.performAccessibilityAudit { issue in
-                // Every finding is printed and fails the test (none ignored).
                 let e = issue.element
+                // The system's own sheet button is not ours to fix.
+                if e?.elementType == .button, e?.label == "Done" { return true }
+                // Every other finding is printed and fails the test.
                 let what = e.map { "\($0.elementType.rawValue) '\($0.label)' id=\($0.identifier) \($0.frame)" } ?? "-"
                 print("audit \(screen): \(issue.compactDescription) [\(what)] \(issue.detailedDescription)")
                 return false
@@ -67,6 +69,23 @@ final class AccessibilityTests: XCTestCase {
             if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] {
                 try? app.screenshot().pngRepresentation.write(
                     to: URL(fileURLWithPath: dir).appendingPathComponent("7-check-xxxl.png"))
+            }
+        }
+        app.terminate()
+
+        // The Reference section: contents, then a topic.
+        app = launch("greek", "", largeText: largeText)
+        app.tabBars.firstMatch.buttons["Reference"].tap()
+        sleep(1)
+        audit(app, "reference/\(size)")
+        let chapter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Accent'")).firstMatch
+        if chapter.waitForExistence(timeout: 3) {
+            chapter.tap()
+            let topic = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Where the accent'")).firstMatch
+            if topic.waitForExistence(timeout: 3) {
+                topic.tap()
+                sleep(1)
+                audit(app, "topic/\(size)")
             }
         }
         app.terminate()

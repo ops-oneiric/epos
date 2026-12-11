@@ -53,5 +53,17 @@ final class VocabEntry {
         learned = false
     }
 
+    /// A word saved from its dictionary entry, with no form or sentence.
+    init(entry e: EntryReply) {
+        lemma = e.lemma
+        form = e.lemma
+        parse = ""
+        gloss = e.gloss
+        rank = e.rank
+        context = nil
+        added = .now
+        learned = false
+    }
+
     var band: FrequencyBand { FrequencyBand(rank: rank) }
 }

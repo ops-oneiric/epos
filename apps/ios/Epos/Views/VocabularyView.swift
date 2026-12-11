@@ -3,21 +3,19 @@ import SwiftUI
 
 /// Saved words, grouped by frequency band so the commonest come first.
 struct VocabularyView: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Query(sort: \VocabEntry.added, order: .reverse) private var entries: [VocabEntry]
     @AppStorage("vocab.hideLearned") private var hideLearned = false
-    @State private var inspecting: InspectTarget?
+    @Environment(\.inspect) private var inspect
 
     var body: some View {
         let shown = entries.filter { !(hideLearned && $0.learned) }
         let bands = Dictionary(grouping: shown, by: \.band)
-        NavigationStack {
-            Group {
+        Group {
                 if entries.isEmpty {
                     ContentUnavailableView(
                         "No words yet", systemImage: "character.book.closed",
-                        description: Text("Tap a Greek word, then Save to vocabulary."))
+                        description: Text("Tap a Greek word or open a dictionary entry, then add it to My words."))
                 } else {
                     List {
                         ForEach(FrequencyBand.allCases) { band in
@@ -36,24 +34,19 @@ struct VocabularyView: View {
                 }
             }
             .background(Theme.canvas)
-            .navigationTitle("Vocabulary")
+            .navigationTitle("My words")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Toggle(isOn: $hideLearned) { Label("Hide learned", systemImage: "eye.slash") }
                         .toggleStyle(.button)
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
             }
-            .sheet(item: $inspecting) { t in InspectorView(word: t.word, context: t.context) }
-        }
     }
 
     private func row(_ e: VocabEntry) -> some View {
         Button {
-            inspecting = InspectTarget(word: e.lemma, context: e.context)
+            inspect(InspectTarget(word: e.lemma, context: e.context))
         } label: {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {

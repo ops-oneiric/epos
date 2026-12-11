@@ -15,6 +15,9 @@ TRAIN=1
 cargo build --manifest-path core/Cargo.toml --release -p epos-morph -p epos-syntax
 BIN="$ROOT/core/target/release"
 
+echo "building the reference grammar…"
+python3 tools/reference/build.py
+
 echo "compiling morphology…"
 "$BIN/epos-morph" compile grammar/build/morph.bin
 
@@ -43,6 +46,7 @@ fi
 
 FILES=(
   build/morph.bin
+  build/reference.json
   meaning/glosses.tsv
   lexicon/lsj/senses.jsonl
   lexicon/lemma-equivalences.tsv

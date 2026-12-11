@@ -159,3 +159,53 @@ struct ValidationFailure: Decodable, Hashable {
     let check: String
     let detail: String
 }
+
+struct SearchReply: Decodable {
+    let query: String
+    let words: [DictionaryWord]
+}
+
+/// One dictionary search result.
+struct DictionaryWord: Decodable, Hashable, Identifiable {
+    let lemma: String
+    let gloss: String
+    let pos: String?
+    let rank: Int?
+    /// How it matched: lemma, form, meaning, prefix, gloss or alternative.
+    let match: String
+    /// The inflected form typed, when the match is a form of this lemma.
+    let form: String?
+
+    var id: String { lemma }
+    var band: FrequencyBand { FrequencyBand(rank: rank) }
+}
+
+struct EntryReply: Decodable {
+    let lemma: String
+    let gloss: String
+    let alternatives: [String]
+    let frames: [String]
+    let pos: String?
+    /// reviewed, draft (curated, not yet reviewed), lsj or wiktionary.
+    let source: String
+    let rank: Int?
+    let lsj: [LsjSense]
+
+    var band: FrequencyBand { FrequencyBand(rank: rank) }
+
+    var partOfSpeech: String? {
+        switch pos ?? "" {
+        case "n": "noun"
+        case "v": "verb"
+        case "a": "adjective"
+        case "p": "pronoun"
+        case "d": "adverb"
+        case "r": "preposition"
+        case "c": "conjunction"
+        case "g": "particle"
+        case "i": "interjection"
+        case "l": "article"
+        default: nil
+        }
+    }
+}

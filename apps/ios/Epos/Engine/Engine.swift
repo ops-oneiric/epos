@@ -70,7 +70,24 @@ final class Engine: @unchecked Sendable {
         }
     }
 
+    /// Build the dictionary's search index, when a section that searches
+    /// first appears.
+    func warmDictionary() {
+        guard hasAssets else { return }
+        Task.detached(priority: .utility) {
+            let _: Status? = try? await self.call(["op": "warm", "parts": ["dictionary"]])
+        }
+    }
+
     // MARK: Requests
+
+    func search(_ query: String) async throws -> SearchReply {
+        try await call(["op": "search", "query": query])
+    }
+
+    func entry(_ lemma: String) async throws -> EntryReply {
+        try await call(["op": "entry", "lemma": lemma])
+    }
 
     func toGreek(_ text: String, scheme: InputScheme) async throws -> String {
         var req: [String: Any] = ["op": "input", "text": text]

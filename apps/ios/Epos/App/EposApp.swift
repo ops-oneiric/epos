@@ -9,7 +9,7 @@ struct EposApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            RootView()
         }
         .modelContainer(for: [HistoryEntry.self, VocabEntry.self])
     }

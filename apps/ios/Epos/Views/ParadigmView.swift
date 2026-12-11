@@ -125,7 +125,7 @@ struct ParadigmView: View {
 
 /// One table on a mist card. A cell with variants shows the first and a
 /// count; the current form, wherever it falls, is drawn in the aether tint.
-private struct TableCard: View {
+struct TableCard: View {
     let table: ParadigmTable
     let current: String
 

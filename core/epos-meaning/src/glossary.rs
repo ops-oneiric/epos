@@ -212,6 +212,11 @@ impl Glossary {
         self.index = index;
     }
 
+    /// Every glossed lemma under its folded form, for dictionary search.
+    pub fn folded_index(&self) -> impl Iterator<Item = (&str, &[String])> {
+        self.index.iter().map(|(k, v)| (k.as_str(), v.as_slice()))
+    }
+
     /// Lemmas with a gloss whose folded form is `folded`, best source first.
     pub fn by_folded(&self, folded: &str) -> &[String] {
         self.index.get(folded).map_or(&[], Vec::as_slice)

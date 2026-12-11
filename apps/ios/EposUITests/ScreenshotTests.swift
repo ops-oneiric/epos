@@ -61,5 +61,52 @@ final class ScreenshotTests: XCTestCase {
         app = launch("greek", "ὁ ἄνθρωπος βλέπει τὸν ἵππον.")
         sleep(4)
         shot(app, "6-translate")
+        sections(app)
+    }
+
+    /// The four sections and search (PLAN §5.1).
+    private func sections(_ app: XCUIApplication) {
+        let tabs = app.tabBars.firstMatch
+        tabs.buttons["Read"].tap()
+        sleep(1)
+        shot(app, "8-read")
+
+        tabs.buttons["Learn"].tap()
+        sleep(1)
+        shot(app, "9-learn")
+
+        tabs.buttons["Reference"].tap()
+        sleep(1)
+        shot(app, "10-reference")
+        let chapter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Accent'")).firstMatch
+        if chapter.waitForExistence(timeout: 3) {
+            chapter.tap()
+            sleep(1)
+            let topic = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Where the accent'")).firstMatch
+            if topic.waitForExistence(timeout: 3) {
+                topic.tap()
+                sleep(1)
+                shot(app, "11-topic")
+            }
+        }
+
+        let search = app.buttons["Search"].firstMatch
+        if search.waitForExistence(timeout: 3) {
+            search.tap()
+            sleep(1)
+            let field = app.searchFields.firstMatch
+            if field.waitForExistence(timeout: 3) {
+                field.tap()
+                field.typeText("horse")
+                sleep(3)
+                shot(app, "12-search")
+                let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'ἵππος'")).firstMatch
+                if row.waitForExistence(timeout: 5) {
+                    row.tap()
+                    sleep(2)
+                    shot(app, "13-entry")
+                }
+            }
+        }
     }
 }

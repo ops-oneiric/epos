@@ -14,6 +14,8 @@
 //! | `paradigm`  | `lemma`                     | `forms`, `tables`, `principal_parts`   |
 //! | `validate`  | `text`, `polished`          | `accepted`, `failures`, `literal` (Tier 3) |
 //! | `notes`     | `rule`?                     | `rules`: title, note, Smyth §§ per rule |
+//! | `search`    | `query` (Greek, Beta Code, transliteration or English) | `words`: lemma, gloss, rank, match |
+//! | `entry`     | `lemma`                     | dictionary entry: gloss, alternatives, LSJ senses, rank |
 //! | `warm`      | `parts`? (`["translate"]`…) | loads engines ahead of use             |
 //!
 //! Every reply has `"ok"` and `"ms"`; failures carry `"error"`. JSON keeps
@@ -33,6 +35,7 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::time::Instant;
 
+mod dictionary;
 mod tables;
 
 static TRANSLATOR: OnceLock<Result<Translator, String>> = OnceLock::new();
@@ -41,7 +44,7 @@ static GLOSSARY: OnceLock<Result<Glossary, String>> = OnceLock::new();
 
 /// Senses for the Word Inspector: the translator's glossary if it is
 /// loaded, else one of our own.
-fn glossary() -> Result<&'static Glossary, String> {
+pub(crate) fn glossary() -> Result<&'static Glossary, String> {
     if let Some(Ok(t)) = TRANSLATOR.get() {
         return Ok(&t.glossary);
     }
@@ -77,7 +80,7 @@ fn composer() -> Result<&'static Composer, String> {
 
 /// The analyzer for word lookup: whichever engine is loaded, else the composer
 /// (the lighter of the two).
-fn analyzer() -> Result<&'static Analyzer, String> {
+pub(crate) fn analyzer() -> Result<&'static Analyzer, String> {
     if let Some(Ok(t)) = TRANSLATOR.get() {
         return Ok(&t.pipeline.analyzer);
     }
@@ -167,6 +170,8 @@ fn dispatch(req: &Value) -> Result<Value, String> {
         "check" => check(field(req, "text")?)?,
         "inspect" => inspect(field(req, "word")?)?,
         "paradigm" => paradigm(field(req, "lemma")?)?,
+        "search" => dictionary::search(field(req, "query")?)?,
+        "entry" => dictionary::entry(field(req, "lemma")?)?,
         "validate" => validate(field(req, "text")?, field(req, "polished")?)?,
         "notes" => notes(req.get("rule").and_then(Value::as_str))?,
         "warm" => {
@@ -179,6 +184,7 @@ fn dispatch(req: &Value) -> Result<Value, String> {
                 match p {
                     "translate" => drop(translator()?),
                     "compose" => drop(composer()?),
+                    "dictionary" => dictionary::warm()?,
                     _ => return Err(format!("unknown part \"{p}\"")),
                 }
             }
@@ -191,7 +197,7 @@ fn dispatch(req: &Value) -> Result<Value, String> {
 }
 
 /// Greek words typed in Latin letters are converted before analysis.
-fn greek_text(text: &str) -> String {
+pub(crate) fn greek_text(text: &str) -> String {
     input::to_greek(text, None)
 }
 
@@ -343,7 +349,7 @@ static RANKS: OnceLock<std::collections::HashMap<String, u32>> = OnceLock::new()
 /// The lemma's rank by frequency in the treebanks (1 = ὁ), from
 /// `e2g/lemma-freq.tsv`, or null when it does not occur there. The app
 /// turns ranks into learner bands (top 250, 1,000, 5,000).
-fn frequency_rank(lemma: &str) -> Option<u32> {
+pub(crate) fn frequency_rank(lemma: &str) -> Option<u32> {
     RANKS
         .get_or_init(|| {
             let path = epos_morph::grammar_root().join("e2g/lemma-freq.tsv");
@@ -390,6 +396,11 @@ fn notes(rule: Option<&str>) -> Result<Value, String> {
 /// as `{n, level, tr}` for the inspector's outline. The file is indexed by
 /// lemma on first use and each entry parsed when asked for.
 fn lsj_outline(lemma: &str) -> Value {
+    lsj_senses(lemma, 12)
+}
+
+/// Up to `limit` LSJ senses that carry a translation.
+pub(crate) fn lsj_senses(lemma: &str, limit: usize) -> Value {
     let index = LSJ.get_or_init(|| {
         let path = epos_morph::grammar_root().join("lexicon/lsj/senses.jsonl");
         let mut m = std::collections::HashMap::new();
@@ -415,7 +426,7 @@ fn lsj_outline(lemma: &str) -> Value {
         senses
             .into_iter()
             .filter(|s| s["tr"].as_array().is_some_and(|t| !t.is_empty()))
-            .take(12)
+            .take(limit)
             .collect(),
     )
 }
@@ -663,6 +674,25 @@ mod tests {
         assert_eq!(frequency_rank("ὁ"), Some(1));
         assert!(frequency_rank("λόγος").is_some_and(|r| r < 250));
         assert_eq!(one["rules"]["check.grave"]["smyth"][0], "154");
+    }
+
+    #[test]
+    fn dictionary_search() {
+        let first = |q: &str| {
+            let r = run(json!({"op": "search", "query": q}));
+            r["words"][0]["lemma"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string()
+        };
+        assert_eq!(first("logos"), "λόγος"); // transliteration
+        assert_eq!(first("a)nh/r"), "ἀνήρ"); // Beta Code
+        assert_eq!(first("ἔλυσε"), "λύω"); // an inflected form
+        assert_eq!(first("horse"), "ἵππος"); // English
+        assert_eq!(first("λογ"), "λόγος"); // a prefix, by frequency
+        let e = run(json!({"op": "entry", "lemma": "λόγος"}));
+        assert_eq!(e["gloss"], "word");
+        assert!(!e["lsj"].as_array().unwrap().is_empty());
     }
 
     #[test]
