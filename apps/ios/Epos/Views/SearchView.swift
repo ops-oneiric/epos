@@ -16,16 +16,12 @@ struct SearchView: View {
                             .listRowBackground(Color.clear)
                     }
                 } else {
-                    let topics = ReferenceGrammar.shared.search(query)
-                    if !topics.isEmpty {
-                        Section("Grammar") {
-                            ForEach(topics.prefix(8)) { t in
-                                NavigationLink(value: ReferenceRoute.topic(t.id)) { TopicRow(topic: t) }
-                                    .listRowBackground(Theme.mist)
-                            }
-                        }
-                    }
+                    // Topics about the query first, then words, then topics
+                    // that only mention it.
+                    let found = ReferenceGrammar.shared.search(query)
+                    topicSection("Grammar", found.titled)
                     DictionaryResults(query: query)
+                    topicSection("Mentioned in the grammar", found.mentioned)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -37,5 +33,17 @@ struct SearchView: View {
             .referenceDestinations()
         }
         .onAppear { Engine.shared.warmDictionary() }
+    }
+
+    @ViewBuilder
+    private func topicSection(_ title: String, _ topics: [Topic]) -> some View {
+        if !topics.isEmpty {
+            Section(title) {
+                ForEach(topics.prefix(8)) { t in
+                    NavigationLink(value: ReferenceRoute.topic(t.id)) { TopicRow(topic: t) }
+                        .listRowBackground(Theme.mist)
+                }
+            }
+        }
     }
 }

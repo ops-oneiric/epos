@@ -96,15 +96,18 @@ struct ReferenceGrammar: Decodable {
     /// The topic that explains an engine rule, for "Read more" links.
     func topic(forRule rule: String) -> Topic? { topics.first { $0.rules.contains(rule) } }
 
-    /// Topics whose title or text contains every word of the query.
-    func search(_ query: String) -> [Topic] {
+    /// Topics whose title contains every word of the query, and topics
+    /// whose text does (only for queries of three letters or more, since
+    /// shorter ones match almost everything).
+    func search(_ query: String) -> (titled: [Topic], mentioned: [Topic]) {
         let words = query.lowercased().split(separator: " ").map(String.init)
-        guard !words.isEmpty else { return [] }
+        guard !words.isEmpty else { return ([], []) }
         let titled = topics.filter { t in words.allSatisfy { t.title.lowercased().contains($0) } }
-        let rest = topics.filter { t in
+        guard query.count >= 3 else { return (titled, []) }
+        let mentioned = topics.filter { t in
             !titled.contains(t) && words.allSatisfy { t.searchText.lowercased().contains($0) }
         }
-        return titled + rest
+        return (titled, mentioned)
     }
 }
 

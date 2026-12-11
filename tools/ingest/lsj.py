@@ -22,7 +22,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from betacode import to_unicode  # noqa: E402
 
-MAX_SENSES = 12
+MAX_SENSES = 16
 MAX_TR = 6
 
 
@@ -33,6 +33,60 @@ def plain(s):
 
 def text(el):
     return re.sub(r"\s+", " ", "".join(el.itertext())).strip()
+
+
+# An etymology starts "(From …"; nothing after it is a meaning.
+ETYM = re.compile(r"\(From\s")
+# A <tr> right after a language label is a foreign cognate (Skt. aśvas).
+COGNATE = re.compile(r"\b(Skt|Lat|Goth|Lith|OHG|Ir|Germ|Engl)\.\s*$")
+
+
+def walk(el):
+    """(tag, text) pieces of a sense in reading order; nested senses skipped."""
+    yield None, el.text or ""
+    for c in el:
+        if c.tag == "sense":
+            continue
+        if c.tag == "tr":
+            yield "tr", text(c)
+        else:
+            yield from walk(c)
+        yield None, c.tail or ""
+
+
+def lead(sense):
+    """A sense LSJ gives no <tr> for: its opening English phrase, if it is
+    plain English ("the constellation Pegasus")."""
+    t = re.sub(r"\s+", " ", "".join(t for _, t in walk(sense))).strip()
+    phrase = re.split(r"[,;:]", t, maxsplit=1)[0].strip()
+    if not (3 <= len(phrase) <= 80) or not re.match(r"[a-z]", phrase):
+        return None
+    # "of persons", "in indirect questions", "at Athens": usage, not meaning
+    if re.match(r"(of|in|at|with|without|after|before|for|from|on|by|to|freq|esp|abs|metaph|later|rarely|also|so|but|and|or|the same|as|when|where|c)\b", phrase):
+        return None
+    if re.search(r"[.()/=\\*|+0-9]", phrase) or not re.fullmatch(r"[A-Za-z' -]+", phrase):
+        return None
+    return phrase
+
+
+def sense_trs(sense):
+    trs, before, etym = [], "", 0
+    for kind, t in walk(sense):
+        if kind == "tr" and not etym and not COGNATE.search(before):
+            t2 = t.strip(" ,;:.")
+            if t2 and t2 not in trs and len(t2) < 60:
+                trs.append(t2)
+        if kind != "tr":
+            # Skip <tr> inside a bracketed etymology, "(From … )".
+            if not etym and (m := ETYM.search(t)):
+                etym, t = 1, t[m.end():]
+            if etym:
+                etym += t.count("(") - t.count(")")
+                etym = max(etym, 0)
+        before += t
+    if not trs and (p := lead(sense)):
+        trs.append(p)
+    return trs
 
 
 def wanted_lemmas(root):
@@ -88,11 +142,7 @@ def main(src, root, out_path=None):
                     continue
                 senses = []
                 for s in el.iter("sense"):
-                    trs = []
-                    for tr in s.iter("tr"):
-                        t = text(tr).strip(" ,;:.")
-                        if t and t not in trs and len(t) < 60:
-                            trs.append(t)
+                    trs = sense_trs(s)
                     if trs:
                         senses.append({"n": s.get("n", ""), "level": int(s.get("level", "1")),
                                        "tr": trs[:MAX_TR]})
