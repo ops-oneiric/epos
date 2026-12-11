@@ -56,6 +56,9 @@ struct WordButton: View {
     var size: CGFloat = 22
     var color: Color = Theme.ink
     var underline: Color? = nil
+    /// Spoken with the word when it is underlined ("error", "note"), so the
+    /// underline's meaning does not rest on colour alone.
+    var flag: String? = nil
     let action: () -> Void
 
     var body: some View {
@@ -73,6 +76,7 @@ struct WordButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(flag ?? "")
         .accessibilityHint("Inspect this word")
     }
 }

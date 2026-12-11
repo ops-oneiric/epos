@@ -93,7 +93,7 @@ private struct StepView: View {
                     Button("Why?") { withAnimation(.jelly) { open = true } }
                         .font(.footnote.weight(.medium))
                         .buttonStyle(.plain)
-                        .foregroundStyle(Theme.aetherEnd)
+                        .foregroundStyle(Theme.accentInk)
                 }
             }
         }

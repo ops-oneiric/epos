@@ -41,6 +41,8 @@ targets:
       path: Epos/Info.plist
       properties:
         CFBundleDisplayName: Epos
+        UIAppFonts:
+          - GentiumPlus-Regular.ttf
         UILaunchScreen:
           UIColorName: Canvas
         UISupportedInterfaceOrientations:

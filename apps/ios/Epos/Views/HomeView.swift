@@ -138,7 +138,7 @@ struct HomeView: View {
     private var inputDroplet: some View {
         VStack(alignment: .leading, spacing: 10) {
             TextField(mode.placeholder, text: $text, axis: .vertical)
-                .font(mode.greekInput ? Theme.greek(30) : .system(size: 24, weight: .light))
+                .font(mode.greekInput ? Theme.greek(30) : Theme.englishLarge)
                 .foregroundStyle(Theme.ink)
                 .lineLimit(1...8)
                 .focused($focused)
@@ -159,9 +159,11 @@ struct HomeView: View {
                     }
                     .labelStyle(.iconOnly)
                     .foregroundStyle(Theme.quiet)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
                 }
             }
-            .frame(height: 22)
+            .frame(minHeight: 22)
         }
         .padding(.horizontal, 26)
         .padding(.top, 26)
@@ -216,7 +218,7 @@ struct HomeView: View {
                     text = s
                 } label: {
                     Text(s)
-                        .font(mode == .english ? .system(size: 17, weight: .light) : Theme.greek(19))
+                        .font(mode == .english ? Theme.englishBody : Theme.greek(19))
                         .foregroundStyle(Theme.ink)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 10)
@@ -323,7 +325,8 @@ struct HomeView: View {
                     WordButton(
                         word: w, size: 24,
                         underline: issues.contains(where: \.isError) ? Theme.error
-                            : (issues.isEmpty ? nil : Theme.aetherEnd)
+                            : (issues.isEmpty ? nil : Theme.warning),
+                        flag: issues.contains(where: \.isError) ? "error" : (issues.isEmpty ? nil : "note")
                     ) { inspecting = InspectTarget(word: w, context: r.input) }
                 }
             }
@@ -334,8 +337,9 @@ struct HomeView: View {
                 ForEach(Array(r.issues.enumerated()), id: \.offset) { _, issue in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Circle()
-                            .fill(issue.isError ? Theme.error : Theme.aetherEnd)
+                            .fill(issue.isError ? Theme.error : Theme.warning)
                             .frame(width: 8, height: 8)
+                            .accessibilityLabel(issue.isError ? "Error" : "Note")
                         VStack(alignment: .leading, spacing: 2) {
                             Text(r.words.indices.contains(issue.word) ? r.words[issue.word] : "")
                                 .font(Theme.greek(17))
@@ -348,7 +352,7 @@ struct HomeView: View {
                             if let note = RuleNotes.note(for: issue.rule, checker: true) {
                                 DisclosureGroup(note.title) { NoteText(note: note) }
                                     .font(.footnote)
-                                    .tint(Theme.aetherEnd)
+                                    .tint(Theme.accentInk)
                             }
                         }
                     }
@@ -372,7 +376,7 @@ struct HomeView: View {
     @ViewBuilder private func englishLine(_ s: GreekSentence, polish: PolishResult?) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(polish?.english ?? s.english)
-                .font(.system(size: 24, weight: .light))
+                .font(Theme.englishLarge)
                 .foregroundStyle(Theme.ink)
                 .textSelection(.enabled)
                 .contentTransition(.opacity)
@@ -411,6 +415,7 @@ struct HomeView: View {
             Text(String(format: "%.0f ms", ms))
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(Theme.quiet)
+                .accessibilityLabel(String(format: "Took %.0f milliseconds", ms))
         }
     }
 

@@ -17,7 +17,7 @@ struct HistoryView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(e.input)
-                                .font(e.modeValue.greekInput ? Theme.greek(19) : .system(size: 17, weight: .light))
+                                .font(e.modeValue.greekInput ? Theme.greek(19) : Theme.englishBody)
                                 .foregroundStyle(Theme.ink)
                                 .lineLimit(2)
                             Text(e.output)

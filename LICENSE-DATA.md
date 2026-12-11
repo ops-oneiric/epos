@@ -23,5 +23,11 @@ source and its licence is listed in [`data/sources/LICENSES.md`](data/sources/LI
 Source code (Rust, Swift, Python, build scripts) is licensed under the
 Apache License 2.0; see [`LICENSE`](LICENSE).
 
+The Greek typeface, `apps/ios/Epos/Fonts/GentiumPlus-Regular.ttf`
+(Gentium Plus 6.200, © SIL Global), is bundled unmodified under the **SIL
+Open Font License 1.1**, included as `apps/ios/Epos/Fonts/GentiumPlus-OFL.txt`.
+"Gentium" and "SIL" are Reserved Font Names: the font must not be modified
+(subset included) under that name.
+
 Files under `data/private/` are not covered by either licence. They are
 git-ignored and never distributed.
