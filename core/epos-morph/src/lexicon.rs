@@ -106,6 +106,50 @@ pub struct Lexicon {
     pub listed: Vec<ListedRow>,
 }
 
+/// One line of `grammar/lexicon/corrections.jsonl`.
+#[derive(Deserialize, Debug)]
+pub struct Correction {
+    pub lemma: String,
+    #[serde(default)]
+    pub drop: Vec<Drop>,
+    #[serde(default)]
+    pub add: Vec<Add>,
+}
+
+/// Cells to remove: this form (or any form, if empty), in this table
+/// (or any), carrying at least these tags.
+#[derive(Deserialize, Debug)]
+pub struct Drop {
+    #[serde(default)]
+    pub form: String,
+    #[serde(default)]
+    pub header: String,
+    #[serde(default)]
+    pub tags: Vec<String>,
+}
+
+impl Drop {
+    fn matches(&self, form: &str, header: &str, tags: &[String]) -> bool {
+        (self.form.is_empty() || plain(&self.form) == plain(form))
+            && (self.header.is_empty() || self.header == header)
+            && self.tags.iter().all(|t| tags.contains(t))
+    }
+}
+
+/// A cell to add, put before the table's own cells.
+#[derive(Deserialize, Debug)]
+pub struct Add {
+    pub header: String,
+    pub form: String,
+    pub tags: Vec<String>,
+}
+
+/// NFC without the length marks (breve, macron) Wiktionary adds.
+fn plain(s: &str) -> String {
+    use unicode_normalization::UnicodeNormalization;
+    s.nfd().filter(|&c| c != '\u{306}' && c != '\u{304}').nfc().collect()
+}
+
 fn read_jsonl<T: DeserializeOwned>(path: &Path) -> std::io::Result<Vec<T>> {
     let mut out = Vec::new();
     for (i, line) in BufReader::new(File::open(path)?).lines().enumerate() {
@@ -160,7 +204,70 @@ impl Lexicon {
                 }
             }
         }
+        lex.mark_comparatives();
+        if let Some(path) = dir.parent().map(|p| p.join("corrections.jsonl")) {
+            if path.exists() {
+                lex.correct(&read_jsonl(&path)?);
+            }
+        }
         Ok(lex)
+    }
+
+    /// An adjective that another adjective names as its comparative
+    /// (ἀγαθός → ἀμείνων) is declined as a comparative, with the Attic
+    /// short forms ἀμείνω, ἀμείνους (Smyth 293). The LSJ supplement does
+    /// not mark them.
+    fn mark_comparatives(&mut self) {
+        let comps: std::collections::HashSet<String> = self
+            .adjectives
+            .iter()
+            .flat_map(|a| a.decl.iter())
+            .filter_map(|d| d.get("comp"))
+            .flat_map(|l| l.split(['/', ',']).map(|x| plain(x.trim())))
+            .collect();
+        for a in &mut self.adjectives {
+            if !comps.contains(&plain(&a.lemma)) {
+                continue;
+            }
+            for d in &mut a.decl {
+                if !d.contains_key("deg") && d.get("2").is_some_and(|f| plain(f) == "ον") {
+                    d.insert("deg".into(), "comp".into());
+                }
+            }
+        }
+    }
+
+    /// Apply `grammar/lexicon/corrections.jsonl`: forms in Wiktionary's
+    /// tables that are wrong for Attic, each checked against Smyth.
+    fn correct(&mut self, fixes: &[Correction]) {
+        for fx in fixes {
+            let drop = |form: &str, header: &str, tags: &[String]| {
+                fx.drop.iter().any(|d| d.matches(form, header, tags))
+            };
+            let lemma = plain(&fx.lemma);
+            let mut done = false;
+            let mut fix_cells = |cells: &mut Vec<TableCell>| {
+                cells.retain(|(h, f, t)| !drop(f, h, t));
+                let add = fx.add.iter().map(|a| (a.header.clone(), a.form.clone(), a.tags.clone()));
+                cells.splice(0..0, add);
+                done = true;
+            };
+            for v in self.verbs.iter_mut().filter(|v| plain(&v.lemma) == lemma && !v.tables.is_empty()) {
+                fix_cells(&mut v.tables);
+            }
+            for n in self.nouns.iter_mut().filter(|n| plain(&n.lemma) == lemma && !n.tables.is_empty()) {
+                fix_cells(&mut n.tables);
+            }
+            for a in self.adjectives.iter_mut().filter(|a| plain(&a.lemma) == lemma && !a.tables.is_empty()) {
+                fix_cells(&mut a.tables);
+            }
+            let before = self.listed.len();
+            self.listed
+                .retain(|r| plain(&r.lemma) != lemma || !drop(&r.form, "", &r.tags));
+            if !done && before == self.listed.len() && fx.add.is_empty() {
+                eprintln!("corrections.jsonl: {}: nothing to correct", fx.lemma);
+            }
+        }
     }
 
     /// Keep only entries whose lemma is in `lemmas` (for fast tests).
