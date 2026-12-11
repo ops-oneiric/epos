@@ -8,17 +8,6 @@ struct FluentEnglish {
     var english: String
 }
 
-struct ValidationFailure: Decodable, Hashable {
-    let check: String
-    let detail: String
-}
-
-struct ValidateReply: Decodable {
-    let accepted: Bool
-    let failures: [ValidationFailure]
-    let literal: String
-}
-
 /// The outcome of polishing one sentence. When validation rejects the
 /// rewrite, `english` is the literal translation and `failures` says why.
 struct PolishResult: Hashable {

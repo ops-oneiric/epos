@@ -147,3 +147,15 @@ struct ParadigmForm: Decodable, Hashable {
     let short: String
     let morphemes: String
 }
+
+/// Tier 3 validation of a fluent rewrite (op `validate`).
+struct ValidateReply: Decodable {
+    let accepted: Bool
+    let failures: [ValidationFailure]
+    let literal: String
+}
+
+struct ValidationFailure: Decodable, Hashable {
+    let check: String
+    let detail: String
+}
