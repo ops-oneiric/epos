@@ -11,13 +11,13 @@ pub mod token;
 
 use epos_morph::{Analyzer, Tag};
 use perceptron::Model;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 /// `grammar/models`, or `$EPOS_MODELS` (for experiments).
 pub fn models_dir() -> PathBuf {
     match std::env::var_os("EPOS_MODELS") {
         Some(d) => PathBuf::from(d),
-        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("../../grammar/models"),
+        None => epos_morph::grammar_root().join("models"),
     }
 }
 

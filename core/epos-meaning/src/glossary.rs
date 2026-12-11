@@ -132,7 +132,7 @@ pub struct Glossary {
 }
 
 pub fn default_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../grammar")
+    epos_morph::grammar_root()
 }
 
 fn split_list(s: &str) -> Vec<String> {

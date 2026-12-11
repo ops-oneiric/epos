@@ -14,10 +14,10 @@ pub mod inflect;
 pub mod lexicon;
 pub mod sandhi;
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 pub fn grammar_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../grammar")
+    epos_morph::grammar_root()
 }
 
 pub struct Composer {

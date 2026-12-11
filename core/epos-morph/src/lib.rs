@@ -10,6 +10,7 @@ pub mod accent;
 pub mod analyzer;
 pub mod generate;
 pub mod greek;
+pub mod input;
 pub mod lexicon;
 pub mod paradigms;
 pub mod phonology;
@@ -21,6 +22,26 @@ pub use generate::{generate_all, Gen, LexemeForms, Src};
 pub use lexicon::Lexicon;
 pub use paradigms::Grammar;
 pub use tag::Tag;
+
+static GRAMMAR_ROOT: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// Point the engine at a grammar directory (the app's bundled assets). Once
+/// set, the compiled morphology is opened as is and never rebuilt. Returns
+/// false if a root was already set.
+pub fn set_grammar_root(dir: std::path::PathBuf) -> bool {
+    GRAMMAR_ROOT.set(dir).is_ok()
+}
+
+/// The grammar directory: the one set by [`set_grammar_root`], else
+/// `$EPOS_GRAMMAR`, else the repository's `grammar/`.
+pub fn grammar_root() -> std::path::PathBuf {
+    if let Some(p) = GRAMMAR_ROOT.get() {
+        return p.clone();
+    }
+    std::env::var_os("EPOS_GRAMMAR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../grammar"))
+}
 
 /// Build an analyzer from the repository lexicon, optionally restricted to
 /// some lemmas (for tests).
@@ -53,7 +74,7 @@ pub fn compile_to(path: &std::path::Path) -> std::io::Result<usize> {
 pub fn compiled_path() -> std::path::PathBuf {
     std::env::var_os("EPOS_MORPH")
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| lexicon::default_dir().join("../../build/morph.bin"))
+        .unwrap_or_else(|| grammar_root().join("build/morph.bin"))
 }
 
 /// The analyzer for tools: the compiled cache when it is newer than the
@@ -61,6 +82,10 @@ pub fn compiled_path() -> std::path::PathBuf {
 /// source and cached. Tests use [`build_analyzer`], which never caches.
 pub fn load_analyzer() -> std::io::Result<Analyzer> {
     let path = compiled_path();
+    if GRAMMAR_ROOT.get().is_some() {
+        // The app: assets are compiled ahead of time and read-only.
+        return Analyzer::open(&path);
+    }
     if is_fresh(&path) {
         if let Ok(a) = Analyzer::open(&path) {
             return Ok(a);

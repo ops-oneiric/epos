@@ -114,7 +114,7 @@ fn read_jsonl<T: DeserializeOwned>(path: &Path) -> std::io::Result<Vec<T>> {
 
 /// `grammar/lexicon/wikt` in this repository.
 pub fn default_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../grammar/lexicon/wikt")
+    crate::grammar_root().join("lexicon/wikt")
 }
 
 impl Lexicon {
