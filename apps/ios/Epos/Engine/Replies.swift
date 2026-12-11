@@ -95,6 +95,10 @@ struct Analysis: Decodable, Hashable, Identifiable {
     let alternatives: [String]
     let readings: [ReadingItem]
     let lsj: [LsjSense]
+    /// Frequency rank of the lemma in the treebanks (1 = ὁ), if attested.
+    let rank: Int?
+
+    var band: FrequencyBand { FrequencyBand(rank: rank) }
 
     /// Morphemes as the engine marks them: stem-ending ("λογ-ου").
     var parts: [String] {

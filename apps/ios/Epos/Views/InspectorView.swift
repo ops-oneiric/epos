@@ -1,9 +1,14 @@
+import SwiftData
 import SwiftUI
 
 /// The Word Inspector (PLAN §5.2.3): the word splits into its morphemes, then
 /// parse, lemma, senses and the paradigm.
 struct InspectorView: View {
     let word: String
+    var context: String? = nil
+    var preferredTag: String? = nil
+    @Environment(\.modelContext) private var modelContext
+    @Query private var saved: [VocabEntry]
     @State private var reply: InspectReply?
     @State private var error: String?
     @State private var selected = 0
@@ -40,7 +45,11 @@ struct InspectorView: View {
         .presentationDetents([.medium, .large])
         .presentationBackground(.regularMaterial)
         .task {
-            do { reply = try await Engine.shared.inspect(word) } catch { self.error = error.localizedDescription }
+            do {
+                let r = try await Engine.shared.inspect(word)
+                if let t = preferredTag, let i = r.analyses.firstIndex(where: { $0.tag == t }) { selected = i }
+                reply = r
+            } catch { self.error = error.localizedDescription }
         }
     }
 
@@ -62,6 +71,25 @@ struct InspectorView: View {
             }
         }
         .accessibilityLabel("\(analyses.count) possible readings")
+    }
+
+    private func saveButton(_ a: Analysis) -> some View {
+        let entry = saved.first { $0.lemma == a.lemma }
+        return Button {
+            withAnimation(.jelly) {
+                if let entry { modelContext.delete(entry) } else {
+                    modelContext.insert(VocabEntry(analysis: a, context: context))
+                }
+            }
+        } label: {
+            Label(entry == nil ? "Save to vocabulary" : "Saved", systemImage: entry == nil ? "plus" : "checkmark")
+                .font(.footnote.weight(.medium))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .buttonStyle(.plain)
+        .glassEffect(entry == nil ? .regular.interactive() : .regular.tint(Theme.aetherStart.opacity(0.35)).interactive(), in: .capsule)
     }
 
     private func details(_ a: Analysis) -> some View {
@@ -104,6 +132,15 @@ struct InspectorView: View {
                     .padding(.top, 8)
                 }
                 .tint(Theme.ink)
+            }
+            HStack(spacing: 10) {
+                Text(a.band.label)
+                    .font(.caption.weight(.medium))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(Theme.mist))
+                    .accessibilityLabel("Frequency: \(a.band.label)")
+                saveButton(a)
             }
             NavigationLink {
                 ParadigmView(lemma: a.lemma, current: a.form)

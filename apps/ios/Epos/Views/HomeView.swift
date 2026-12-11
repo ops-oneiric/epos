@@ -11,7 +11,11 @@ enum Outcome {
 
 struct InspectTarget: Identifiable {
     let word: String
-    var id: String { word }
+    /// The sentence the word was tapped in, kept with a saved word.
+    var context: String? = nil
+    /// The reading the tagger chose, shown first (Greek → English).
+    var tag: String? = nil
+    var id: String { word + (context ?? "") }
 }
 
 struct ExplainContent: Identifiable {
@@ -39,6 +43,7 @@ struct HomeView: View {
     @State private var explaining: ExplainContent?
     @State private var showHistory = false
     @State private var showSettings = false
+    @State private var showVocabulary = false
     @FocusState private var focused: Bool
 
     private let engine = Engine.shared
@@ -87,6 +92,9 @@ struct HomeView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("History", systemImage: "clock") { showHistory = true }
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Vocabulary", systemImage: "character.book.closed") { showVocabulary = true }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Settings", systemImage: "slider.horizontal.3") { showSettings = true }
                 }
@@ -100,7 +108,7 @@ struct HomeView: View {
                 field.pulse("a.input", grow: 0.8, glow: 0.4, energy: 0.6)
             }
             .onChange(of: busy) { layoutBlobs() }
-            .sheet(item: $inspecting) { t in InspectorView(word: t.word) }
+            .sheet(item: $inspecting) { t in InspectorView(word: t.word, context: t.context, preferredTag: t.tag) }
             .sheet(item: $explaining) { e in ExplainView(content: e) }
             .sheet(isPresented: $showHistory) {
                 HistoryView { entry in
@@ -110,6 +118,7 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
+            .sheet(isPresented: $showVocabulary) { VocabularyView() }
             .onAppear {
                 field.reduceMotion = reduceMotion
                 loadDemo()
@@ -235,7 +244,7 @@ struct HomeView: View {
                                     Text(w.form).font(Theme.greek(18)).foregroundStyle(Theme.quiet)
                                 } else {
                                     WordButton(word: w.form, size: 18, color: Theme.quiet) {
-                                        inspecting = InspectTarget(word: w.form)
+                                        inspecting = InspectTarget(word: w.form, context: s.greek, tag: w.tag)
                                     }
                                 }
                             }
@@ -255,7 +264,7 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             FlowLayout(spacing: 7) {
                                 ForEach(Array(greek.greekWords.enumerated()), id: \.offset) { _, w in
-                                    WordButton(word: w, size: 28) { inspecting = InspectTarget(word: w) }
+                                    WordButton(word: w, size: 28) { inspecting = InspectTarget(word: w, context: greek) }
                                 }
                             }
                             HStack(spacing: 6) {
@@ -303,7 +312,7 @@ struct HomeView: View {
                         word: w, size: 24,
                         underline: issues.contains(where: \.isError) ? Theme.error
                             : (issues.isEmpty ? nil : Theme.aetherEnd)
-                    ) { inspecting = InspectTarget(word: w) }
+                    ) { inspecting = InspectTarget(word: w, context: r.input) }
                 }
             }
             if r.issues.isEmpty {

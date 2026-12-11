@@ -309,6 +309,7 @@ fn inspect(word: &str) -> Result<Value, String> {
             "alternatives": alternatives,
             "readings": readings,
             "lsj": lsj_outline(lemma),
+            "rank": frequency_rank(lemma),
         }));
     }
     Ok(json!({"word": word, "analyses": analyses}))
@@ -316,9 +317,28 @@ fn inspect(word: &str) -> Result<Value, String> {
 
 static LSJ: OnceLock<std::collections::HashMap<String, String>> = OnceLock::new();
 
-/// The first senses of the lemma's LSJ entry (CC BY-SA, Perseus/Gorman),
-/// as `{n, level, tr}` for the inspector's outline. The file is indexed by
-/// lemma on first use and each entry parsed when asked for.
+static RANKS: OnceLock<std::collections::HashMap<String, u32>> = OnceLock::new();
+
+/// The lemma's rank by frequency in the treebanks (1 = ὁ), from
+/// `e2g/lemma-freq.tsv`, or null when it does not occur there. The app
+/// turns ranks into learner bands (top 250, 1,000, 5,000).
+fn frequency_rank(lemma: &str) -> Option<u32> {
+    RANKS
+        .get_or_init(|| {
+            let path = epos_morph::grammar_root().join("e2g/lemma-freq.tsv");
+            std::fs::read_to_string(path)
+                .unwrap_or_default()
+                .lines()
+                .filter(|l| !l.starts_with('#'))
+                .filter_map(|l| l.split('\t').next())
+                .zip(1..)
+                .map(|(l, r)| (l.to_string(), r))
+                .collect()
+        })
+        .get(lemma)
+        .copied()
+}
+
 static NOTES: OnceLock<Result<Value, String>> = OnceLock::new();
 
 /// Learner notes for every rule a trace step or checker issue can name
@@ -345,6 +365,9 @@ fn notes(rule: Option<&str>) -> Result<Value, String> {
     })
 }
 
+/// The first senses of the lemma's LSJ entry (CC BY-SA, Perseus/Gorman),
+/// as `{n, level, tr}` for the inspector's outline. The file is indexed by
+/// lemma on first use and each entry parsed when asked for.
 fn lsj_outline(lemma: &str) -> Value {
     let index = LSJ.get_or_init(|| {
         let path = epos_morph::grammar_root().join("lexicon/lsj/senses.jsonl");
@@ -601,6 +624,8 @@ mod tests {
             assert!(v["smyth"].is_array(), "{k} has no smyth list");
         }
         let one = run(json!({"op": "notes", "rule": "check.grave"}));
+        assert_eq!(frequency_rank("ὁ"), Some(1));
+        assert!(frequency_rank("λόγος").is_some_and(|r| r < 250));
         assert_eq!(one["rules"]["check.grave"]["smyth"][0], "154");
     }
 
