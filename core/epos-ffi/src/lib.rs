@@ -433,14 +433,20 @@ pub(crate) fn lsj_senses(lemma: &str, limit: usize) -> Value {
 
 fn paradigm(lemma: &str) -> Result<Value, String> {
     let an = analyzer()?;
-    let want = epos_morph::greek::normalize_input(&greek_text(lemma));
+    let typed = greek_text(lemma).trim().to_string();
+    let want = epos_morph::greek::normalize_input(&typed);
+    let mut lexemes: Vec<u32> = (0..an.lexeme_count() as u32)
+        .filter(|&i| epos_morph::greek::normalize_input(an.lexeme(i).lemma()) == want)
+        .collect();
+    // πόλις is not Πόλις: when the case typed matches some lexemes exactly,
+    // the others (a proper name, a common noun) stay out of the table.
+    if lexemes.iter().any(|&i| an.lexeme(i).lemma() == typed) {
+        lexemes.retain(|&i| an.lexeme(i).lemma() == typed);
+    }
     let mut forms = Vec::new();
     let mut found = None;
-    for lex in 0..an.lexeme_count() as u32 {
+    for lex in lexemes {
         let l = an.lexeme(lex);
-        if epos_morph::greek::normalize_input(l.lemma()) != want {
-            continue;
-        }
         found.get_or_insert_with(|| l.lemma().to_string());
         for e in an.lexeme_entries(lex) {
             if e.src() == epos_morph::Src::Variant {

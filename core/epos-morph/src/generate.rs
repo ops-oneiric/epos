@@ -1031,6 +1031,14 @@ fn dual_fallback(key: &str) -> Option<String> {
     Some(format!("{}{base}D", &key[..n - 2]))
 }
 
+/// The vocative plural is always the nominative plural (Smyth 202), so a
+/// table's nominative plural also fixes the vocative (VP → NP, MVP → MNP).
+fn vocative_fallback(key: &str) -> Option<String> {
+    let b = key.as_bytes();
+    let n = b.len();
+    (n >= 2 && b[n - 2] == b'V' && b[n - 1] == b'P').then(|| format!("{}NP", &key[..n - 2]))
+}
+
 /// Forms from a crasis declension (ὁ ἀνήρ → ἁνήρ, τοῦ ἀνδρός → τἀνδρός):
 /// only the cells it lists, as variants.
 fn crasis_forms(n: &NounLex, genders: &[u8], sink: &mut Sink) {
@@ -1126,7 +1134,7 @@ fn gen_nominal(
             }
         }
         let mut key = override_key(&f.tag);
-        for fallback in [neuter_fallback, dual_fallback] {
+        for fallback in [neuter_fallback, dual_fallback, vocative_fallback] {
             if !plan.overrides.contains_key(&key) {
                 if let Some(k) = fallback(&key).filter(|k| plan.overrides.contains_key(k)) {
                     key = k;
