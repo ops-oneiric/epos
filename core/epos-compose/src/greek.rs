@@ -248,31 +248,51 @@ impl<'a> Cx<'a> {
                     lemma,
                     want,
                     enclitic,
-                } => match self.c.gen.form(&lemma, &want).or_else(|| {
-                    // An adjective used as a noun (οἱ Ἀθηναῖοι): its masculine.
-                    (want.get(epos_morph::tag::POS) == b'n')
-                        .then(|| {
-                            let w = want
-                                .with(epos_morph::tag::POS, b'a')
-                                .with(epos_morph::tag::GENDER, b'm');
-                            self.c.gen.form(&lemma, &w)
-                        })
-                        .flatten()
-                }) {
-                    Some(f) => out.push(Out {
-                        text: f.surface,
-                        with_nu: f.with_nu,
-                        enclitic,
-                        ..Default::default()
-                    }),
-                    None => {
-                        self.step("E5.missing", format!("no form of {lemma} for {}", want));
-                        out.push(Out::word(format!("[{lemma}]")));
+                } => {
+                    let (lemma, want) = self.suppletion(lemma, want);
+                    match self.c.gen.form(&lemma, &want).or_else(|| {
+                        // An adjective used as a noun (οἱ Ἀθηναῖοι): its masculine.
+                        (want.get(epos_morph::tag::POS) == b'n')
+                            .then(|| {
+                                let w = want
+                                    .with(epos_morph::tag::POS, b'a')
+                                    .with(epos_morph::tag::GENDER, b'm');
+                                self.c.gen.form(&lemma, &w)
+                            })
+                            .flatten()
+                    }) {
+                        Some(f) => out.push(Out {
+                            text: f.surface,
+                            with_nu: f.with_nu,
+                            enclitic,
+                            ..Default::default()
+                        }),
+                        None => {
+                            self.step("E5.missing", format!("no form of {lemma} for {}", want));
+                            out.push(Out::word(format!("[{lemma}]")));
+                        }
                     }
-                },
+                }
             }
         }
         out
+    }
+
+    /// Attic ἔρχομαι is used only in the present indicative; the other
+    /// present moods and the future indicative come from εἶμι (Smyth 774).
+    fn suppletion(&mut self, lemma: String, want: Tag) -> (String, Tag) {
+        use epos_morph::tag::{MOOD, TENSE, VOICE};
+        if lemma != "ἔρχομαι" {
+            return (lemma, want);
+        }
+        let (tense, mood) = (want.get(TENSE), want.get(MOOD));
+        let to = match (tense, mood) {
+            (b'p', b's' | b'o' | b'm' | b'n' | b'p') => want,
+            (b'f', b'i') => want.with(TENSE, b'p'),
+            _ => return (lemma, want),
+        };
+        self.step("E5.suppletion", "ἔρχομαι → εἶμι (Attic)".to_string());
+        ("εἶμι".to_string(), to.with(VOICE, b'a'))
     }
 
     // --- E3 ---------------------------------------------------------------

@@ -381,6 +381,13 @@
    "note": "No form of this lemma matches the needed parse, so the lemma itself is shown. Check this word.",
    "smyth": []
   },
+  "E5.suppletion": {
+   "title": "One verb, two stems",
+   "note": "In Attic prose ἔρχομαι 'go' is used only in the present indicative. The other present moods come from εἶμι: ἴω, ἴοιμι, ἴθι, ἰέναι, ἰών. The future indicative is εἶμι itself, 'I shall go'.",
+   "smyth": [
+    "774"
+   ]
+  },
   "check.unknown": {
    "title": "Unknown word",
    "note": "No analysis was found. Check the spelling, accents and breathing, or the word may be rare or post-classical.",

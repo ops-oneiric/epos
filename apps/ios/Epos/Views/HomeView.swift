@@ -34,6 +34,9 @@ struct HomeView: View {
     @AppStorage("mode") private var mode: Mode = .greek
 
     @State private var text = ""
+    /// Text to show after the next direction change (history, demo);
+    /// otherwise switching direction clears the input.
+    @State private var pendingText: String?
     @State private var outcome: Outcome?
     /// Fluent rewrites by sentence index, for the current translation.
     @State private var polished: [Int: PolishResult] = [:]
@@ -106,6 +109,9 @@ struct HomeView: View {
             .task(id: RunKey(mode: mode, text: text)) { await run(debounce: true) }
             .onChange(of: text) { old, new in typed(old: old, new: new) }
             .onChange(of: mode) {
+                // Greek and English input don't carry across directions.
+                text = pendingText ?? ""
+                pendingText = nil
                 outcome = nil
                 outputFrame = .zero
                 layoutBlobs()
@@ -119,8 +125,7 @@ struct HomeView: View {
             .sheet(item: $explaining) { e in ExplainView(content: e) }
             .sheet(isPresented: $showHistory) {
                 HistoryView { entry in
-                    mode = entry.modeValue
-                    text = entry.input
+                    show(entry.input, in: entry.modeValue)
                     showHistory = false
                 }
             }
@@ -538,10 +543,24 @@ struct HomeView: View {
         }
     }
 
+    /// Switch direction and show `input` in it.
+    private func show(_ input: String, in m: Mode) {
+        if m == mode {
+            text = input
+        } else {
+            pendingText = input
+            mode = m
+        }
+    }
+
     /// UI tests and screenshots: `-demoMode english -demoText "…"`.
     private func loadDemo() {
         let defaults = UserDefaults.standard
-        if let m = defaults.string(forKey: "demoMode").flatMap(Mode.init(rawValue:)) { mode = m }
-        if let t = defaults.string(forKey: "demoText") { text = t }
+        let m = defaults.string(forKey: "demoMode").flatMap(Mode.init(rawValue:)) ?? mode
+        if let t = defaults.string(forKey: "demoText") {
+            show(t, in: m)
+        } else {
+            mode = m
+        }
     }
 }

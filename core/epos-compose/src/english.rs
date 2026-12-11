@@ -62,6 +62,14 @@ fn plural_of(noun: &str) -> String {
 }
 
 impl English {
+    /// Does the English lexicon know this word (any form, any part of speech)?
+    pub fn knows(&self, w: &str) -> bool {
+        self.verbs.contains_key(w)
+            || self.nouns.contains_key(w)
+            || self.adjs.contains(w)
+            || self.advs.contains(w)
+    }
+
     pub fn new(lex: &Lexicon) -> English {
         let mut verbs: HashMap<String, Vec<(String, Vec<String>, VForm)>> = HashMap::new();
         for key in lex.keys(VERB) {
@@ -1376,17 +1384,145 @@ fn sentence_clause(p: &mut Parser, end: char) -> Result<Clause, String> {
         }
         return Ok(c);
     }
-    let c = p.statement().ok_or_else(|| {
-        format!(
-            "cannot find a verb in '{}'",
-            p.toks
-                .iter()
-                .map(|t| t.orig.as_str())
-                .collect::<Vec<_>>()
-                .join(" ")
-        )
-    })?;
+    let c = p.statement().ok_or_else(|| unreadable(p.e, &p.toks))?;
     Ok(c)
+}
+
+/// English words the parser reads without the lexicon.
+const FUNCTION_WORDS: &[&str] = &[
+    "a",
+    "an",
+    "the",
+    "this",
+    "that",
+    "these",
+    "those",
+    "my",
+    "your",
+    "his",
+    "her",
+    "its",
+    "our",
+    "their",
+    "i",
+    "you",
+    "he",
+    "she",
+    "it",
+    "we",
+    "they",
+    "me",
+    "him",
+    "us",
+    "them",
+    "myself",
+    "yourself",
+    "himself",
+    "herself",
+    "itself",
+    "ourselves",
+    "themselves",
+    "who",
+    "whom",
+    "whose",
+    "what",
+    "which",
+    "where",
+    "when",
+    "why",
+    "how",
+    "not",
+    "no",
+    "and",
+    "or",
+    "but",
+    "if",
+    "because",
+    "while",
+    "so",
+    "to",
+    "of",
+    "in",
+    "on",
+    "at",
+    "by",
+    "with",
+    "from",
+    "into",
+    "for",
+    "about",
+    "against",
+    "through",
+    "after",
+    "before",
+    "under",
+    "over",
+    "out",
+    "up",
+    "down",
+    "do",
+    "does",
+    "did",
+    "have",
+    "has",
+    "had",
+    "will",
+    "would",
+    "shall",
+    "should",
+    "can",
+    "could",
+    "may",
+    "might",
+    "must",
+    "am",
+    "is",
+    "are",
+    "was",
+    "were",
+    "be",
+    "been",
+    "being",
+    "all",
+    "some",
+    "many",
+    "much",
+    "every",
+    "each",
+    "very",
+    "also",
+    "there",
+    "here",
+    "o",
+];
+
+/// Why a sentence could not be read: the words Epos does not know, or
+/// that it has no verb.
+fn unreadable(e: &English, toks: &[Tok]) -> String {
+    let unknown: Vec<&str> = toks
+        .iter()
+        .filter(|t| t.w.chars().all(char::is_alphabetic) && !t.orig.starts_with(char::is_uppercase))
+        .filter(|t| !FUNCTION_WORDS.contains(&t.w.as_str()) && !e.knows(&t.w))
+        .map(|t| t.orig.as_str())
+        .collect();
+    if !unknown.is_empty() {
+        let list = unknown
+            .iter()
+            .map(|w| format!("'{w}'"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let s = if unknown.len() > 1 { "s" } else { "" };
+        return format!(
+            "Epos does not know the English word{s} {list} yet. Try another word for it."
+        );
+    }
+    let text = toks
+        .iter()
+        .map(|t| t.orig.as_str())
+        .filter(|w| !matches!(*w, "." | "!" | "?"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    format!("Epos composes whole sentences, and could not find the verb in '{text}'. Try a sentence such as 'The mother is here.'")
 }
 
 #[cfg(test)]

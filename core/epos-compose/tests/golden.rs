@@ -32,6 +32,13 @@ const COMPOSE: &[(&str, &str)] = &[
     ),
     ("We saw the Athenians.", "τοὺς Ἀθηναίους εἴδομεν."),
     ("The slaves were working.", "οἱ δοῦλοι εἰργάζοντο."),
+    // Everyday English, and ἔρχομαι's Attic suppletion by εἶμι (Smyth 774).
+    ("your mom wants to go", "ἡ μήτηρ σου βούλεται ἰέναι."),
+    (
+        "The soldiers will go to the city.",
+        "οἱ στρατιῶται πρὸς τὴν πόλιν ἴασιν.",
+    ),
+    ("I go to the house.", "πρὸς τὴν οἰκίαν ἔρχομαι."),
 ];
 
 /// Greek → the rules that must fire (errors only); empty = correct.

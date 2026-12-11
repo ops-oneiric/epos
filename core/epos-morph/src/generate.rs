@@ -12,7 +12,7 @@ use crate::greek::{fold, nuclei, parse, render, Acc, Nuc, Seg, Word, V};
 use crate::lexicon::{AdjLex, Lexicon, NounLex, OtherLex, TableCell, VerbLex};
 use crate::paradigms::{AccentRule, Cell, Ending, Grammar, VerbSet};
 use crate::phonology::{self, ContractMode};
-use crate::tag::{Tag, CASE, DEGREE, GENDER, MOOD, TENSE, VOICE};
+use crate::tag::{Tag, CASE, DEGREE, GENDER, MOOD, NUMBER, PERSON, TENSE, VOICE};
 
 /// Where a form comes from.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
@@ -700,6 +700,34 @@ const ARTICLE_CELLS: &[&str] = &[
     "τάς",
 ];
 
+/// Wiktionary's table data sometimes mislabels infinitives and participles:
+/// ἔρχεσθαι as "infinitive, plural" with no voice, ἐλεύσεσθαι as a third-
+/// person dual. An infinitive has no person or number, and a missing voice
+/// is read from the ending: -σθαι and -μεν- middle/passive, -θῆναι and
+/// -θείς passive (aorist), anything else active.
+fn repair_nonfinite(mut tag: Tag, form: &str) -> Tag {
+    let mood = tag.get(MOOD);
+    if !matches!(mood, b'n' | b'p') {
+        return tag;
+    }
+    if mood == b'n' {
+        tag = tag.with(PERSON, b'-').with(NUMBER, b'-');
+    }
+    if tag.get(VOICE) == b'-' {
+        let f = fold(form);
+        let aorist = tag.get(TENSE) == b'a';
+        let voice = if aorist && (f.ends_with("ηναι") || f.contains("θεισ") || f.contains("θεντ")) {
+            b'p'
+        } else if f.ends_with("σθαι") || f.contains("μεν") {
+            b'e'
+        } else {
+            b'a'
+        };
+        tag = tag.with(VOICE, voice);
+    }
+    tag
+}
+
 fn table_forms(g: &Grammar, pos: u8, cells: &[TableCell], genders: &[u8], sink: &mut Sink) {
     for (header, form, tags) in cells {
         // Noun tables print the article (ὁ λόγος); verb cells with a space
@@ -716,6 +744,7 @@ fn table_forms(g: &Grammar, pos: u8, cells: &[TableCell], genders: &[u8], sink: 
             form.rsplit(' ').next().unwrap_or(form)
         };
         let tag = Tag::from_wikt(pos, tense_from_header(header), tags);
+        let tag = if pos == b'v' { repair_nonfinite(tag, form) } else { tag };
         let tags: Vec<Tag> = if tag.get(GENDER) == b'-' && !genders.is_empty() {
             genders.iter().map(|&gd| tag.with(GENDER, gd)).collect()
         } else {
@@ -1566,6 +1595,17 @@ pub fn generate_all(g: &Grammar, lex: &Lexicon) -> Vec<LexemeForms> {
 #[cfg(test)]
 mod floor_tests {
     use super::*;
+
+    #[test]
+    fn repairs_mislabelled_nonfinite_cells() {
+        let t = |s: &str| Tag::parse(s).unwrap();
+        assert_eq!(repair_nonfinite(t("v-ppn----"), "ἔρχεσθαι"), t("v--pne---"));
+        assert_eq!(repair_nonfinite(t("v3dfnm---"), "ἐλεύσεσθαι"), t("v--fnm---"));
+        assert_eq!(repair_nonfinite(t("v-sap-mn-"), "λυθείς").get(VOICE), b'p');
+        assert_eq!(repair_nonfinite(t("v-spp-mn-"), "γιγνωσκόμενος").get(VOICE), b'e');
+        assert_eq!(repair_nonfinite(t("v-spp-mn-"), "γιγνώσκων").get(VOICE), b'a');
+        assert_eq!(repair_nonfinite(t("v3spia---"), "λύει"), t("v3spia---"));
+    }
 
     #[test]
     fn augment_floor_values() {
