@@ -49,7 +49,7 @@ struct InspectorView: View {
             HStack(spacing: 8) {
                 ForEach(Array(analyses.enumerated()), id: \.offset) { i, a in
                     Button {
-                        withAnimation(Theme.spring) { selected = i }
+                        withAnimation(.jelly) { selected = i }
                     } label: {
                         Text("\(a.lemma) · \(a.short)")
                             .font(.footnote)
@@ -161,15 +161,16 @@ struct MorphemeSplit: View {
             guard parts.count > 1 else { return }
             Task {
                 try? await Task.sleep(for: .milliseconds(350))
-                withAnimation(Theme.spring) { split = true }
+                withAnimation(.jelly) { split = true }
                 UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                for i in parts.indices { field.pulse("m\(i)", grow: 0.4, glow: 0.5, energy: 0.9) }
             }
         }
     }
 
     private func layout() {
         for (i, f) in frames {
-            field.set("m\(i)", Blob(rect: f, radius: f.height / 2))
+            field.set("m\(i)", Blob(rect: f, radius: f.height / 2), spring: .swell)
         }
     }
 

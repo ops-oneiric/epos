@@ -67,9 +67,10 @@ struct HomeView: View {
                                 outputFrame = $0
                                 layoutBlobs()
                             }
-                            .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+                            .transition(.liquid)
                     } else if text.isEmpty {
                         samples
+                            .transition(.liquid)
                     }
                 }
                 .padding(.horizontal, 24)
@@ -92,7 +93,12 @@ struct HomeView: View {
             }
             .task(id: RunKey(mode: mode, text: text)) { await run(debounce: true) }
             .onChange(of: text) { old, new in typed(old: old, new: new) }
-            .onChange(of: mode) { outcome = nil; layoutBlobs() }
+            .onChange(of: mode) {
+                outcome = nil
+                outputFrame = .zero
+                layoutBlobs()
+                field.pulse("a.input", grow: 0.8, glow: 0.4, energy: 0.6)
+            }
             .onChange(of: busy) { layoutBlobs() }
             .sheet(item: $inspecting) { t in InspectorView(word: t.word) }
             .sheet(item: $explaining) { e in ExplainView(content: e) }
@@ -144,13 +150,22 @@ struct HomeView: View {
         .padding(.horizontal, 26)
         .padding(.top, 26)
         .padding(.bottom, 14)
-        .frame(minHeight: 150, alignment: .top)
+        // The droplet grows as the learner writes.
+        .frame(minHeight: 128 + min(CGFloat(text.count), 90) * 0.6, alignment: .top)
     }
 
     /// Latin letters become Greek as each word is finished (Beta Code
     /// diacritics follow the letter, so a word is converted only once it
     /// ends). A newline submits.
     private func typed(old: String, new: String) {
+        // Every keystroke excites the input droplet: it swells, glows and
+        // now and then lets out a bubble.
+        if new.count > old.count {
+            field.pulse("a.input", grow: 0.55, glow: 0.28, energy: 0.35)
+            if new.count.isMultiple(of: 2) { field.bubble(from: "a.input") }
+        } else if new.count < old.count {
+            field.pulse("a.input", grow: -0.35, glow: 0.12, energy: 0.2)
+        }
         if new.contains("\n") {
             text = new.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
             focused = false
@@ -177,8 +192,11 @@ struct HomeView: View {
             Text("ἔπος · word")
                 .font(Theme.greek(20))
                 .foregroundStyle(Theme.quiet)
-            ForEach(mode.samples, id: \.self) { s in
+            ForEach(Array(mode.samples.enumerated()), id: \.offset) { i, s in
                 Button {
+                    // The sample's droplet flows into the input.
+                    field.remove("s.\(i)", into: Blob.circle(CGPoint(x: inputFrame.midX, y: inputFrame.maxY - 30), 18))
+                    field.pulse("a.input", grow: 1, glow: 0.5, energy: 0.8)
                     text = s
                 } label: {
                     Text(s)
@@ -188,7 +206,11 @@ struct HomeView: View {
                         .padding(.vertical, 10)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .capsule)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("home")) } action: { f in
+                    guard text.isEmpty, outcome == nil, inputFrame.width > 0 else { return }
+                    field.set("s.\(i)", Blob(rect: f, radius: f.height / 2),
+                              from: Blob.circle(CGPoint(x: inputFrame.midX, y: inputFrame.maxY - 8), 6))
+                }
             }
         }
         .padding(.top, 8)
@@ -346,11 +368,26 @@ struct HomeView: View {
     private func layoutBlobs() {
         guard inputFrame.width > 0 else { return }
         let input = Blob(rect: inputFrame, radius: 34)
-        field.set("a.input", input)
+        field.set("a.input", input, spring: .swell)
         let bud = Blob.circle(CGPoint(x: inputFrame.midX, y: inputFrame.maxY - 6), 12)
+        if !(text.isEmpty && outcome == nil) {
+            for id in field.ids(withPrefix: "s.") {
+                field.remove(id, into: Blob.circle(CGPoint(x: inputFrame.midX, y: inputFrame.maxY - 30), 14))
+            }
+        }
         if outcome != nil, outputFrame.width > 0 {
-            field.remove("b.bud")
-            field.set("c.output", Blob(rect: outputFrame, radius: 34), from: bud)
+            let target = Blob(rect: outputFrame, radius: 34)
+            if field.has("c.output") {
+                field.set("c.output", target, spring: .swell)
+            } else {
+                // The answer drips out of the input: a hanging drop that
+                // stretches, falls and spreads into the output droplet.
+                let hang = Blob(center: CGPoint(x: inputFrame.midX, y: inputFrame.maxY + 34),
+                                size: CGSize(width: 44, height: 74), radius: 22)
+                let from = field.has("b.bud") ? Blob.circle(CGPoint(x: inputFrame.midX, y: inputFrame.maxY + 16), 13) : bud
+                field.remove("b.bud")
+                field.drip("c.output", from: from, via: hang, to: target)
+            }
         } else {
             field.remove("c.output", into: bud)
             if busy {
@@ -371,7 +408,8 @@ struct HomeView: View {
     private func run(debounce: Bool) async {
         let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else {
-            withAnimation(Theme.spring) { outcome = nil }
+            withAnimation(.jelly) { outcome = nil }
+            outputFrame = .zero
             layoutBlobs()
             return
         }
@@ -399,8 +437,12 @@ struct HomeView: View {
             result = .failure(error.localizedDescription)
         }
         if Task.isCancelled { return }
-        withAnimation(Theme.spring) { outcome = result }
+        let hadOutput = outcome != nil
+        if !hadOutput { outputFrame = .zero }
+        // The text rides in on the drop, a beat after it starts to fall.
+        withAnimation(hadOutput ? .jelly : .jelly.delay(0.22)) { outcome = result }
         layoutBlobs()
+        if hadOutput { field.pulse("c.output", grow: 0.5, glow: 0.45, energy: 0.6) }
         remember(input: input, result: result)
     }
 

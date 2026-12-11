@@ -85,6 +85,14 @@ Input conversion (`epos-morph/src/input.rs`) works per word. The app converts as
   - `DropletField` moves the shapes on springs (response 0.45 s, damping 0.72: the §4.3 tokens), driven by a display link that stops when everything is at rest (§4.5 battery rule).
   - A new output droplet grows out of the bottom of the input, so the translation divides from it like a cell.
   - With Reduce Motion on, shapes jump instead of moving.
+  - **Liquid revision (after the owner's first look: "more liquid and amorphous"):**
+    - Outlines are warped by slow travelling waves, so shapes are never plain rectangles.
+    - The surface is lit as glass: a refracting aether-tinted rim, a caustic on the far edge, a specular highlight and a thin bright edge.
+    - Each keystroke excites the input droplet: it swells on its spring, glows (rim and halo), wobbles harder, and every other keystroke lets out a small bubble that drifts off and is drawn back in. The input also grows with the length of the text.
+    - Results drip: a hanging drop stretches under the input, falls with two trailing droplets and spreads into the output droplet. Springs are underdamped, with squash and stretch along the direction of travel. The text rides in a beat later, from blurred to sharp, on a bouncier spring than the system default.
+    - Sample sentences float as droplets and flow into the input when tapped.
+    - The shapes keep breathing for 3 seconds after the last change, then the display link stops and they freeze in an organic pose.
+    - `design/liquid/` holds a numpy port of the shader and the drip springs, for tuning without a Mac.
 - **Word Inspector** (sheet): the word appears as one droplet, then divides into morpheme droplets labelled stem / suffix / ending. Below that:
   - the parse in words ("aorist indicative active, 3rd person plural");
   - the lemma, gloss, contextual readings and alternatives;
