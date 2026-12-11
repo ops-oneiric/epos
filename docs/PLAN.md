@@ -4,7 +4,7 @@
 > It runs entirely on the phone: no server, no account. The interface is minimal, light and fluid.
 > Underneath is a transparent, rule-based linguistic engine built up from morphemes.
 
-Status: **Draft v0.3**. Core decisions are recorded in [§0](#0-decisions). Remaining questions are in [§14](#14-open-questions). Remaining assumptions are marked **[A]**.
+Status: **Draft v0.4**. Core decisions are recorded in [§0](#0-decisions). Remaining questions are in [§14](#14-open-questions). Remaining assumptions are marked **[A]**.
 
 ---
 
@@ -44,8 +44,20 @@ Recorded 2026-12-10. These replace the earlier assumptions throughout the docume
 | D6 | Audience | **Mainly learners** | Literal mode is the default. Every translation can be explained step by step. Paradigms, grammar notes and a vocabulary list are v1 features (§5.4). |
 | D7 | Team | **Solo build: you as owner and expert reviewer (advanced Greek reader), Claude as developer** | The roadmap is sequenced rather than parallel (§13). macOS-only steps need your Mac or CI (§10.5). Review leans on automated checks against treebanks (§12.3). |
 | D8 | Apple setup | **Mac, Apple Intelligence iPhone and Developer account available** | On-device testing, Tier 2 polish and TestFlight are all possible from M5 on. |
-| D9 | Repository | **Existing private repository (`ops-oneiric/epos`), public at beta** | The open-data and community parts of D5 start at M8. Until then, nothing from the repository is published. |
+| D9 | Repository | **Existing private repository (`ops-oneiric/epos`), public at beta** | The open-data and community parts of D5 start at the beta (M11). Until then, nothing from the repository is published. |
 | D10 | Textbook alignment | **Athenaze** | Glossing priority, grammar-note order and the textbook-level E→G test set follow Athenaze's chapter sequence (see §8.4). |
+
+Recorded 2026-12-11, for the reference, reader and learning features (§5.5):
+
+| # | Question | Decision | Main consequences |
+|---|---|---|---|
+| D11 | When | **Before the beta**: Reference (M8), Reader (M9), Learn (M10), then beta and launch (M11) | The beta moves from M8 to M11 (§13.2). |
+| D12 | Grammar reference depth | **Close to Smyth's coverage**, in original prose | Hundreds of topics, arranged as Smyth arranges his grammar, each citing Smyth sections. Examples come from the bundled texts, found by the engine, not from Smyth. Expert review runs in batches across M8–M10. |
+| D13 | Athenaze references in the app | **None.** The Athenaze mapping stays private | Lessons follow Epos's own sequence. This answers §14 Q5. |
+| D14 | Text library | **Aristotle, Plato, Homer, Xenophon, the tragedians, the New Testament and the Septuagint.** The Greek text only; Epos's own translation is shown on request, never by default | Koine texts are read with the Attic-trained engine, and non-Attic forms are labelled. Sources are pinned and licence-checked (§11). |
+| D15 | Downloads | **Everything ships in the app.** No optional packs | The text library and audio count against the download budget (§10.3). The library is measured first in M9. |
+| D16 | Audio | **Whole passages, read by you in restored Attic with pitch accent**, about 5–10 minutes in total, CC BY-SA 4.0. Masters are kept in Git LFS | Recordings use the pipeline in §5.5. This answers §14 Q2. |
+| D17 | Learn | **Progress tracking only**: no streaks, goals or badges | |
 
 ---
 
@@ -97,14 +109,14 @@ Every word can be tapped. A tapped word splits into its morphemes: **ἄειδ-�
 - Input: polytonic keyboard, Beta Code, Latin transliteration, paste.
 - Word inspector: lemma, morphemes, parse, dictionary senses, paradigm table.
 - **Learner features** (D6, §5.4): step-through explanation, grammar notes, paradigm explorer, personal vocabulary list.
+- **Reference, Reader and Learn** (D11–D17, §5.5): a reference grammar close to Smyth's coverage, a dictionary, a library of Greek texts with tap-to-parse, recorded passages in restored Attic, lessons, drills and spaced-repetition review.
 - History and favourites, stored locally.
 
 **Later (v1.x / v2)**
-- Full **Koine** overlay (New Testament, Septuagint) and **Homeric/Epic** overlay.
+- Full **Koine** and **Homeric/Epic** overlays. The New Testament, Septuagint and Homer are in the v1 library (D14), but are read with the Attic engine.
 - Camera OCR of printed polytonic text.
 - Metrical scansion (dactylic hexameter, iambic trimeter).
-- Audio pronunciation (restored Attic / Erasmian).
-- Spaced-repetition review of the vocabulary list.
+- Synthesised pronunciation of any word. v1 has recorded passages only (D16).
 - Android on the same Rust core; macOS via SwiftUI.
 
 **Non-goals**
@@ -170,17 +182,36 @@ This makes the morpheme engine *visible*. The brand and the technology tell the 
 
 ### 5.1 Information architecture
 
+From M8, the app has four sections in a floating glass tab bar, plus a search tab. One **Word Inspector** sheet is shared by all of them: every Greek word anywhere in the app can be tapped, and the inspector connects it to the rest.
+
 ```
-Home (Translate)
- ├─ Direction toggle  (Ἑλληνική ⇄ English)
- ├─ Input droplet     (keyboard / Beta Code / transliteration / paste)
- ├─ Output droplet    (translation; literal ⇄ fluent slider)
- │    └─ Word Inspector (sheet)
- │         ├─ Morpheme split view
- │         ├─ Parse + lemma + senses
- │         └─ Paradigm table
- ├─ History (swipe up)
- └─ Settings (dialect, pronunciation, input method, appearance)
+Translate                     (today's home screen)
+ ├─ Direction toggle, input and output bubbles, Explain, Check my Greek
+ └─ History
+Read
+ ├─ Library: author → work → book / section
+ └─ Reader: Greek text, references in the margin
+      ├─ tap a word → Word Inspector
+      ├─ long-press a sentence → translate this sentence
+      └─ passage menu: Translate passage (off by default), Words to learn first, Play (where recorded)
+Learn
+ ├─ Today: cards due, next lesson
+ ├─ Lessons (Epos's own sequence)
+ ├─ Drills: parse, produce, translate both ways
+ ├─ My words (the M6 vocabulary list, now with review)
+ └─ Progress
+Reference
+ ├─ Grammar (contents arranged as Smyth's parts)
+ ├─ Dictionary
+ └─ Paradigms (model words for every class)
+Search                        (one field: words, English meanings, grammar topics, citations such as "Il. 1.1")
+
+Word Inspector (sheet, from anywhere)
+ ├─ Morpheme split, parse, lemma, senses
+ ├─ Grammar topic for this form · Paradigm · Dictionary entry
+ ├─ Seen in (passages from the library)
+ └─ Add to My words
+Settings and attribution: a gear at the top of every section's first screen
 ```
 
 ### 5.2 Key flows
@@ -208,6 +239,39 @@ The app is a translator that teaches. These features are v1 scope, and each one 
 - **Vocabulary list.** Save any lemma with the sense seen in context. Lemmas are tagged with frequency band (top 250 / 1,000 / 5,000) so learners know what is worth memorising.
 - **Ambiguity as a lesson.** When a form has several readings, the satellite droplets explain *why* the app chose one ("τόν agrees with παῖδα, so it is masculine").
 - **Check my Greek** (E→G as feedback). The learner types their own Greek composition. The app parses it, flags agreement, case and accent errors it can detect, and shows its own rendering next to the learner's. This needs no extra engine, only the analyser and a diff view.
+
+### 5.5 Reference, Reader and Learn (D11–D17)
+
+**Grammar reference (M8).**
+- Arranged as Smyth arranges his grammar: letters and sounds, inflection, word formation, syntax.
+- Each topic has original prose, an engine-generated table where one helps, and examples from the bundled library with citations. A citation opens the reader at that line.
+- Each topic cites the Smyth sections it covers, verified against the 1920 edition. No Smyth text is copied.
+- The M6 rule notes become topics, and "Why?" in Explain opens the full topic.
+- Topics go to you for review in batches of about 25, tracked in `eval/review/`. Every topic is reviewed before the beta.
+
+**Dictionary (M8).**
+- Built from LSJ senses, headline glosses, principal parts and word family (what a word is built from, and what is built from it).
+- Frequency is counted from the bundled library, and each entry lists a few passages where the word is used.
+- Search accepts Greek with or without accents, Beta Code, transliteration and English.
+
+**Library and reader (M9).**
+- Greek texts from pinned commits of the open sources in §11.
+- Each word's lemma and tag are worked out when the app is built, so tapping is instant on the phone.
+- Treebank annotations are used where they exist in the training and development splits. Sentences in the held-out test split get the engine's own analysis, so that split stays untouched.
+- Navigation uses standard references: Bekker pages, Stephanus pages, book and line, chapter and verse.
+- "Translate passage" puts Epos's translation under each sentence, labelled as machine translation. It is off by default.
+
+**Audio (M9).**
+- **Your export from Logic:** one file per passage, WAV at 48 kHz, 24-bit, mono. Loudness about −16 LUFS integrated, true peak −1 dBTP, with about 0.3 s of silence at each end.
+- **Names:** files are named by citation, for example `homer.iliad.1.1-7.wav`.
+- **Storage:** masters go in `audio/masters/` under Git LFS. A script on the Mac (`afconvert`) encodes them to AAC, 96 kbps mono (`.m4a`), about 0.7 MB a minute. The encoded files are kept in ordinary git, so builds and CI never need LFS.
+- **Alignment:** a developer-only screen in the app plays a passage while you tap along with the words. That writes word timings to `audio/align/`, so the reader can light each word as it is spoken. Tapping a word while playback is paused jumps the audio to it.
+
+**Learn (M10).**
+- **Lessons:** a sequence of grammar topics. Each lesson links its reference topic, gives examples from the library, and ends with a drill.
+- **Drills:** generated by the engine. They are parse this form, produce this form, and translate both ways, with English → Greek marked by Check my Greek.
+- **My words:** reviewed with spaced repetition, using a scheduler written for Epos.
+- **Progress:** counts of words and topics that are new, in practice or known. Nothing else is tracked (D17), and everything stays on the phone.
 
 ---
 
@@ -517,7 +581,7 @@ epos/
 | Single-word analysis | < 5 ms |
 | Sentence (≤ 25 words) G→E, rules only | < 150 ms |
 | Sentence with fluent polish (Tier 2 + validation) | < 1.5 s on supported devices; literal result shown first, then the polished version |
-| App download | < 120 MB (no bundled model in v1) |
+| App download | < 120 MB, with the text library and audio included (D15) |
 | Memory peak | < 250 MB |
 
 ### 10.4 Development environment (D7)
@@ -554,7 +618,9 @@ All licences must be **verified before ingestion**. Some are share-alike, which 
 | **PROIEL** (NT, Herodotus) | Annotated | Koine/Ionic coverage, eval | CC BY-NC-SA, which may block commercial use |
 | **Gorman Trees** | Annotated prose | Parser training | CC BY-SA |
 | **Diorisis Corpus** | ~10M words, lemmatised | Frequencies, coverage testing | Check |
-| **First1KGreek / Perseus texts** | TEI texts | Corpus | CC BY-SA |
+| **First1KGreek / Perseus canonical-greekLit** | TEI texts | Shipped library: Aristotle, Plato, Homer, Xenophon, the tragedians (D14) | CC BY-SA 4.0 |
+| **New Testament** (Nestle 1904) and **Septuagint** (Swete) | Greek text | Shipped library (D14) | Editions in the public domain; check the licence of each digitisation |
+| **Owner's recordings** | Passages in restored Attic | Shipped audio (D16) | CC BY-SA 4.0 |
 | **Public-domain translations** (aligned) | Parallel text | Eval references, optional NMT training | PD; check alignment sources |
 | **Smyth, *Greek Grammar*** (1920) | Rules | Rule authoring reference | Public domain |
 
@@ -633,7 +699,10 @@ Sizes are relative (S/M/L/XL) rather than calendar estimates, since the pace dep
 | **M5** | iOS app alpha | L | SwiftUI shell, Rust XCFramework, droplet renderer, polytonic input field (Beta Code and transliteration), Word Inspector, Explain cards, history | Runs on your iPhone; meets the performance budgets in §10.3 |
 | **M6** | Learner features + fluent polish | M | Paradigm explorer, vocabulary list, grammar notes for every rule, Foundation Models polish (Tier 2) with validation (Tier 3), custom keyboard extension | Validation rejects < 15% of polished outputs; notes cover 100% of rules (built: ADR-007; notes 63/63, test enforced; rejection rate measured on device) |
 | **M7** | Quality push | L | Coverage ≥ 98%, top 3k glossed, regression suite, accessibility audit | v1 targets in §12.1 met (with the lighter human-eval bar from §12.3) (built: ADR-008; held-out coverage 98.5% ✓, lemma 97.4% ✓, full tag 91.7% ✗ by 0.3, LAS 63.8% ✗; regression gate in CI; audit tests) |
-| **M8** | Beta & launch | M | TestFlight, onboarding, attribution screen, App Store listing, public repository and data release | Crash-free ≥ 99.5% on TestFlight; App Store approval |
+| **M8** | Reference (D11, D12) | XL | Four-section navigation with search and the shared Word Inspector; grammar reference (letters, sounds and inflection reviewed; syntax drafted); dictionary; paradigm sets; the M7 accessibility audit fixes | Navigation reviewed on your iPhone; accessibility audit passes; dictionary search < 50 ms; review batches for letters, sounds and inflection closed |
+| **M9** | Reader (D14–D16) | L | Library build from pinned sources, with licence checks; precomputed analyses; reader; passage translation; audio pipeline, alignment tool and playback; size measured | Every listed work present; download ≤ 120 MB; a work opens in < 300 ms; spot-check of library tagging |
+| **M10** | Learn (D17) | L | Lessons, drills, spaced-repetition review, progress; syntax topics reviewed | All grammar topics reviewed; drills generated only from forms the engine verifies |
+| **M11** | Beta & launch | M | TestFlight, onboarding, attribution screen, App Store listing, public repository and data release | Crash-free ≥ 99.5% on TestFlight; App Store approval |
 
 **Critical path:** M1 → M3 → M4. The app work (M5) can start once M3's CLI works, because the Rust API is stable by then.
 
@@ -651,10 +720,10 @@ Sizes are relative (S/M/L/XL) rather than calendar estimates, since the pace dep
 **Still open (none of these block M0–M5):**
 
 1. **Minimum iOS version:** iOS 26 (assumed, for Liquid Glass and Foundation Models), or support for older devices without those features? *M5 was built for iOS 26 (ADR-006).*
-2. **Pronunciation:** audio is deferred. Which system should come first when it arrives: restored Attic or Erasmian?
+2. ~~**Pronunciation**~~: answered by D16 (restored Attic with pitch accent, recorded passages).
 3. **Design references:** any apps, brands or moodboards you love? Is Apple's Liquid Glass the intended direction, or something more bespoke? *M5 used Liquid Glass for system chrome plus custom metaball droplets (ADR-006); easy to restyle.*
 4. **Name/brand:** "Epos" confirmed? Any existing logo or colour?
-5. **Athenaze chapter tags:** are you happy to supply or confirm the chapter in which each grammar point is introduced, and may that mapping be public at beta?
+5. ~~**Athenaze chapter tags**~~: answered by D13 (the mapping stays private, and the app shows no Athenaze references).
 
 ## 15. Risks & mitigations
 
@@ -668,7 +737,7 @@ Sizes are relative (S/M/L/XL) rather than calendar estimates, since the pace dep
 | Polytonic rendering bugs across fonts/OS | Broken text | Font evaluation, bundled font, NFC everywhere, snapshot tests |
 | Shader animations drain battery or janky | UX | Animate only on transitions, Reduce Motion path, perf CI on devices |
 | Scarcity of Greek NLP expertise | Schedule | Lean on existing analysers and treebanks as the bootstrap; invite volunteer reviewers once the repository is public |
-| App size | Downloads drop | On-demand resources for long-tail lexicon (and the fallback model, if built) |
+| App size | Downloads drop; D15 rules out optional packs | Estimate for M9: about 75 MB today, plus 20–30 MB for the library with its analyses, about 7 MB of audio and about 2 MB of reference, so 105–115 MB against a budget of 120 MB. Measure the library first in M9. If it goes over, compress the parser model further (21 MB compressed today) before dropping any text |
 | Solo build: one reviewer | Undetected errors; reviewer time is the bottleneck | Treebank-driven CI, paradigm fixtures, small review batches, open repository for community reports |
 | No local macOS for Claude | Slow iOS iteration | macOS CI builds with screenshots; keep logic in Rust so most work is testable on Linux |
 | Foundation Models unavailable on older devices or changes between iOS releases | Fluent mode missing or degraded | Tier 2 is optional; Tier 1 is always complete; validation guards output |
