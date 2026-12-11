@@ -26,11 +26,11 @@ pub fn gloss_word<'a>(an: &'a Analyzer, gl: &Glossary, word: &str) -> Vec<Gloss<
         .into_iter()
         .map(|hit| {
             let sense = gl
-                .sense(&hit.lexeme.lemma, &hit.lexeme.gloss)
-                .or_else(|| derive::compose(gl, &hit.lexeme.lemma));
+                .sense(hit.lexeme.lemma(), hit.lexeme.gloss())
+                .or_else(|| derive::compose(gl, hit.lexeme.lemma()));
             let readings = sense
                 .as_ref()
-                .map(|s| realize(&hit.entry.gen.tag, s))
+                .map(|s| realize(&hit.entry.tag(), s))
                 .unwrap_or_default();
             Gloss {
                 hit,

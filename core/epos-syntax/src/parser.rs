@@ -656,8 +656,28 @@ impl Parser<Model> {
         })
     }
 
+    /// Load a model file: the weights stay in the mapped file.
     pub fn load(path: &std::path::Path) -> io::Result<Self> {
-        Self::read(&mut io::BufReader::new(std::fs::File::open(path)?))
+        let bytes = crate::perceptron::map_file(path)?;
+        let b = AsRef::<[u8]>::as_ref(&*bytes);
+        if b.get(..8) != Some(b"EPOSPAR1".as_slice()) {
+            return Err(io::Error::other("not a parser model"));
+        }
+        let mut at = 8;
+        let arcs = Model::in_place(&bytes, &mut at)?;
+        let labels = Model::in_place(&bytes, &mut at)?;
+        let mut rest = &b[at..];
+        let mut b8 = [0u8; 8];
+        rest.read_exact(&mut b8)?;
+        let n = u64::from_le_bytes(b8) as usize;
+        let names =
+            std::str::from_utf8(rest.get(..n).ok_or_else(|| io::Error::other("truncated"))?)
+                .map_err(|e| io::Error::other(e.to_string()))?;
+        Ok(Parser {
+            arcs,
+            labels,
+            label_names: names.lines().map(String::from).collect(),
+        })
     }
 }
 

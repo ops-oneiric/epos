@@ -225,7 +225,7 @@ struct Word {
 fn readings(hits: &[Hit]) -> Vec<(String, Tag)> {
     let mut r: Vec<(String, Tag)> = hits
         .iter()
-        .map(|h| (h.lexeme.lemma.clone(), h.entry.gen.tag))
+        .map(|h| (h.lexeme.lemma().to_string(), h.entry.tag()))
         .collect();
     r.sort();
     r.dedup();
@@ -246,7 +246,7 @@ impl<'a> Checker<'a> {
         self.an
             .analyze(form)
             .iter()
-            .any(|h| h.exact && h.lexeme.lemma == lemma && h.entry.gen.tag == *tag)
+            .any(|h| h.exact && h.lexeme.lemma() == lemma && h.entry.tag() == *tag)
     }
 
     fn word(
@@ -304,20 +304,15 @@ impl<'a> Checker<'a> {
                 .iter()
                 .copied()
                 .filter(|h| {
-                    strip_accents(&normalize_input(&h.entry.gen.surface)) == strip_accents(&norm)
-                        && is_enclitic(
-                            &h.lexeme.lemma,
-                            &h.entry.gen.surface,
-                            &h.entry.gen.tag,
-                            bare,
-                        )
+                    strip_accents(&normalize_input(h.entry.surface())) == strip_accents(&norm)
+                        && is_enclitic(h.lexeme.lemma(), h.entry.surface(), &h.entry.tag(), bare)
                 })
                 .collect();
             if let Some(h) = enc.first() {
                 text = if norm.starts_with("ἔστ") {
                     acute(tok)
                 } else {
-                    recapitalise(tok, &h.entry.gen.surface)
+                    recapitalise(tok, h.entry.surface())
                 };
                 chosen = enc;
             }
@@ -326,13 +321,13 @@ impl<'a> Checker<'a> {
             w.readings = readings(&hits);
             // Spelling variants (ττ/σσ, deictic -ί), elided words (whose
             // accent moves back: ἔμ’) and οὔ standing alone are not judged.
-            let same_letters = hits.iter().any(|h| fold(&h.entry.gen.surface) == fold(tok));
+            let same_letters = hits.iter().any(|h| fold(h.entry.surface()) == fold(tok));
             let alone = ["οὔ", "οὔκ", "οὔχ"].contains(&norm.as_str());
             if accents && same_letters && !tok.ends_with('’') && !alone {
                 let mut alts: Vec<String> = hits
                     .iter()
                     .filter(|h| !h.elided)
-                    .map(|h| recapitalise(tok, &h.entry.gen.surface))
+                    .map(|h| recapitalise(tok, h.entry.surface()))
                     .collect();
                 alts.sort();
                 alts.dedup();
@@ -356,19 +351,12 @@ impl<'a> Checker<'a> {
         w.readings = readings(&chosen);
         let h = chosen
             .iter()
-            .find(|h| {
-                is_enclitic(
-                    &h.lexeme.lemma,
-                    &h.entry.gen.surface,
-                    &h.entry.gen.tag,
-                    bare,
-                )
-            })
+            .find(|h| is_enclitic(h.lexeme.lemma(), h.entry.surface(), &h.entry.tag(), bare))
             .unwrap_or(&chosen[0]);
-        let (lemma, tag) = (h.lexeme.lemma.clone(), h.entry.gen.tag);
+        let (lemma, tag) = (h.lexeme.lemma().to_string(), h.entry.tag());
         // ἔστι(ν) written with its accent: existence or possibility.
         let enclitic =
-            is_enclitic(&lemma, &h.entry.gen.surface, &tag, bare) && !norm.starts_with("ἔστ");
+            is_enclitic(&lemma, h.entry.surface(), &tag, bare) && !norm.starts_with("ἔστ");
         let lower = normalize_input(&text);
         // Forms E6 derives from a base: οὐκ/οὐχ, ἐξ, elided ἀλλ’ ἀπ’ …
         if lower == "οὐκ" || lower == "οὐχ" {
@@ -378,7 +366,7 @@ impl<'a> Checker<'a> {
         } else if text.ends_with('’') {
             if let Some((full, _, _)) = ELIDE.iter().find(|(f, p, a)| {
                 (normalize_input(p) == lower || normalize_input(a) == lower)
-                    && chosen.iter().any(|h| h.lexeme.lemma == *f)
+                    && chosen.iter().any(|h| h.lexeme.lemma() == *f)
             }) {
                 text = recapitalise(tok, full);
             }
@@ -405,7 +393,7 @@ impl<'a> Checker<'a> {
             keep_acute: ["τίς", "τί"].contains(&lower.as_str())
                 && chosen
                     .iter()
-                    .any(|h| ["τίς", "τί"].contains(&h.lexeme.lemma.as_str())),
+                    .any(|h| ["τίς", "τί"].contains(&h.lexeme.lemma())),
         };
         w
     }

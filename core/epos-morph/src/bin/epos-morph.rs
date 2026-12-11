@@ -6,6 +6,7 @@
 //!                                  word, lemma, tag, exact, source per hit
 //!   epos-morph dump                every generated form as TSV
 //!   epos-morph stats               lexemes, forms, keys and FST size
+//!   epos-morph compile <file>      write the compiled morphology (for the app)
 
 use std::io::{self, BufRead, BufWriter, Write};
 use std::process::ExitCode;
@@ -17,12 +18,30 @@ fn main() -> ExitCode {
     let cmd = args.first().map(String::as_str);
     if !matches!(
         cmd,
-        Some("analyze" | "paradigm" | "batch" | "dump" | "stats")
+        Some("analyze" | "paradigm" | "batch" | "dump" | "stats" | "compile")
     ) {
-        eprintln!("usage: epos-morph analyze <word>... | paradigm <lemma> | batch | dump | stats");
+        eprintln!(
+            "usage: epos-morph analyze <word>... | paradigm <lemma> | batch | dump | stats | compile <file>"
+        );
         return ExitCode::FAILURE;
     }
-    let a = match epos_morph::build_analyzer(None) {
+    if cmd == Some("compile") {
+        let Some(path) = args.get(1) else {
+            eprintln!("usage: epos-morph compile <file>");
+            return ExitCode::FAILURE;
+        };
+        return match epos_morph::compile_to(std::path::Path::new(path)) {
+            Ok(n) => {
+                eprintln!("wrote {path} ({:.1} MB)", n as f64 / 1e6);
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("cannot compile: {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
+    let a = match epos_morph::load_analyzer() {
         Ok(a) => a,
         Err(e) => {
             eprintln!("cannot load lexicon: {e}");
@@ -39,17 +58,17 @@ fn main() -> ExitCode {
                         writeln!(out, "{w}\t(unknown)")?;
                     }
                     for h in hits {
-                        let g = &h.entry.gen;
+                        let g = h.entry;
                         let mark = if h.exact { "" } else { "  [diacritics differ]" };
                         writeln!(
                             out,
                             "{w}\t{}\t{} {}\t{}\t{}\t\"{}\"{mark}",
-                            g.surface,
-                            h.lexeme.lemma,
-                            g.tag,
-                            g.morphemes,
-                            g.src.code(),
-                            h.lexeme.gloss
+                            g.surface(),
+                            h.lexeme.lemma(),
+                            g.tag(),
+                            g.morphemes(),
+                            g.src().code(),
+                            h.lexeme.gloss()
                         )?;
                     }
                 }
@@ -61,16 +80,18 @@ fn main() -> ExitCode {
                 };
                 let lemma = normalize_input(l);
                 let mut found = false;
-                for e in a.entries() {
-                    if normalize_input(&a.lexeme(e.lexeme).lemma) == lemma {
-                        found = true;
-                        let g = &e.gen;
+                for lex in 0..a.lexeme_count() as u32 {
+                    if normalize_input(a.lexeme(lex).lemma()) != lemma {
+                        continue;
+                    }
+                    found = true;
+                    for e in a.lexeme_entries(lex) {
                         writeln!(
                             out,
                             "{:<26}{:<18}{}",
-                            g.tag.readable(),
-                            g.surface,
-                            g.morphemes
+                            e.tag().readable(),
+                            e.surface(),
+                            e.morphemes()
                         )?;
                     }
                 }
@@ -94,33 +115,35 @@ fn main() -> ExitCode {
                         writeln!(
                             out,
                             "{w}\t{}\t{}\t{}\t{}",
-                            h.lexeme.lemma,
-                            h.entry.gen.tag.as_str(),
+                            h.lexeme.lemma(),
+                            h.entry.tag().as_str(),
                             u8::from(h.exact),
-                            h.entry.gen.src.code()
+                            h.entry.src().code()
                         )?;
                     }
                 }
                 Ok(true)
             }
             Some("dump") => {
-                for e in a.entries() {
+                let all = (0..a.lexeme_count() as u32).flat_map(|l| a.lexeme_entries(l));
+                for e in all {
                     writeln!(
                         out,
                         "{}\t{}\t{}\t{}",
-                        a.lexeme(e.lexeme).lemma,
-                        e.gen.surface,
-                        e.gen.tag.as_str(),
-                        e.gen.src.code()
+                        e.lexeme().lemma(),
+                        e.surface(),
+                        e.tag().as_str(),
+                        e.src().code()
                     )?;
                 }
                 Ok(true)
             }
             _ => {
                 writeln!(out, "lexemes:   {}", a.lexeme_count())?;
-                writeln!(out, "forms:     {}", a.entries().len())?;
+                writeln!(out, "forms:     {}", a.entry_count())?;
                 writeln!(out, "keys:      {}", a.key_count())?;
                 writeln!(out, "fst bytes: {}", a.fst_bytes())?;
+                writeln!(out, "store:     {} bytes", a.byte_len())?;
                 Ok(true)
             }
         }

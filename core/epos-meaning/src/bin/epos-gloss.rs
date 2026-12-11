@@ -5,12 +5,12 @@ use epos_meaning::{gloss_word, Glossary};
 use std::io::{self, BufRead, Write};
 
 fn main() -> io::Result<()> {
-    let an = epos_morph::build_analyzer(None)?;
+    let an = epos_morph::load_analyzer()?;
     let mut gl = Glossary::load(&epos_meaning::glossary::default_dir())?;
     gl.add_wiktionary(
         (0..an.lexeme_count() as u32)
             .map(|i| an.lexeme(i))
-            .map(|l| (l.lemma.as_str(), l.gloss.as_str())),
+            .map(|l| (l.lemma(), l.gloss())),
     );
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     let compose = args.first().is_some_and(|a| a == "--compose");
@@ -67,10 +67,10 @@ fn main() -> io::Result<()> {
             if writeln!(
                 out,
                 "{w}\t{} {}\t{}\t{src}\t{}",
-                g.hit.lexeme.lemma,
-                g.hit.entry.gen.tag.readable(),
+                g.hit.lexeme.lemma(),
+                g.hit.entry.tag().readable(),
                 readings.join(" | "),
-                g.hit.entry.gen.tag.as_str()
+                g.hit.entry.tag().as_str()
             )
             .is_err()
             {

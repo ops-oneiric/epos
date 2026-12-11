@@ -46,7 +46,7 @@ impl Pipeline {
     pub fn load() -> std::io::Result<Pipeline> {
         let dir = models_dir();
         Ok(Pipeline {
-            analyzer: epos_morph::build_analyzer(None)?,
+            analyzer: epos_morph::load_analyzer()?,
             tagger: tagger::Tagger::load(&dir.join("tagger.bin"))?,
             parser: parser::Parser::load(&dir.join("parser.bin"))?,
         })

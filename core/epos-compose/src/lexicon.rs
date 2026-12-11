@@ -215,41 +215,41 @@ impl Lexicon {
         for i in 0..an.lexeme_count() as u32 {
             let l = an.lexeme(i);
             // Names: "a male given name, equivalent to English Socrates".
-            if l.lemma.starts_with(char::is_uppercase) {
+            if l.lemma().starts_with(char::is_uppercase) {
                 let mut names = Vec::new();
-                if let Some(pos) = l.gloss.find("English ") {
-                    let rest = &l.gloss[pos + 8..];
+                if let Some(pos) = l.gloss().find("English ") {
+                    let rest = &l.gloss()[pos + 8..];
                     let name: String = rest.chars().take_while(|c| c.is_alphabetic()).collect();
                     if name.starts_with(char::is_uppercase) {
                         names.push(name);
                     }
                 }
-                let head = wiktionary_headline(&l.gloss);
+                let head = wiktionary_headline(l.gloss());
                 if head.starts_with(char::is_uppercase) && !head.contains(' ') {
                     names.push(head);
                 }
-                let fr = f(&l.lemma);
+                let fr = f(l.lemma());
                 for n in names {
                     let e = lex
                         .names
                         .entry(n.to_lowercase())
-                        .or_insert((l.lemma.clone(), fr));
+                        .or_insert((l.lemma().to_string(), fr));
                     if fr > e.1 {
-                        *e = (l.lemma.clone(), fr);
+                        *e = (l.lemma().to_string(), fr);
                     }
                 }
             }
-            let head = wiktionary_headline(&l.gloss);
+            let head = wiktionary_headline(l.gloss());
             if head.is_empty() || head.len() > 30 {
                 continue;
             }
-            let Some(pos) = gen.tags(&l.lemma).map(|t| t.get(0)).next() else {
+            let Some(pos) = gen.tags(l.lemma()).map(|t| t.get(0)).next() else {
                 continue;
             };
             lex.add(
                 &head,
                 Choice {
-                    lemma: l.lemma.clone(),
+                    lemma: l.lemma().to_string(),
                     pos,
                     case: None,
                     plural: false,
@@ -258,7 +258,7 @@ impl Lexicon {
                     source: "Wiktionary",
                 },
                 10,
-                f(&l.lemma),
+                f(l.lemma()),
             );
         }
         // A lemma the morphology cannot inflect is no use here (a curated

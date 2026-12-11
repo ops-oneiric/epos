@@ -45,7 +45,7 @@ impl Translator {
         glossary.add_wiktionary(
             (0..an.lexeme_count() as u32)
                 .map(|i| an.lexeme(i))
-                .map(|l| (l.lemma.as_str(), l.gloss.as_str())),
+                .map(|l| (l.lemma(), l.gloss())),
         );
         Ok(Translator { pipeline, glossary })
     }

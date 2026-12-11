@@ -23,7 +23,13 @@ fn readings(word: &str) -> Vec<(String, String, bool)> {
     analyzer()
         .analyze(word)
         .into_iter()
-        .map(|h| (h.lexeme.lemma.clone(), h.entry.gen.tag.readable(), h.exact))
+        .map(|h| {
+            (
+                h.lexeme.lemma().to_string(),
+                h.entry.tag().readable(),
+                h.exact,
+            )
+        })
         .collect()
 }
 
@@ -75,4 +81,34 @@ fn elision_restores_the_vowel() {
 fn spelling_variants_and_deictic_iota() {
     assert!(readings("θάλαττα").iter().any(|r| r.0 == "θάλασσα"));
     assert!(readings("οὑτοσί").iter().any(|r| r.0 == "οὗτος"));
+}
+
+/// A compiled store written to disk and memory-mapped analyses exactly like
+/// the one built in memory, and keeps each lexeme's forms in generation order.
+#[test]
+fn compiled_store_round_trip() {
+    use epos_morph::{generate_all, store::Store, Grammar, Lexicon};
+    let lex = Lexicon::load(&epos_morph::lexicon::default_dir())
+        .expect("lexicon")
+        .filtered(&["λύω", "ἄνθρωπος", "βοῦς", "ἐπί"]);
+    let forms = generate_all(&Grammar::load(), &lex);
+    let order: Vec<String> = forms[0].forms.iter().map(|g| g.surface.clone()).collect();
+    let bytes = Store::build(forms).expect("store");
+    let path = std::env::temp_dir().join(format!("epos-morph-test-{}.bin", std::process::id()));
+    std::fs::write(&path, &bytes).expect("write");
+    let mapped = Analyzer::open(&path).expect("open");
+    let built = Analyzer::from_bytes(bytes);
+    for w in ["λύομεν", "ἀνθρώπου", "βοῦς", "ἐφ’", "ανθρωπος"] {
+        let a: Vec<String> = mapped.analyze(w).iter().map(|h| format!("{h:?}")).collect();
+        let b: Vec<String> = built.analyze(w).iter().map(|h| format!("{h:?}")).collect();
+        assert!(!a.is_empty(), "{w}");
+        assert_eq!(a, b, "{w}");
+    }
+    let first = mapped.lexeme(0);
+    let gen: Vec<&str> = mapped
+        .lexeme_entries(first.id)
+        .map(|e| e.surface())
+        .collect();
+    assert_eq!(gen, order);
+    std::fs::remove_file(&path).ok();
 }

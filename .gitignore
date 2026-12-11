@@ -22,3 +22,6 @@ data/build/
 
 # Trained tagger/parser models (built by epos-syntax train)
 grammar/models/
+
+# Compiled engine assets (epos-morph compile / cached by the tools)
+grammar/build/

@@ -164,15 +164,15 @@ pub fn candidates(
         }
     };
     for h in an.analyze(form) {
-        let src = if h.entry.gen.src == Src::Variant {
+        let src = if h.entry.src() == Src::Variant {
             Source::Variant
         } else {
             Source::Analyzer
         };
         push(
             Cand {
-                lemma: h.lexeme.lemma.clone(),
-                tag: h.entry.gen.tag,
+                lemma: h.lexeme.lemma().to_string(),
+                tag: h.entry.tag(),
                 src,
             },
             &mut out,
@@ -363,8 +363,17 @@ impl Tagger<Model> {
         })
     }
 
+    /// Load a model file: the weights stay in the mapped file.
     pub fn load(path: &std::path::Path) -> io::Result<Self> {
-        Self::read(&mut io::BufReader::new(std::fs::File::open(path)?))
+        let bytes = crate::perceptron::map_file(path)?;
+        let b = AsRef::<[u8]>::as_ref(&*bytes);
+        if b.get(..8) != Some(b"EPOSTAG1".as_slice()) {
+            return Err(io::Error::other("not a tagger model"));
+        }
+        let mut at = 8;
+        let model = Model::in_place(&bytes, &mut at)?;
+        let memory = Memory::read(&mut &b[at..])?;
+        Ok(Tagger { model, memory })
     }
 }
 

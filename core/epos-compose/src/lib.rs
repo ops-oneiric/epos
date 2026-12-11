@@ -28,7 +28,7 @@ pub struct Composer {
 
 impl Composer {
     pub fn load() -> std::io::Result<Composer> {
-        let gen = inflect::Generator::new(epos_morph::build_analyzer(None)?);
+        let gen = inflect::Generator::new(epos_morph::load_analyzer()?);
         let glossary = epos_meaning::Glossary::load(&grammar_dir())?;
         let lex = lexicon::Lexicon::load(&grammar_dir(), &glossary, &gen)?;
         let english = english::English::new(&lex);

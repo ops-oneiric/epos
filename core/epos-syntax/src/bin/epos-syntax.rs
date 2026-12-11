@@ -41,7 +41,7 @@ fn train(path: &str, tagger_epochs: usize, parser_epochs: usize) -> io::Result<(
     for p in path.split(',') {
         sents.extend(conll::read(&std::fs::read_to_string(p)?));
     }
-    let an = epos_morph::build_analyzer(None)?;
+    let an = epos_morph::load_analyzer()?;
     let eq = Equivalences::load(&grammar_dir());
     eprintln!(
         "{} sentences; analyzer ready in {:.1}s",

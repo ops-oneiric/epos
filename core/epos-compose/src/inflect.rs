@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use epos_morph::{Analyzer, Src, Tag};
+use epos_morph::{Analyzer, Entry, Src, Tag};
 
 /// A generated word, with its movable-ν variant if it has one.
 #[derive(Clone, Debug, PartialEq)]
@@ -17,6 +17,7 @@ pub struct Form {
 
 pub struct Generator {
     pub analyzer: Analyzer,
+    /// lemma → lexeme ids (homographs share a lemma).
     by_lemma: HashMap<String, Vec<u32>>,
 }
 
@@ -31,40 +32,40 @@ fn matches(want: &Tag, have: &Tag) -> bool {
 impl Generator {
     pub fn new(analyzer: Analyzer) -> Generator {
         let mut by_lemma: HashMap<String, Vec<u32>> = HashMap::new();
-        for (i, e) in analyzer.entries().iter().enumerate() {
-            if e.gen.src == Src::Variant {
-                continue;
-            }
-            let lemma = &analyzer.lexeme(e.lexeme).lemma;
-            by_lemma.entry(lemma.clone()).or_default().push(i as u32);
+        for id in 0..analyzer.lexeme_count() as u32 {
+            let lemma = analyzer.lexeme(id).lemma();
+            by_lemma.entry(lemma.to_string()).or_default().push(id);
         }
         Generator { analyzer, by_lemma }
     }
 
-    pub fn knows(&self, lemma: &str) -> bool {
-        self.by_lemma.contains_key(lemma)
-    }
-
-    /// All tags a lemma has (for gender and part of speech).
-    pub fn tags(&self, lemma: &str) -> impl Iterator<Item = Tag> + '_ {
+    /// The generated forms of a lemma, in generation order (variants,
+    /// which are recognised but never generated, left out).
+    fn entries(&self, lemma: &str) -> impl Iterator<Item = Entry<'_>> + '_ {
         self.by_lemma
             .get(lemma)
             .into_iter()
             .flatten()
-            .map(|&i| self.analyzer.entries()[i as usize].gen.tag)
+            .flat_map(|&id| self.analyzer.lexeme_entries(id))
+            .filter(|e| e.src() != Src::Variant)
+    }
+
+    pub fn knows(&self, lemma: &str) -> bool {
+        self.entries(lemma).next().is_some()
+    }
+
+    /// All tags a lemma has (for gender and part of speech).
+    pub fn tags(&self, lemma: &str) -> impl Iterator<Item = Tag> + '_ {
+        self.entries(lemma).map(|e| e.tag())
     }
 
     /// The first form of `lemma` whose tag fits `want`, with its movable-ν
     /// partner (marked "(ν)" by the generator, or listed as the same form + ν).
     pub fn form(&self, lemma: &str, want: &Tag) -> Option<Form> {
-        let entries = self.analyzer.entries();
         let found: Vec<(&str, &str, Tag)> = self
-            .by_lemma
-            .get(lemma)?
-            .iter()
-            .map(|&i| &entries[i as usize].gen)
-            .filter(|g| matches(want, &g.tag))
-            .map(|g| (g.surface.as_str(), g.morphemes.as_str(), g.tag))
+            .entries(lemma)
+            .filter(|e| matches(want, &e.tag()))
+            .map(|e| (e.surface(), e.morphemes(), e.tag()))
             .collect();
         let is_nu = |s: &str, m: &str| {
             m.contains("(ν)")

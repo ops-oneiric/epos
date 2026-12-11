@@ -3,48 +3,93 @@
 //! FST lookup. Matches whose diacritics also agree exactly rank first.
 //! Elided forms (δ’, ἀπ’) are restored by trying each short vowel.
 
-use std::collections::BTreeMap;
+use std::path::Path;
 
 use fst::Map;
 
-use crate::generate::{Gen, LexemeForms};
+use crate::generate::{LexemeForms, Src};
 use crate::greek::{fold, normalize_input};
+use crate::store::{Bytes, Slice, Store};
+use crate::tag::Tag;
 
-pub struct Lexeme {
-    pub lemma: String,
-    pub gloss: String,
+/// A lexeme of the store: a cheap handle that reads its strings in place.
+#[derive(Clone, Copy)]
+pub struct Lexeme<'a> {
+    s: &'a Store,
+    pub id: u32,
 }
 
-pub struct Entry {
-    pub lexeme: u32,
-    pub gen: Gen,
+impl<'a> Lexeme<'a> {
+    pub fn lemma(&self) -> &'a str {
+        self.s.lemma(self.id)
+    }
+    pub fn gloss(&self) -> &'a str {
+        self.s.gloss(self.id)
+    }
+}
+
+/// One generated form with its analysis.
+#[derive(Clone, Copy)]
+pub struct Entry<'a> {
+    s: &'a Store,
+    pub id: u32,
+}
+
+impl<'a> Entry<'a> {
+    pub fn surface(&self) -> &'a str {
+        self.s.surface(self.id)
+    }
+    pub fn tag(&self) -> Tag {
+        self.s.tag(self.id)
+    }
+    pub fn morphemes(&self) -> &'a str {
+        self.s.morphemes(self.id)
+    }
+    pub fn src(&self) -> Src {
+        self.s.src(self.id)
+    }
+    pub fn lexeme(&self) -> Lexeme<'a> {
+        Lexeme {
+            s: self.s,
+            id: self.s.entry_lexeme(self.id),
+        }
+    }
 }
 
 pub struct Analyzer {
-    lexemes: Vec<Lexeme>,
-    entries: Vec<Entry>,
-    buckets: Vec<Vec<u32>>,
-    map: Map<Vec<u8>>,
+    store: Store,
+    map: Map<Slice>,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub struct Hit<'a> {
-    pub entry: &'a Entry,
-    pub lexeme: &'a Lexeme,
+    pub entry: Entry<'a>,
+    pub lexeme: Lexeme<'a>,
     /// True when the input's accents, breathings and iota subscripts match.
     pub exact: bool,
     /// True when the input was elided and a vowel was restored.
     pub elided: bool,
 }
 
-impl std::fmt::Debug for Entry {
+impl std::fmt::Debug for Entry<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{} {}", self.gen.surface, self.gen.tag)
+        write!(f, "{} {}", self.surface(), self.tag())
     }
 }
-impl std::fmt::Debug for Lexeme {
+impl std::fmt::Debug for Lexeme<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.lemma)
+        write!(f, "{}", self.lemma())
+    }
+}
+impl std::fmt::Debug for Hit<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{:?} ({:?}){}",
+            self.entry,
+            self.lexeme,
+            if self.exact { "" } else { " ~" }
+        )
     }
 }
 
@@ -105,36 +150,25 @@ fn variants(input: &str) -> Vec<String> {
 const APOSTROPHES: &[char] = &['\'', '’', '᾽', '\u{02BC}', '᾿'];
 
 impl Analyzer {
+    /// Build from generated forms (compiles them into an in-memory store).
     pub fn build(all: Vec<LexemeForms>) -> Self {
-        let mut lexemes = Vec::with_capacity(all.len());
-        let mut entries = Vec::new();
-        for lf in all {
-            let idx = lexemes.len() as u32;
-            lexemes.push(Lexeme {
-                lemma: lf.lemma,
-                gloss: lf.gloss,
-            });
-            entries.extend(lf.forms.into_iter().map(|gen| Entry { lexeme: idx, gen }));
-        }
-        let mut keyed: BTreeMap<String, Vec<u32>> = BTreeMap::new();
-        for (i, e) in entries.iter().enumerate() {
-            keyed
-                .entry(fold(&e.gen.surface))
-                .or_default()
-                .push(i as u32);
-        }
-        let mut buckets = Vec::with_capacity(keyed.len());
-        let map = Map::from_iter(keyed.into_iter().map(|(k, v)| {
-            buckets.push(v);
-            (k, (buckets.len() - 1) as u64)
-        }))
-        .expect("keys are sorted and unique");
-        Analyzer {
-            lexemes,
-            entries,
-            buckets,
-            map,
-        }
+        let bytes = Store::build(all).expect("forms fit the store format");
+        Analyzer::from_store(Store::from_bytes(Bytes::Owned(bytes)).expect("just built"))
+    }
+
+    /// From compiled store bytes (as written by [`Store::build`]).
+    pub fn from_bytes(bytes: Vec<u8>) -> Self {
+        Analyzer::from_store(Store::from_bytes(Bytes::Owned(bytes)).expect("valid store"))
+    }
+
+    /// Open a compiled morphology file (memory-mapped).
+    pub fn open(path: &Path) -> std::io::Result<Self> {
+        Ok(Analyzer::from_store(Store::open(path)?))
+    }
+
+    fn from_store(store: Store) -> Self {
+        let map = Map::new(store.fst_slice()).expect("valid fst section");
+        Analyzer { store, map }
     }
 
     /// `elided`: the input stem before the restored vowel; a reading is exact
@@ -144,9 +178,12 @@ impl Analyzer {
             return false;
         };
         let start = out.len();
-        for &i in &self.buckets[b as usize] {
-            let entry = &self.entries[i as usize];
-            let surface = normalize_input(&entry.gen.surface);
+        for i in self.store.key_entries(b as u32) {
+            let entry = Entry {
+                s: &self.store,
+                id: i,
+            };
+            let surface = normalize_input(entry.surface());
             let exact = match elided {
                 None => surface == input,
                 Some(stem) => {
@@ -155,7 +192,7 @@ impl Analyzer {
             };
             out.push(Hit {
                 entry,
-                lexeme: &self.lexemes[entry.lexeme as usize],
+                lexeme: entry.lexeme(),
                 exact,
                 elided: elided.is_some(),
             });
@@ -195,16 +232,30 @@ impl Analyzer {
         hits
     }
 
-    pub fn entries(&self) -> &[Entry] {
-        &self.entries
+    pub fn entry(&self, id: u32) -> Entry<'_> {
+        Entry { s: &self.store, id }
     }
 
-    pub fn lexeme(&self, i: u32) -> &Lexeme {
-        &self.lexemes[i as usize]
+    pub fn entry_count(&self) -> usize {
+        self.store.n_entries as usize
+    }
+
+    /// Every entry, in key order.
+    pub fn entries(&self) -> impl Iterator<Item = Entry<'_>> + '_ {
+        (0..self.store.n_entries).map(|id| self.entry(id))
+    }
+
+    pub fn lexeme(&self, id: u32) -> Lexeme<'_> {
+        Lexeme { s: &self.store, id }
+    }
+
+    /// The forms of a lexeme, in generation order.
+    pub fn lexeme_entries(&self, id: u32) -> impl Iterator<Item = Entry<'_>> + '_ {
+        self.store.lexeme_entries(id).map(|e| self.entry(e))
     }
 
     pub fn lexeme_count(&self) -> usize {
-        self.lexemes.len()
+        self.store.n_lexemes as usize
     }
 
     pub fn key_count(&self) -> usize {
@@ -213,5 +264,10 @@ impl Analyzer {
 
     pub fn fst_bytes(&self) -> usize {
         self.map.as_fst().as_bytes().len()
+    }
+
+    /// Size of the compiled store in bytes.
+    pub fn byte_len(&self) -> usize {
+        self.store.byte_len()
     }
 }

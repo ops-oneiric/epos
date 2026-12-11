@@ -46,10 +46,10 @@ fn main() -> std::io::Result<()> {
                 println!(
                     "{w}\t{}{}\t{}\t{}\t{:?}",
                     if h.exact { "*" } else { " " },
-                    h.entry.gen.surface,
-                    h.entry.gen.tag,
-                    h.lexeme.lemma,
-                    h.entry.gen.src
+                    h.entry.surface(),
+                    h.entry.tag(),
+                    h.lexeme.lemma(),
+                    h.entry.src()
                 );
             }
         }

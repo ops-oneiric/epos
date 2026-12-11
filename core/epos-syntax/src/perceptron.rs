@@ -3,6 +3,9 @@
 
 use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
+use std::sync::Arc;
+
+use epos_morph::store::Bytes;
 use std::io::{self, Read, Write};
 
 /// Keys are already hashes: pass them through.
@@ -83,65 +86,130 @@ impl Trainer {
     /// The averaged model, dropping weights that average to (near) zero.
     pub fn average(&self) -> Model {
         let t = f64::from(self.t.max(1));
-        let mut w = IdMap::default();
+        let mut w: Vec<(u64, f32)> = Vec::new();
         for (k, x) in &self.w {
             let total = x.total + f64::from(x.w) * f64::from(self.t - x.ts);
             let avg = (total / t) as f32;
             if avg.abs() > 1e-4 {
-                w.insert(*k, avg);
+                w.push((*k, avg));
             }
         }
-        Model { w }
+        w.sort_unstable_by_key(|(k, _)| *k);
+        Model::from_sorted(w)
     }
 }
 
-#[derive(Default)]
+/// A trained model: (feature, weight) records sorted by feature, read in
+/// place (from a memory-mapped file or a buffer) by binary search, so
+/// loading costs nothing and the weights stay out of the heap.
 pub struct Model {
-    w: IdMap<f32>,
+    bytes: Arc<Bytes>,
+    off: usize,
+    n: usize,
+}
+
+const REC: usize = 12;
+
+impl Default for Model {
+    fn default() -> Self {
+        Model::from_sorted(Vec::new())
+    }
 }
 
 impl Model {
+    fn from_sorted(pairs: Vec<(u64, f32)>) -> Model {
+        let mut buf = Vec::with_capacity(pairs.len() * REC);
+        for (k, v) in &pairs {
+            buf.extend_from_slice(&k.to_le_bytes());
+            buf.extend_from_slice(&v.to_le_bytes());
+        }
+        Model {
+            bytes: Arc::new(Bytes::Owned(buf)),
+            off: 0,
+            n: pairs.len(),
+        }
+    }
+
+    fn records(&self) -> &[u8] {
+        &AsRef::<[u8]>::as_ref(&*self.bytes)[self.off..self.off + self.n * REC]
+    }
+
+    fn get(&self, f: u64) -> f32 {
+        let r = self.records();
+        let key = |i: usize| u64::from_le_bytes(r[i * REC..i * REC + 8].try_into().unwrap());
+        let (mut lo, mut hi) = (0, self.n);
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            match key(mid).cmp(&f) {
+                std::cmp::Ordering::Less => lo = mid + 1,
+                std::cmp::Ordering::Greater => hi = mid,
+                std::cmp::Ordering::Equal => {
+                    let o = mid * REC + 8;
+                    return f32::from_le_bytes(r[o..o + 4].try_into().unwrap());
+                }
+            }
+        }
+        0.0
+    }
+
     pub fn score(&self, feats: &[u64]) -> f32 {
-        feats
-            .iter()
-            .map(|f| self.w.get(f).copied().unwrap_or(0.0))
-            .sum()
+        feats.iter().map(|&f| self.get(f)).sum()
     }
 
     pub fn len(&self) -> usize {
-        self.w.len()
+        self.n
     }
 
     pub fn is_empty(&self) -> bool {
-        self.w.is_empty()
+        self.n == 0
     }
 
-    /// Weights are stored as (key, f32) pairs, sorted by key.
+    /// Weights are stored as a count, then (key, f32) pairs sorted by key.
     pub fn write(&self, out: &mut impl Write) -> io::Result<()> {
-        let mut keys: Vec<(&u64, &f32)> = self.w.iter().collect();
-        keys.sort_unstable_by_key(|(k, _)| **k);
-        out.write_all(&(keys.len() as u64).to_le_bytes())?;
-        for (k, v) in keys {
-            out.write_all(&k.to_le_bytes())?;
-            out.write_all(&v.to_le_bytes())?;
-        }
-        Ok(())
+        out.write_all(&(self.n as u64).to_le_bytes())?;
+        out.write_all(self.records())
     }
 
     pub fn read(inp: &mut impl Read) -> io::Result<Model> {
         let mut b8 = [0u8; 8];
-        let mut b4 = [0u8; 4];
         inp.read_exact(&mut b8)?;
         let n = u64::from_le_bytes(b8) as usize;
-        let mut w = IdMap::default();
-        w.reserve(n);
-        for _ in 0..n {
-            inp.read_exact(&mut b8)?;
-            inp.read_exact(&mut b4)?;
-            w.insert(u64::from_le_bytes(b8), f32::from_le_bytes(b4));
-        }
-        Ok(Model { w })
+        let mut buf = vec![0u8; n * REC];
+        inp.read_exact(&mut buf)?;
+        Ok(Model {
+            bytes: Arc::new(Bytes::Owned(buf)),
+            off: 0,
+            n,
+        })
     }
+
+    /// A model inside a mapped file, at `*at`; advances `*at` past it.
+    pub fn in_place(bytes: &Arc<Bytes>, at: &mut usize) -> io::Result<Model> {
+        let b = AsRef::<[u8]>::as_ref(&**bytes);
+        let head = b
+            .get(*at..*at + 8)
+            .ok_or_else(|| io::Error::other("truncated model"))?;
+        let n = u64::from_le_bytes(head.try_into().unwrap()) as usize;
+        let off = *at + 8;
+        if off + n * REC > b.len() {
+            return Err(io::Error::other("truncated model"));
+        }
+        *at = off + n * REC;
+        Ok(Model {
+            bytes: bytes.clone(),
+            off,
+            n,
+        })
+    }
+}
+
+/// Map a model file into memory.
+pub fn map_file(path: &std::path::Path) -> io::Result<Arc<Bytes>> {
+    let file = std::fs::File::open(path)?;
+    // SAFETY: model files are read-only assets, replaced by rename, never
+    // written in place.
+    let map = unsafe { memmap2::Mmap::map(&file)? };
+    Ok(Arc::new(Bytes::Mapped(map)))
 }
 
 /// Anything that scores feature lists: a trainer while training, a model after.
