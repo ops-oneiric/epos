@@ -33,6 +33,12 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 - On the held-out 100-sentence set: 98 composed, 97 pass the automatic check, 72 identical to the reference Greek, chrF 89.8.
 - "Check my Greek" diagnoses accents, enclitics, movable ν, οὐ/οὐκ/οὐχ, agreement, preposition government and οὐ/μή, and suggests corrections.
 
+**M5: iOS app alpha** (built; awaiting the first run on the owner's iPhone; see [ADR-006](docs/adr/0006-ios-app.md) and [apps/ios](apps/ios/README.md)).
+
+- The engine compiles to memory-mapped assets: start-up dropped from 8.5 s to about 0.2 s, dirty memory is 78 MB, and the download is about 82 MB compressed.
+- A C ABI with JSON requests (`core/epos-ffi`) feeds a SwiftUI app with Greek → English, English → Greek and Check my Greek on one liquid screen.
+- The app has Beta Code and transliteration input, a Word Inspector that splits words into morpheme droplets, Explain cards from the rule trace, and on-device history.
+
 ```bash
 cd core
 cargo test
@@ -49,13 +55,15 @@ python3 ../tools/eval/coverage.py --oracle --misses 30   # needs data/build (see
 
 | Path | Contents |
 |---|---|
-| `core/` | Rust workspace: the translation engine (`epos-morph`: morphology; `epos-meaning`: glosses, composition, English; `epos-syntax`: tagger and parser; `epos-translate`: English generation and the `epos` CLI; `epos-compose`: English → Greek and Check my Greek) |
+| `core/` | Rust workspace: the translation engine (`epos-morph`: morphology and input conversion; `epos-meaning`: glosses, composition, English; `epos-syntax`: tagger and parser; `epos-translate`: English generation and the `epos` CLI; `epos-compose`: English → Greek and Check my Greek; `epos-ffi`: the C ABI for the app) |
+| `apps/ios/` | The SwiftUI app (XcodeGen project; build steps in its README) |
 | `grammar/` | Paradigm endings and accent flags (`paradigms/*.toml`) the Wiktionary-derived lexicon (`lexicon/wikt/`), LSJ senses (`lexicon/lsj/`) glosses and English tables (`meaning/`) and the English → Greek table and lemma frequencies (`e2g/`) |
-| `tools/` | `ingest/kaikki.py` (lexicon), `eval/treebank.py`, `eval/coverage.py`, `eval/review_batch.py`, `eval/parallel.py`, `eval/chrf.py`, `eval/e2g.py`, `ingest/lemma_freq.py` |
+| `tools/` | `ios/build-xcframework.sh`, `ios/bundle-assets.sh`, `ingest/kaikki.py` (lexicon), `eval/treebank.py`, `eval/coverage.py`, `eval/review_batch.py`, `eval/parallel.py`, `eval/chrf.py`, `eval/e2g.py`, `ingest/lemma_freq.py` |
 | `eval/review/` | Review batches for the expert reviewer |
 | `eval/e2g/` | English → Greek sentence sets: `dev.tsv` (development) and `test.tsv` (held out) |
 | `data/` | Source ingestion and licence records (`data/private/` is git-ignored) |
-| `rules/`, `design/`, `apps/ios/` | Reserved for later milestones (see the plan, §10.2) |
+| `design/` | The app icon generator |
+| `rules/` | Reserved for later milestones (see the plan, §10.2) |
 
 ## Licences
 

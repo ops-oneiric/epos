@@ -648,11 +648,11 @@ Sizes are relative (S/M/L/XL) rather than calendar estimates, since the pace dep
 
 **Answered:** see §0 (D1–D10).
 
-**Still open (none of these block M0–M4):**
+**Still open (none of these block M0–M5):**
 
-1. **Minimum iOS version:** iOS 26 (assumed, for Liquid Glass and Foundation Models), or support for older devices without those features?
+1. **Minimum iOS version:** iOS 26 (assumed, for Liquid Glass and Foundation Models), or support for older devices without those features? *M5 was built for iOS 26 (ADR-006).*
 2. **Pronunciation:** audio is deferred. Which system should come first when it arrives: restored Attic or Erasmian?
-3. **Design references:** any apps, brands or moodboards you love? Is Apple's Liquid Glass the intended direction, or something more bespoke? Needed by M5.
+3. **Design references:** any apps, brands or moodboards you love? Is Apple's Liquid Glass the intended direction, or something more bespoke? *M5 used Liquid Glass for system chrome plus custom metaball droplets (ADR-006); easy to restyle.*
 4. **Name/brand:** "Epos" confirmed? Any existing logo or colour?
 5. **Athenaze chapter tags:** are you happy to supply or confirm the chapter in which each grammar point is introduced, and may that mapping be public at beta?
 
