@@ -48,11 +48,12 @@ jobs:
       - run: cargo build --release --lib --target aarch64-apple-ios-sim
 
   ios-app:
-    # On demand only (macOS minutes cost 10x): builds the engine library and
+    # On demand only (macOS minutes cost 10x): run it from the Actions tab, or
+    # push a commit whose message contains "[ios ci]". It builds the engine library and
     # the app, runs the tests on a simulator and uploads screenshots. Without
     # trained models (training takes ~20 min), Greek → English is skipped.
     name: iOS app (simulator tests and screenshots)
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios ci]')
     runs-on: macos-26
     timeout-minutes: 60
     steps:

@@ -516,6 +516,11 @@ mod tests {
             "{r}"
         );
 
+        // The trained models are git-ignored build outputs (ADR-004).
+        if !epos_syntax::models_dir().join("parser.bin").exists() {
+            eprintln!("skipping translate: no trained models");
+            return;
+        }
         let r = run(json!({"op": "translate", "text": "ὁ ἄνθρωπος βλέπει τὸν ἵππον."}));
         assert_eq!(r["ok"], true, "{r}");
         let en = r["sentences"][0]["english"].as_str().unwrap();
