@@ -65,6 +65,7 @@ struct InspectorView: View {
                     Text("\(a.lemma) · \(a.short)")
                         .font(.footnote)
                         .foregroundStyle(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 44)
                         .contentShape(Capsule())
@@ -104,15 +105,17 @@ struct InspectorView: View {
                 Text(a.parse.capitalizedFirst)
                     .font(.headline.weight(.regular))
                     .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text("from \(a.lemma)")
                     .font(Theme.greek(20))
                     .foregroundStyle(Theme.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text(a.gloss).font(.title3.weight(.light))
                 ForEach(a.readings, id: \.self) { r in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("→ \(r.text)")
+                        Text("→ \(r.text)").fixedSize(horizontal: false, vertical: true)
                         if let note = r.note {
                             Text(note).font(.caption).foregroundStyle(Theme.quiet)
                         }
@@ -199,6 +202,7 @@ struct MorphemeSplit: View {
                             }
                         Text(role(i))
                             .font(.caption.weight(.medium))
+                            .fixedSize()
                             .foregroundStyle(Theme.ink)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)

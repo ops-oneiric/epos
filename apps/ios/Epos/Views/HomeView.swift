@@ -344,12 +344,15 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(r.words.indices.contains(issue.word) ? r.words[issue.word] : "")
                                 .font(Theme.greek(17))
+                                .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityLabel("\(issue.isError ? "Error" : "Note"): \(r.words.indices.contains(issue.word) ? r.words[issue.word] : "")")
                             Text(issue.message)
                                 .font(.callout)
                                 .foregroundStyle(Theme.quiet)
+                                .fixedSize(horizontal: false, vertical: true)
                             if let s = issue.suggestion {
                                 Text("→ \(s)").font(Theme.greek(17)).foregroundStyle(Theme.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             if let note = RuleNotes.note(for: issue.rule, checker: true) {
                                 DisclosureGroup(note.title) { NoteText(note: note, rule: "check.\(issue.rule)") }
@@ -417,6 +420,7 @@ struct HomeView: View {
             Text(String(format: "%.0f ms", ms))
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.quiet)
+                .fixedSize()
                 .accessibilityLabel(String(format: "Took %.0f milliseconds", ms))
         }
     }

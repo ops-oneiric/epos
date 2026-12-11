@@ -45,6 +45,7 @@ struct ExplainView: View {
                     .foregroundStyle(Theme.quiet)
                 Text(card.title)
                     .font(.title2.weight(.light))
+                    .fixedSize(horizontal: false, vertical: true)
                 if !content.greek.isEmpty {
                     FlowLayout(spacing: 5) {
                         ForEach(Array(content.greek.enumerated()), id: \.offset) { i, w in
@@ -83,9 +84,11 @@ private struct StepView: View {
             Text(note?.title ?? ExplainCard.name(of: step.rule))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
             Text(step.note)
                 .font(.body)
                 .foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
             if let note {
                 if open {
                     NoteText(note: note, rule: step.rule)

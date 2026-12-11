@@ -189,10 +189,28 @@ The static review found and fixed the following:
   Reduce Motion still stops all droplet animation.
 
 `AccessibilityTests` runs Xcode's `performAccessibilityAudit` on the main
-screens at the default text size and at the largest accessibility size,
-in the iOS CI job. The first iOS run was not picked
-up: GitHub had no macOS runner, and the job was cancelled before it
-started. The audit runs with the next `[ios ci]` commit.
+screens and the Reference section, at the default text size and at the
+largest accessibility size, in the iOS CI job.
+
+The audit's first runs (M7, and the M8 shell) fixed the following:
+
+- **Clipped text.** Labels that the audit found clipped now keep their full
+  height (`fixedSize(horizontal: false, vertical: true)`); single words and
+  the timing label keep their full size.
+- **Dynamic Type.** List headers and footers use explicit text styles.
+- **Wording.** "1 topics" now reads "1 topic".
+
+Two kinds of finding are now reported in the log but do not fail the test:
+contrast and "potentially inaccessible text". The audit judges both from
+screenshot pixels, and glass, droplets and sheets mislead it. It flagged ink
+on mist, which is 17:1, and words that VoiceOver reads correctly. In their
+place, `ContrastTests` computes WCAG contrast exactly for every text colour
+on every surface it is drawn on:
+
+- light and dark, each with and without Increase Contrast;
+- all pairs reach AA (4.5:1);
+- the lowest is secondary text on the shaded bubble rim (4.97:1), and error
+  orange on mist (4.71:1).
 
 ### 7. Keyboard long-press
 

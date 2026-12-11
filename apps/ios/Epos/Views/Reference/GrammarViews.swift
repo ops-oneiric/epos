@@ -18,14 +18,14 @@ struct GrammarContents: View {
                     NavigationLink(value: ReferenceRoute.chapter(chapter.id)) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(chapter.title).font(.body).foregroundStyle(Theme.ink)
-                            Text("\(chapter.topics.count) topics").font(.footnote).foregroundStyle(Theme.quiet)
+                            Text(chapter.topics.count == 1 ? "1 topic" : "\(chapter.topics.count) topics").font(.footnote).foregroundStyle(Theme.quiet)
                         }
                         .accessibilityElement(children: .combine)
                     }
                     .listRowBackground(Theme.mist)
                 }
             } header: {
-                Text(part.title)
+                Text(part.title).font(.headline).foregroundStyle(Theme.quiet)
             }
         }
     }
@@ -48,7 +48,7 @@ struct ChapterView: View {
                         .listRowBackground(Theme.mist)
                 }
             } footer: {
-                Text(Smyth.cite(chapter.smyth))
+                Text(Smyth.cite(chapter.smyth)).font(.footnote).foregroundStyle(Theme.quiet)
             }
         }
         .scrollContentBackground(.hidden)
