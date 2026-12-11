@@ -51,4 +51,15 @@ Python 3.11+, standard library only. All paths are relative to the repository ro
 
    The English references are evaluation-only and are never shipped.
 
+7. **English → Greek** (M4). Lemma frequencies for lexeme choice come from the treebank training splits (dev + other; never test). Then compose and check the sentence sets:
+
+   ```bash
+   python3 -I tools/ingest/lemma_freq.py data/build/treebank grammar/e2g
+   (cd core && cargo build --release)
+   python3 tools/eval/e2g.py --set dev
+   python3 tools/eval/e2g.py --set test --batch eval/review/m4-batch-02.md
+   ```
+
+   `eval/e2g/test.tsv` is held out. Run it to measure, never to develop the engine.
+
 `data/build/`, `data/sources/raw/` and `grammar/models/` are git-ignored.

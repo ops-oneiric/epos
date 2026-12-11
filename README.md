@@ -27,6 +27,12 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 - A tree walk turns the structure into English, keeping a trace of every rule: `ὁ ἀνὴρ τὸν παῖδα ἔλυσεν.` → "The man loosened the child.", `τίνα ὁρᾷς;` → "Whom do you see?"
 - chrF against published translations: 32.0 (baseline). The models are built from the treebanks; see [tools/eval](tools/eval/README.md).
 
+**M4: English → Greek engine** (built, under review; see [ADR-005](docs/adr/0005-english-to-greek.md)).
+
+- English is parsed by rule into clause frames, words are chosen from the glossary and a curated table, and Greek syntax, inflection, accent and sandhi are all applied by rule: "The slaves loosen the horses." → `οἱ δοῦλοι τοὺς ἵππους λύουσιν.`
+- On the held-out 100-sentence set: 98 composed, 97 pass the automatic check, 72 identical to the reference Greek, chrF 89.8.
+- "Check my Greek" diagnoses accents, enclitics, movable ν, οὐ/οὐκ/οὐχ, agreement, preposition government and οὐ/μή, and suggests corrections.
+
 ```bash
 cd core
 cargo test
@@ -34,6 +40,8 @@ cargo run -q --release --bin epos-morph -- paradigm τιμάω
 cargo run -q --release --bin epos-morph -- analyze τιμᾷ ανθρωπου ἐφ’ παρεῖχον
 cargo run -q --release --bin epos-gloss -- ἐλύσαμεν ἤρξατο λόγων ἀπήγαγον
 cargo run -q --release --bin epos -- translate --trace "ὁ Κῦρος ἔπεμψε τοὺς στρατιώτας."   # needs grammar/models
+cargo run -q --release --bin epos -- compose --trace "The farmer did not flee."
+cargo run -q --release --bin epos -- check "ὁ ἄνθρωπος ἐστιν ἀγαθός."
 python3 ../tools/eval/coverage.py --oracle --misses 30   # needs data/build (see tools/eval)
 ```
 
@@ -41,10 +49,11 @@ python3 ../tools/eval/coverage.py --oracle --misses 30   # needs data/build (see
 
 | Path | Contents |
 |---|---|
-| `core/` | Rust workspace: the translation engine (`epos-morph`: morphology; `epos-meaning`: glosses, composition, English; `epos-syntax`: tagger and parser; `epos-translate`: English generation and the `epos` CLI) |
-| `grammar/` | Paradigm endings and accent flags (`paradigms/*.toml`) the Wiktionary-derived lexicon (`lexicon/wikt/`), LSJ senses (`lexicon/lsj/`) and glosses and English tables (`meaning/`) |
-| `tools/` | `ingest/kaikki.py` (lexicon), `eval/treebank.py`, `eval/coverage.py`, `eval/review_batch.py`, `eval/parallel.py`, `eval/chrf.py` |
+| `core/` | Rust workspace: the translation engine (`epos-morph`: morphology; `epos-meaning`: glosses, composition, English; `epos-syntax`: tagger and parser; `epos-translate`: English generation and the `epos` CLI; `epos-compose`: English → Greek and Check my Greek) |
+| `grammar/` | Paradigm endings and accent flags (`paradigms/*.toml`) the Wiktionary-derived lexicon (`lexicon/wikt/`), LSJ senses (`lexicon/lsj/`) glosses and English tables (`meaning/`) and the English → Greek table and lemma frequencies (`e2g/`) |
+| `tools/` | `ingest/kaikki.py` (lexicon), `eval/treebank.py`, `eval/coverage.py`, `eval/review_batch.py`, `eval/parallel.py`, `eval/chrf.py`, `eval/e2g.py`, `ingest/lemma_freq.py` |
 | `eval/review/` | Review batches for the expert reviewer |
+| `eval/e2g/` | English → Greek sentence sets: `dev.tsv` (development) and `test.tsv` (held out) |
 | `data/` | Source ingestion and licence records (`data/private/` is git-ignored) |
 | `rules/`, `design/`, `apps/ios/` | Reserved for later milestones (see the plan, §10.2) |
 
