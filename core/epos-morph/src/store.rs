@@ -2,20 +2,25 @@
 //! memory-mapped and read in place, so loading costs no parsing and no
 //! per-form allocation (PLAN §10.3: cold start < 600 ms, memory < 250 MB).
 //!
-//! Layout: the magic `EPOSMRF1`, then nine sections, each a u64 byte length
-//! followed by its bytes, padded to 8 bytes:
+//! Layout: the magic `EPOSMRF2`, then fourteen sections, each a u64 byte
+//! length followed by its bytes, padded to 8 bytes:
 //!
 //! | # | Section | Record |
 //! |---|---|---|
 //! | 0 | counts | lexemes, entries, keys, tags (u32 each) |
 //! | 1 | tags | 9 bytes (AGLDT positions) |
 //! | 2 | lexemes | lemma offset u32, gloss offset u32, lemma len u16, gloss len u16 |
-//! | 3 | entries | lexeme u32, surface offset u32, morphemes offset u32, tag index << 2 \| source u16, surface len u8, morphemes len u8 |
-//! | 4 | key starts | u32 per folded key, plus one: entries of key k are `starts[k]..starts[k+1]` |
-//! | 5 | by lexeme | entry ids (u32) grouped by lexeme |
-//! | 6 | lexeme starts | u32 per lexeme, plus one, into section 5 |
-//! | 7 | fst | folded form → key index |
-//! | 8 | strings | UTF-8 pool, deduplicated |
+//! | 3–8 | entries, one column each | lexeme u32, surface offset u32, morphemes offset u32, tag index << 2 \| source u16, surface len u8, morphemes len u8 |
+//! | 9 | key starts | u32 per folded key, plus one, into section 10 |
+//! | 10 | by key | entry ids (u32) grouped by folded key |
+//! | 11 | lexeme starts | u32 per lexeme, plus one: entries of lexeme l are `starts[l]..starts[l+1]` |
+//! | 12 | fst | folded form → key index |
+//! | 13 | strings | UTF-8 pool, deduplicated |
+//!
+//! Entries are stored lexeme by lexeme in generation order, column by
+//! column, with the string pool in the same order: neighbouring values are
+//! alike, so the file compresses to about half for download (EPOSMRF1 kept
+//! whole records in key order).
 
 use std::collections::{BTreeMap, HashMap};
 use std::io;
@@ -26,10 +31,9 @@ use crate::generate::{LexemeForms, Src};
 use crate::greek::fold;
 use crate::tag::Tag;
 
-const MAGIC: &[u8; 8] = b"EPOSMRF1";
-const SECTIONS: usize = 9;
+const MAGIC: &[u8; 8] = b"EPOSMRF2";
+const SECTIONS: usize = 14;
 const LEX_REC: usize = 12;
-const ENTRY_REC: usize = 16;
 
 /// The bytes of a store: in memory (just built) or mapped from a file.
 pub enum Bytes {
@@ -125,8 +129,8 @@ impl Store {
     pub fn fst_slice(&self) -> Slice {
         Slice {
             bytes: self.bytes.clone(),
-            off: self.sec[7].0,
-            len: self.sec[7].1,
+            off: self.sec[12].0,
+            len: self.sec[12].1,
         }
     }
 
@@ -135,7 +139,7 @@ impl Store {
     }
 
     fn string(&self, off: u32, len: usize) -> &str {
-        let pool = self.section(8);
+        let pool = self.section(13);
         let s = &pool[off as usize..off as usize + len];
         // Built from &str, so always valid UTF-8; checked lazily for safety.
         std::str::from_utf8(s).unwrap_or("")
@@ -151,26 +155,28 @@ impl Store {
         self.string(u32_at(r, 4), u16_at(r, 10) as usize)
     }
 
-    fn entry_rec(&self, e: u32) -> &[u8] {
-        &self.section(3)[e as usize * ENTRY_REC..(e as usize + 1) * ENTRY_REC]
+    fn col32(&self, sec: usize, e: u32) -> u32 {
+        u32_at(self.section(sec), e as usize * 4)
+    }
+
+    fn tag_src(&self, e: u32) -> u16 {
+        u16_at(self.section(6), e as usize * 2)
     }
 
     pub fn entry_lexeme(&self, e: u32) -> u32 {
-        u32_at(self.entry_rec(e), 0)
+        self.col32(3, e)
     }
 
     pub fn surface(&self, e: u32) -> &str {
-        let r = self.entry_rec(e);
-        self.string(u32_at(r, 4), r[14] as usize)
+        self.string(self.col32(4, e), self.section(7)[e as usize] as usize)
     }
 
     pub fn morphemes(&self, e: u32) -> &str {
-        let r = self.entry_rec(e);
-        self.string(u32_at(r, 8), r[15] as usize)
+        self.string(self.col32(5, e), self.section(8)[e as usize] as usize)
     }
 
     pub fn tag(&self, e: u32) -> Tag {
-        let t = (u16_at(self.entry_rec(e), 12) >> 2) as usize;
+        let t = (self.tag_src(e) >> 2) as usize;
         let tags = self.section(1);
         let mut a = [0u8; 9];
         a.copy_from_slice(&tags[t * 9..t * 9 + 9]);
@@ -178,7 +184,7 @@ impl Store {
     }
 
     pub fn src(&self, e: u32) -> Src {
-        match u16_at(self.entry_rec(e), 12) & 3 {
+        match self.tag_src(e) & 3 {
             0 => Src::Rule,
             1 => Src::Table,
             2 => Src::Lexical,
@@ -187,17 +193,17 @@ impl Store {
     }
 
     /// Entries whose folded form is key `k`.
-    pub fn key_entries(&self, k: u32) -> std::ops::Range<u32> {
-        let s = self.section(4);
-        u32_at(s, k as usize * 4)..u32_at(s, k as usize * 4 + 4)
+    pub fn key_entries(&self, k: u32) -> impl Iterator<Item = u32> + '_ {
+        let s = self.section(9);
+        let (a, b) = (u32_at(s, k as usize * 4), u32_at(s, k as usize * 4 + 4));
+        let ids = self.section(10);
+        (a..b).map(move |i| u32_at(ids, i as usize * 4))
     }
 
-    /// Entries of a lexeme.
-    pub fn lexeme_entries(&self, lex: u32) -> impl Iterator<Item = u32> + '_ {
-        let s = self.section(6);
-        let (a, b) = (u32_at(s, lex as usize * 4), u32_at(s, lex as usize * 4 + 4));
-        let ids = self.section(5);
-        (a..b).map(move |i| u32_at(ids, i as usize * 4))
+    /// Entries of a lexeme, in generation order.
+    pub fn lexeme_entries(&self, lex: u32) -> std::ops::Range<u32> {
+        let s = self.section(11);
+        u32_at(s, lex as usize * 4)..u32_at(s, lex as usize * 4 + 4)
     }
 
     /// Compile generated forms into store bytes.
@@ -261,50 +267,58 @@ impl Store {
                 ));
             }
         }
-        // Group entries by folded key (stable: the generator's order within a key).
+        // Entries in generation order (rows are already lexeme by lexeme);
+        // a lexeme's entries are one contiguous run.
+        let n = rows.len();
+        let (mut c_lex, mut c_surf, mut c_morph) = (
+            Vec::with_capacity(n * 4),
+            Vec::with_capacity(n * 4),
+            Vec::with_capacity(n * 4),
+        );
+        let (mut c_tag, mut c_slen, mut c_mlen) = (
+            Vec::with_capacity(n * 2),
+            Vec::with_capacity(n),
+            Vec::with_capacity(n),
+        );
+        let mut lex_starts: Vec<u8> = Vec::new();
+        let mut next_lex = 0u32;
+        for (id, r) in rows.iter().enumerate() {
+            while next_lex <= r.1 {
+                lex_starts.extend_from_slice(&(id as u32).to_le_bytes());
+                next_lex += 1;
+            }
+            c_lex.extend_from_slice(&r.1.to_le_bytes());
+            c_surf.extend_from_slice(&r.2.to_le_bytes());
+            c_morph.extend_from_slice(&r.3.to_le_bytes());
+            c_tag.extend_from_slice(&r.4.to_le_bytes());
+            c_slen.push(r.5);
+            c_mlen.push(r.6);
+        }
+        while next_lex <= all.len() as u32 {
+            lex_starts.extend_from_slice(&(rows.len() as u32).to_le_bytes());
+            next_lex += 1;
+        }
+        // Entry ids grouped by folded key (stable: generation order within a key).
         let mut order: Vec<u32> = (0..rows.len() as u32).collect();
         order.sort_by(|&a, &b| rows[a as usize].0.cmp(&rows[b as usize].0));
-        let mut entries: Vec<u8> = Vec::with_capacity(rows.len() * ENTRY_REC);
+        let mut by_key: Vec<u8> = Vec::with_capacity(rows.len() * 4);
         let mut key_starts: Vec<u32> = Vec::new();
         let mut keys: BTreeMap<&str, u64> = BTreeMap::new();
-        let mut new_of_old: Vec<u32> = vec![0; rows.len()];
         let mut prev: Option<&str> = None;
-        for (new_id, &old) in order.iter().enumerate() {
-            let r = &rows[old as usize];
+        for (i, &id) in order.iter().enumerate() {
+            let r = &rows[id as usize];
             if prev != Some(r.0.as_str()) {
                 keys.insert(&r.0, key_starts.len() as u64);
-                key_starts.push(new_id as u32);
+                key_starts.push(i as u32);
                 prev = Some(&r.0);
             }
-            new_of_old[old as usize] = new_id as u32;
-            entries.extend_from_slice(&r.1.to_le_bytes());
-            entries.extend_from_slice(&r.2.to_le_bytes());
-            entries.extend_from_slice(&r.3.to_le_bytes());
-            entries.extend_from_slice(&r.4.to_le_bytes());
-            entries.push(r.5);
-            entries.push(r.6);
+            by_key.extend_from_slice(&id.to_le_bytes());
         }
         key_starts.push(rows.len() as u32);
         let fst = fst::Map::from_iter(keys.iter().map(|(k, v)| (*k, *v)))
             .map_err(|e| io::Error::other(e.to_string()))?
             .into_fst()
             .into_inner();
-        // A lexeme's forms in generation order (E5 takes the first match).
-        let mut per_lex: Vec<Vec<u32>> = vec![Vec::new(); all.len()];
-        for (old, r) in rows.iter().enumerate() {
-            per_lex[r.1 as usize].push(new_of_old[old]);
-        }
-        let mut by_lex: Vec<u8> = Vec::with_capacity(rows.len() * 4);
-        let mut lex_starts: Vec<u8> = Vec::new();
-        let mut n = 0u32;
-        for ids in &per_lex {
-            lex_starts.extend_from_slice(&n.to_le_bytes());
-            for id in ids {
-                by_lex.extend_from_slice(&id.to_le_bytes());
-            }
-            n += ids.len() as u32;
-        }
-        lex_starts.extend_from_slice(&n.to_le_bytes());
 
         let mut counts = Vec::new();
         for c in [all.len(), rows.len(), key_starts.len() - 1, tags.len()] {
@@ -317,9 +331,14 @@ impl Store {
             &counts,
             &tag_bytes,
             &lex_recs,
-            &entries,
+            &c_lex,
+            &c_surf,
+            &c_morph,
+            &c_tag,
+            &c_slen,
+            &c_mlen,
             &ks,
-            &by_lex,
+            &by_key,
             &lex_starts,
             &fst,
             &pool,

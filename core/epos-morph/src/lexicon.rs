@@ -24,11 +24,20 @@ pub type TableCell = (String, String, Vec<String>);
 pub struct VerbLex {
     pub lemma: String,
     pub head: String,
+    #[serde(default)]
     pub conj: Vec<Conj>,
     #[serde(default)]
     pub tables: Vec<TableCell>,
     #[serde(default)]
     pub gloss: String,
+    /// A compound in the supplement: its simplex lemmas and preverbs, and
+    /// optionally just the tense classes to take (see `compound::expand`).
+    #[serde(default)]
+    pub of: Vec<String>,
+    #[serde(default)]
+    pub preverbs: Vec<String>,
+    #[serde(default)]
+    pub only: Option<Vec<String>>,
 }
 
 #[derive(Deserialize, Debug, Clone)]
@@ -130,6 +139,11 @@ impl Lexicon {
         };
         if let Some(sup) = dir.parent().map(|p| p.join("supplement")) {
             let opt = |name: &str| -> std::io::Result<bool> { Ok(sup.join(name).exists()) };
+            if opt("verbs.jsonl")? {
+                let mut more: Vec<VerbLex> = read_jsonl(&sup.join("verbs.jsonl"))?;
+                crate::compound::expand(&lex.verbs, &mut more);
+                lex.verbs.extend(more);
+            }
             if opt("nouns.jsonl")? {
                 lex.nouns.extend(read_jsonl(&sup.join("nouns.jsonl"))?);
             }

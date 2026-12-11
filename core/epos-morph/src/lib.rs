@@ -8,6 +8,7 @@
 
 pub mod accent;
 pub mod analyzer;
+pub mod compound;
 pub mod generate;
 pub mod greek;
 pub mod input;
@@ -71,6 +72,7 @@ pub fn compile_to(path: &std::path::Path) -> std::io::Result<usize> {
 }
 
 /// The compiled morphology cache: `$EPOS_MORPH`, or `grammar/build/morph.bin`.
+/// A store named by `$EPOS_MORPH` is used as it is, never rebuilt.
 pub fn compiled_path() -> std::path::PathBuf {
     std::env::var_os("EPOS_MORPH")
         .map(std::path::PathBuf::from)
@@ -93,7 +95,7 @@ pub fn load_analyzer() -> std::io::Result<Analyzer> {
 
 fn load_analyzer_uncached() -> std::io::Result<Analyzer> {
     let path = compiled_path();
-    if GRAMMAR_ROOT.get().is_some() {
+    if GRAMMAR_ROOT.get().is_some() || std::env::var_os("EPOS_MORPH").is_some() {
         // The app: assets are compiled ahead of time and read-only.
         return Analyzer::open(&path);
     }

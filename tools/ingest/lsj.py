@@ -46,6 +46,19 @@ def wanted_lemmas(root):
         with open(dev, encoding="utf-8") as f:
             for line in f:
                 keep.add(plain(line.split("\t")[3].rstrip("0123456789")))
+    # The non-Attic training treebank (never the test split).
+    other = os.path.join(root, "data/build/treebank/other.conll")
+    if os.path.exists(other):
+        with open(other, encoding="utf-8") as f:
+            for line in f:
+                cols = line.split("\t")
+                if len(cols) > 3 and not line.startswith("#"):
+                    keep.add(plain(cols[2].rstrip("0123456789")))
+    # Lemmas the corpus attestation pass chose (tools/ingest/attest.py).
+    attested = os.path.join(root, "grammar/lexicon/supplement/attested.txt")
+    if os.path.exists(attested):
+        with open(attested, encoding="utf-8") as f:
+            keep.update(line.strip() for line in f if line.strip() and not line.startswith("#"))
     return keep
 
 
@@ -55,9 +68,11 @@ POS_HINTS = [
 ]
 
 
-def main(src, root):
-    keep = wanted_lemmas(root)
-    out_path = os.path.join(root, "grammar/lexicon/lsj/senses.jsonl")
+def main(src, root, out_path=None):
+    """With out_path, write every entry there (the attestation pass's
+    candidate list); otherwise the wanted ones to senses.jsonl."""
+    keep = None if out_path else wanted_lemmas(root)
+    out_path = out_path or os.path.join(root, "grammar/lexicon/lsj/senses.jsonl")
     n = kept = 0
     with open(out_path, "w", encoding="utf-8") as out:
         for path in sorted(glob.glob(os.path.join(src, "grc.lsj.perseus-eng*.xml")),
@@ -68,7 +83,7 @@ def main(src, root):
                 n += 1
                 key = el.get("key", "")
                 lemma = plain(to_unicode(key))
-                if lemma not in keep:
+                if keep is not None and lemma not in keep:
                     el.clear()
                     continue
                 senses = []
@@ -100,4 +115,4 @@ def main(src, root):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
