@@ -442,10 +442,9 @@ struct HomeView: View {
             if field.has("c.output") {
                 field.set("c.output", target, spring: .swell)
             } else {
-                // The answer drips out of the input: a hanging drop that
-                // stretches, falls and spreads into the output droplet.
-                let hang = Blob(center: CGPoint(x: inputFrame.midX, y: inputFrame.maxY + 34),
-                                size: CGSize(width: 44, height: 74), radius: 22)
+                // The answer buds off the input as a round bubble, drops
+                // and opens out into the output bubble.
+                let hang = Blob.circle(CGPoint(x: inputFrame.midX, y: inputFrame.maxY + 30), 22)
                 let from = field.has("b.bud") ? Blob.circle(CGPoint(x: inputFrame.midX, y: inputFrame.maxY + 16), 13) : bud
                 field.remove("b.bud")
                 field.drip("c.output", from: from, via: hang, to: target)

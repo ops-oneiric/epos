@@ -33,14 +33,14 @@ struct LiquidSpring {
     var response: CGFloat
     var damping: CGFloat
 
-    /// The default: bubbly, a visible overshoot and a wobble back.
-    static let jelly = LiquidSpring(response: 0.55, damping: 0.5)
+    /// The default: a bubble's small bounce, settling quickly.
+    static let jelly = LiquidSpring(response: 0.5, damping: 0.7)
     /// Layout changes (the input growing line by line).
-    static let swell = LiquidSpring(response: 0.6, damping: 0.42)
-    /// The output droplet landing after a drip.
-    static let drop = LiquidSpring(response: 0.68, damping: 0.52)
+    static let swell = LiquidSpring(response: 0.55, damping: 0.66)
+    /// The output bubble landing after it buds off.
+    static let drop = LiquidSpring(response: 0.6, damping: 0.68)
     /// Small bubbles.
-    static let fizz = LiquidSpring(response: 0.32, damping: 0.55)
+    static let fizz = LiquidSpring(response: 0.32, damping: 0.72)
 
     fileprivate var stiffness: CGFloat { pow(2 * .pi / response, 2) }
     fileprivate var friction: CGFloat { 2 * damping * (2 * .pi / response) }
@@ -68,8 +68,8 @@ final class DropletField {
 
     private static let empty: [Float] = [-1000, -1000, 0.5, 0.5, 0, 0, 0, 0]
     /// Wobble at rest, and per unit of energy (points of outline warp).
-    private let restWobble: CGFloat = 1.5
-    private let energyWobble: CGFloat = 6
+    private let restWobble: CGFloat = 0.3
+    private let energyWobble: CGFloat = 1.6
     /// Seconds the surface keeps breathing after the last change.
     private let ambientHold: CFTimeInterval = 3
 
@@ -159,8 +159,8 @@ final class DropletField {
     /// Excite a blob: it swells for a moment, glows and wobbles.
     func pulse(_ id: String, grow: CGFloat = 1, glow: CGFloat = 0.35, energy: CGFloat = 0.5) {
         guard var s = states[id], !reduceMotion else { return }
-        s.v[2] += 150 * grow
-        s.v[3] += 110 * grow
+        s.v[2] += 90 * grow
+        s.v[3] += 65 * grow
         s.glow = min(1, s.glow + glow)
         s.energy = min(1.4, s.energy + energy)
         states[id] = s
@@ -261,7 +261,7 @@ final class DropletField {
             // Squash and stretch along the direction of travel.
             let vx = s.v[0], vy = s.v[1]
             let speed = max(hypot(vx, vy), 1)
-            let e = min(speed / 1700, 0.32)
+            let e = min(speed / 2400, 0.12)
             let fx = abs(vx) / speed, fy = abs(vy) / speed
             hw *= 1 + e * (fx - 0.6 * fy)
             hh *= 1 + e * (fy - 0.6 * fx)
@@ -287,7 +287,7 @@ final class DropletField {
 /// Renders a field's blobs with the Metal liquid-glass shader.
 struct DropletCanvas: View {
     var field: DropletField
-    var merge: CGFloat = 40
+    var merge: CGFloat = 14
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -317,7 +317,7 @@ struct DropletCanvas: View {
 
 extension Animation {
     /// Text that rides on the liquid: bouncier than the system spring.
-    static let jelly = Animation.spring(response: 0.62, dampingFraction: 0.55)
+    static let jelly = Animation.spring(response: 0.55, dampingFraction: 0.72)
 }
 
 /// Text appearing out of a droplet: from blurred and small to sharp, with

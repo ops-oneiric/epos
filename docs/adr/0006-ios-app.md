@@ -93,6 +93,10 @@ Input conversion (`epos-morph/src/input.rs`) works per word. The app converts as
     - Sample sentences float as droplets and flow into the input when tapped.
     - The shapes keep breathing for 3 seconds after the last change, then the display link stops and they freeze in an organic pose.
     - `design/liquid/` holds a numpy port of the shader and the drip springs, for tuning without a Mac.
+  - **Bubble revision (owner: "dial back how liquidy it appears; more like a bubble"):**
+    - Outlines are firm. The warp is a fifth of what it was and only shows when a shape is excited; squash and stretch is capped at 12%; shapes that touch meet with a short neck (merge 14 pt, was 40) instead of pooling; large shapes round off further.
+    - Lighting is a bubble's: a clear centre with lens shading toward the edge, a thin film at the rim whose tint drifts around it (blue, violet, a touch of pink), a crescent highlight inside the upper-left edge with a faint glint opposite, a hairline edge, and a smaller shadow and halo.
+    - Springs are damped to a bubble's small bounce (damping about 0.7, was about 0.5). The answer buds off the input as a round bubble rather than a stretched drop.
 - **Word Inspector** (sheet): the word appears as one droplet, then divides into morpheme droplets labelled stem / suffix / ending. Below that:
   - the parse in words ("aorist indicative active, 3rd person plural");
   - the lemma, gloss, contextual readings and alternatives;

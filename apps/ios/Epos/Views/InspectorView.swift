@@ -190,7 +190,7 @@ struct MorphemeSplit: View {
             }
             .padding(.vertical, 12)
             .padding(.horizontal, 20)
-            .background { DropletCanvas(field: field, merge: 30) }
+            .background { DropletCanvas(field: field, merge: 12) }
             .coordinateSpace(.named("morph"))
         }
         .onAppear {
