@@ -32,5 +32,6 @@ apps/ios/Frameworks/
 apps/ios/*.xcodeproj/
 apps/ios/Local.xcconfig
 apps/ios/Epos/Info.plist
+apps/ios/Keyboard/Info.plist
 apps/ios/screenshots/
 design/liquid/*.png
