@@ -97,6 +97,11 @@ final class Engine: @unchecked Sendable {
     func paradigm(_ lemma: String) async throws -> ParadigmReply {
         try await call(["op": "paradigm", "lemma": lemma])
     }
+
+    /// Tier 3: check a fluent rewrite against the engine's own analysis.
+    func validate(_ greek: String, polished: String) async throws -> ValidateReply {
+        try await call(["op": "validate", "text": greek, "polished": polished])
+    }
 }
 
 /// How Latin letters typed in a Greek field are read.

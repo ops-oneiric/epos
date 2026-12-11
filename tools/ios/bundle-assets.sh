@@ -48,5 +48,9 @@ for f in "${FILES[@]}"; do
   cp "grammar/$f" "$DEST/$f"
 done
 cp LICENSE-DATA.md "$DEST/"
+# Sentences for the on-device fluent mode check: the Greek of the E→G
+# development set (the held-out test set stays out of the app).
+mkdir -p "$DEST/polish"
+{ echo "# Greek of eval/e2g/dev.tsv"; grep -v '^#' eval/e2g/dev.tsv | cut -f4; } > "$DEST/polish/sentences.txt"
 du -sh "$DEST"
 [[ -f grammar/models/parser.bin ]] || echo "note: no models; Greek → English is disabled in this build"

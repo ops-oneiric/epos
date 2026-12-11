@@ -35,6 +35,10 @@ struct HomeView: View {
 
     @State private var text = ""
     @State private var outcome: Outcome?
+    /// Fluent rewrites by sentence index, for the current translation.
+    @State private var polished: [Int: PolishResult] = [:]
+    @State private var polishing = false
+    @AppStorage("fluent") private var fluent = false
     @State private var busy = false
     @State private var field = DropletField()
     @State private var inputFrame: CGRect = .zero
@@ -108,6 +112,9 @@ struct HomeView: View {
                 field.pulse("a.input", grow: 0.8, glow: 0.4, energy: 0.6)
             }
             .onChange(of: busy) { layoutBlobs() }
+            .onChange(of: fluent) {
+                if fluent, case .translation(let r) = outcome { Task { await polish(r) } }
+            }
             .sheet(item: $inspecting) { t in InspectorView(word: t.word, context: t.context, preferredTag: t.tag) }
             .sheet(item: $explaining) { e in ExplainView(content: e) }
             .sheet(isPresented: $showHistory) {
@@ -232,12 +239,9 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 18) {
             switch outcome {
             case .translation(let r):
-                ForEach(Array(r.sentences.enumerated()), id: \.offset) { _, s in
+                ForEach(Array(r.sentences.enumerated()), id: \.offset) { i, s in
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(s.english)
-                            .font(.system(size: 24, weight: .light))
-                            .foregroundStyle(Theme.ink)
-                            .textSelection(.enabled)
+                        englishLine(s, polish: fluent ? polished[i] : nil)
                         FlowLayout(spacing: 4) {
                             ForEach(Array(s.words.enumerated()), id: \.offset) { _, w in
                                 if w.isPunctuation {
@@ -250,6 +254,14 @@ struct HomeView: View {
                             }
                         }
                     }
+                }
+                if Polisher.isAvailable {
+                    Toggle(isOn: $fluent.animation(.jelly)) {
+                        Label(polishing ? "Polishing…" : "Fluent English", systemImage: "wand.and.sparkles")
+                    }
+                    .toggleStyle(.button)
+                    .buttonStyle(.glass)
+                    .accessibilityIdentifier("fluent")
                 }
                 footer(ms: r.ms) {
                     let s = r.sentences
@@ -354,6 +366,42 @@ struct HomeView: View {
         }
     }
 
+    /// The English of one sentence: the fluent rewrite when it passed
+    /// validation, with the literal beneath; otherwise the literal, with the
+    /// reason the rewrite was set aside.
+    @ViewBuilder private func englishLine(_ s: GreekSentence, polish: PolishResult?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(polish?.english ?? s.english)
+                .font(.system(size: 24, weight: .light))
+                .foregroundStyle(Theme.ink)
+                .textSelection(.enabled)
+                .contentTransition(.opacity)
+            if let p = polish {
+                if p.accepted {
+                    if p.polished != p.literal {
+                        Text("Literal: \(p.literal)").font(.footnote).foregroundStyle(Theme.quiet)
+                    }
+                } else if let f = p.failures.first {
+                    Label("Kept the literal: \(f.detail)", systemImage: "checkmark.shield")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.quiet)
+                }
+            }
+        }
+    }
+
+    /// Polish each sentence of a translation in turn (fluent mode).
+    private func polish(_ r: TranslateReply) async {
+        guard fluent, Polisher.isAvailable else { return }
+        polishing = true
+        defer { polishing = false }
+        for (i, s) in r.sentences.enumerated() where polished[i] == nil {
+            guard let p = try? await Polisher.polish(s), !Task.isCancelled else { return }
+            withAnimation(.jelly) { polished[i] = p }
+            field.pulse("c.output", grow: 0.3, glow: 0.5, energy: 0.4)
+        }
+    }
+
     private func footer(ms: Double, explain: @escaping () -> Void) -> some View {
         HStack {
             Button("Explain", systemImage: "sparkles", action: explain)
@@ -454,10 +502,13 @@ struct HomeView: View {
         let hadOutput = outcome != nil
         if !hadOutput { outputFrame = .zero }
         // The text rides in on the drop, a beat after it starts to fall.
+        polished = [:]
         withAnimation(hadOutput ? .jelly : .jelly.delay(0.22)) { outcome = result }
         layoutBlobs()
         if hadOutput { field.pulse("c.output", grow: 0.5, glow: 0.45, energy: 0.6) }
         remember(input: input, result: result)
+        // The literal shows at once; the fluent rewrite follows (PLAN §10).
+        if case .translation(let r) = result { await polish(r) }
     }
 
     /// Keep one history entry per sentence: typing on extends the last entry.

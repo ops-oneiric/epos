@@ -21,6 +21,22 @@ pub struct Content {
     pub senses: Vec<String>,
 }
 
+/// Adjective-like pronouns: their sense is grammatical, and a rewrite may
+/// fairly drop them ("the horse which you bought" → "the horse you bought").
+pub const PRONOMINAL: &[&str] = &[
+    "ὅς",
+    "ὅστις",
+    "ὅσπερ",
+    "αὐτός",
+    "οὗτος",
+    "ὅδε",
+    "ἐκεῖνος",
+    "τίς",
+    "τις",
+    "ἄλλος",
+    "ἕκαστος",
+];
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Failure {
     pub check: &'static str,
@@ -85,7 +101,13 @@ const SYNONYMS: &[&[&str]] = &[
     &[
         "see", "look", "behold", "notice", "watch", "observe", "spot",
     ],
-    &["say", "speak", "tell", "state", "declare", "remark"],
+    &[
+        "say", "speak", "tell", "state", "declare", "remark", "talk", "discuss",
+    ],
+    &["order", "command", "tell", "bid", "instruct", "urge"],
+    &["free", "liberate", "release", "set"],
+    &["pursue", "chase", "follow", "hunt"],
+    &["save", "rescue", "preserve"],
     &["go", "come", "walk", "travel", "march", "proceed", "head"],
     &["big", "large", "great", "huge"],
     &["small", "little", "tiny"],
@@ -146,7 +168,10 @@ const SYNONYMS: &[&[&str]] = &[
 fn tokens(s: &str) -> Vec<String> {
     s.split(|c: char| !(c.is_alphanumeric() || c == '\''))
         .filter(|t| !t.is_empty())
-        .map(|t| t.trim_matches('\'').to_string())
+        .map(|t| {
+            let t = t.trim_matches('\'');
+            t.strip_suffix("'s").unwrap_or(t).to_string()
+        })
         .filter(|t| !t.is_empty())
         .collect()
 }
@@ -441,5 +466,7 @@ mod tests {
             ["set", "free", "release"]
         );
         assert_eq!(heads("to be able"), ["able"]);
+        assert_eq!(tokens("The general's horse"), ["The", "general", "horse"]);
+        assert_eq!(family("Let us pursue the enemy."), Family::Present);
     }
 }

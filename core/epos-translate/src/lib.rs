@@ -44,7 +44,11 @@ impl Translator {
     pub fn content_words(&self, t: &Translation) -> Vec<validate::Content> {
         t.words
             .iter()
-            .filter(|w| matches!(w.tag.get(POS), b'n' | b'v' | b'a') && w.lemma != "εἰμί")
+            .filter(|w| {
+                matches!(w.tag.get(POS), b'n' | b'v' | b'a')
+                    && w.lemma != "εἰμί"
+                    && !validate::PRONOMINAL.contains(&w.lemma.as_str())
+            })
             .filter_map(|w| {
                 let s = self.glossary.lookup(&w.lemma)?;
                 let mut senses = vec![s.gloss];

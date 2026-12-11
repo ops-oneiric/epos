@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @AppStorage("inputScheme") private var scheme: InputScheme = .auto
+    @AppStorage("fluent") private var fluent = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -18,6 +19,15 @@ struct SettingsView: View {
                     Text("Greek input")
                 } footer: {
                     Text("Words typed in Beta Code or transliteration become Greek as each word ends. Transliteration has no accents; the engine restores them when it analyses the word.")
+                }
+                Section {
+                    Toggle("Fluent English", isOn: $fluent)
+                        .disabled(!Polisher.isAvailable)
+                    NavigationLink("Fluent mode check") { PolishEvalView() }
+                } header: {
+                    Text("Greek → English")
+                } footer: {
+                    Text(Polisher.unavailableReason ?? "Apple Intelligence rewrites the literal translation as natural English, on this iPhone. Epos checks every rewrite against its own analysis and keeps the literal translation if anything was lost.")
                 }
                 Section("Dialect") {
                     LabeledContent("Composition", value: "Attic")

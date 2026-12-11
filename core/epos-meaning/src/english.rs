@@ -121,8 +121,13 @@ pub fn is_past_form(w: &str) -> bool {
     static PAST: OnceLock<std::collections::HashSet<String>> = OnceLock::new();
     let set = PAST.get_or_init(|| {
         irregular()
-            .values()
-            .flat_map(|v| [v.past.clone(), v.pp.clone()])
+            .iter()
+            .flat_map(|(base, v)| {
+                // let, set, put, read: a past that is also the base says nothing.
+                [v.past.clone(), v.pp.clone()]
+                    .into_iter()
+                    .filter(move |f| f != base)
+            })
             .chain(["was", "were", "had", "did"].map(String::from))
             .collect()
     });
