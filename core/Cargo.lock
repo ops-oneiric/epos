@@ -12,6 +12,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "epos-ffi"
+version = "0.0.1"
+dependencies = [
+ "epos-compose",
+ "epos-meaning",
+ "epos-morph",
+ "epos-syntax",
+ "epos-translate",
+ "serde_json",
+]
+
+[[package]]
 name = "epos-meaning"
 version = "0.0.1"
 dependencies = [

@@ -60,6 +60,7 @@ impl AsRef<[u8]> for Slice {
     }
 }
 
+#[derive(Clone)]
 pub struct Store {
     bytes: Arc<Bytes>,
     sec: [(usize, usize); SECTIONS],

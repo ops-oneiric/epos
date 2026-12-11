@@ -1,0 +1,4 @@
+module EposCore {
+    header "epos.h"
+    export *
+}

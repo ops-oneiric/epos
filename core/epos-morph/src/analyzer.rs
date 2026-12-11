@@ -56,6 +56,8 @@ impl<'a> Entry<'a> {
     }
 }
 
+/// Cheap to clone: clones share the same (memory-mapped) bytes.
+#[derive(Clone)]
 pub struct Analyzer {
     store: Store,
     map: Map<Slice>,

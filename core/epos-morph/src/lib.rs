@@ -81,6 +81,17 @@ pub fn compiled_path() -> std::path::PathBuf {
 /// lexicon, the paradigms and the running program; otherwise built from
 /// source and cached. Tests use [`build_analyzer`], which never caches.
 pub fn load_analyzer() -> std::io::Result<Analyzer> {
+    // One analyzer per process: the translator, composer and checker share
+    // its bytes instead of mapping the store once each.
+    static SHARED: std::sync::OnceLock<Analyzer> = std::sync::OnceLock::new();
+    if let Some(a) = SHARED.get() {
+        return Ok(a.clone());
+    }
+    let a = load_analyzer_uncached()?;
+    Ok(SHARED.get_or_init(|| a).clone())
+}
+
+fn load_analyzer_uncached() -> std::io::Result<Analyzer> {
     let path = compiled_path();
     if GRAMMAR_ROOT.get().is_some() {
         // The app: assets are compiled ahead of time and read-only.
