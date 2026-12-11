@@ -65,6 +65,49 @@ const PUNCT: &[char] = &[
     '”',
 ];
 const APOSTROPHES: &[char] = &['\'', '’', '᾽', '\u{02BC}', '᾿'];
+/// Enclitic forms, unaccented (for recognising a chain: μού ἐστιν).
+const ENCLITIC_FORMS: &[&str] = &[
+    "εἰμι",
+    "ἐσμεν",
+    "ἐστε",
+    "ἐστι",
+    "ἐστιν",
+    "εἰσι",
+    "εἰσιν",
+    "φημι",
+    "φησι",
+    "φησιν",
+    "φαμεν",
+    "φατε",
+    "φασι",
+    "φασιν",
+    "μου",
+    "μοι",
+    "με",
+    "σου",
+    "σοι",
+    "σε",
+    "τις",
+    "τι",
+    "τινος",
+    "τινι",
+    "τινα",
+    "τινες",
+    "τινων",
+    "τισι",
+    "τισιν",
+    "τινας",
+    "του",
+    "τῳ",
+    "γε",
+    "τε",
+    "τοι",
+    "που",
+    "ποτε",
+    "πως",
+    "πω",
+];
+
 /// Nouns that are masculine or feminine (ὁ/ἡ θεός, παῖς, ἵππος …).
 const COMMON_GENDER: &[&str] = &[
     "θεός",
@@ -206,7 +249,14 @@ impl<'a> Checker<'a> {
             .any(|h| h.exact && h.lexeme.lemma == lemma && h.entry.gen.tag == *tag)
     }
 
-    fn word(&self, tok: &str, issues: &mut Vec<Issue>, idx: usize, accents: bool) -> Word {
+    fn word(
+        &self,
+        tok: &str,
+        issues: &mut Vec<Issue>,
+        idx: usize,
+        accents: bool,
+        before_enclitic: bool,
+    ) -> Word {
         let norm = normalize_input(tok);
         let hits = self.an.analyze(tok);
         if hits.is_empty() {
@@ -223,7 +273,8 @@ impl<'a> Checker<'a> {
                 ..Default::default()
             };
         }
-        let bare = accent_marks(tok) == 0;
+        // An enclitic before another enclitic carries an acute (μού ἐστιν).
+        let bare = accent_marks(tok) == 0 || before_enclitic && accent_marks(tok) == 1;
         let exact: Vec<Hit> = hits.iter().copied().filter(|h| h.exact).collect();
         let mut w = Word {
             known: true,
@@ -373,7 +424,10 @@ impl<'a> Checker<'a> {
                         ..Default::default()
                     }
                 } else {
-                    self.word(t, &mut issues, i, accents)
+                    let before_enclitic = toks.get(i + 1).is_some_and(|(n, p)| {
+                        !p && ENCLITIC_FORMS.contains(&strip_accents(&normalize_input(n)).as_str())
+                    });
+                    self.word(t, &mut issues, i, accents, before_enclitic)
                 }
             })
             .collect();

@@ -129,6 +129,67 @@ fn preposition(p: &str) -> (&'static str, u8) {
     }
 }
 
+/// People (for ἀκούω + genitive). Pronouns and names count as people too.
+const PERSONS: &[&str] = &[
+    "man",
+    "woman",
+    "boy",
+    "girl",
+    "child",
+    "teacher",
+    "mother",
+    "father",
+    "slave",
+    "master",
+    "friend",
+    "enemy",
+    "citizen",
+    "soldier",
+    "general",
+    "king",
+    "queen",
+    "god",
+    "goddess",
+    "brother",
+    "sister",
+    "son",
+    "daughter",
+    "farmer",
+    "sailor",
+    "messenger",
+    "judge",
+    "poet",
+    "speaker",
+    "orator",
+    "stranger",
+    "guest",
+    "old man",
+    "young man",
+    "maiden",
+    "wife",
+    "husband",
+    "doctor",
+    "student",
+    "pupil",
+    "people",
+    "person",
+    "Athenian",
+    "Spartan",
+    "Persian",
+    "Greek",
+    "herald",
+    "ally",
+    "philosopher",
+];
+
+fn is_person(np: &Np) -> bool {
+    match &np.kind {
+        NpKind::Pronoun { .. } | NpKind::Name(_) => true,
+        NpKind::Noun(k) => PERSONS.contains(&k.as_str()),
+        _ => false,
+    }
+}
+
 /// Things one does something *with* (dative of means, not μετά).
 const INSTRUMENTS: &[&str] = &[
     "stone", "sword", "spear", "hand", "stick", "bow", "arrow", "word", "shield", "fire", "rope",
@@ -187,7 +248,17 @@ impl<'a> Cx<'a> {
                     lemma,
                     want,
                     enclitic,
-                } => match self.c.gen.form(&lemma, &want) {
+                } => match self.c.gen.form(&lemma, &want).or_else(|| {
+                    // An adjective used as a noun (οἱ Ἀθηναῖοι): its masculine.
+                    (want.get(epos_morph::tag::POS) == b'n')
+                        .then(|| {
+                            let w = want
+                                .with(epos_morph::tag::POS, b'a')
+                                .with(epos_morph::tag::GENDER, b'm');
+                            self.c.gen.form(&lemma, &w)
+                        })
+                        .flatten()
+                }) {
                     Some(f) => out.push(Out {
                         text: f.surface,
                         with_nu: f.with_nu,
@@ -322,14 +393,29 @@ impl<'a> Cx<'a> {
                 }));
                 (out, agr)
             }
-            NpKind::Relative | NpKind::Empty => (
-                out,
-                Agr {
+            NpKind::Relative | NpKind::Empty => {
+                let agr = Agr {
                     person: 3,
                     plural: np.plural,
                     gender: b'm',
-                },
-            ),
+                };
+                let mut out = out;
+                if let Some(d) = &np.dem {
+                    // A demonstrative pronoun: οὗτος (agreeing with a
+                    // predicate noun), τοῦτο as an object ("I saw this").
+                    let agr = Agr {
+                        gender: if case == b'n' { b'm' } else { b'n' },
+                        ..agr
+                    };
+                    let lemma = if *d == Dem::This {
+                        "οὗτος"
+                    } else {
+                        "ἐκεῖνος"
+                    };
+                    out.push(self.adj(lemma, agr, case));
+                }
+                (out, agr)
+            }
             NpKind::Name(n) => {
                 let lemma = self.c.lex.name(n).map(String::from);
                 let agr = Agr {
@@ -668,11 +754,13 @@ impl<'a> Cx<'a> {
         let neg_word = if mood == b'i' { "οὐ" } else { "μή" };
 
         // The verb itself.
+        let mut verb_lemma = String::new();
         let (verb_piece, obj_case) = if c.verb == "be" {
             (Some(self.copula(tense, mood, vagr)), b'n')
         } else {
             match self.verb_choice(&c.verb) {
                 Some(ch) => {
+                    verb_lemma = ch.lemma.clone();
                     let p = self.verb(&ch, tense, mood, vagr, c.passive);
                     (Some(p), ch.case.unwrap_or(b'a'))
                 }
@@ -725,6 +813,13 @@ impl<'a> Cx<'a> {
         }
         let mut objects: Vec<Piece> = Vec::new();
         for o in &c.objects {
+            // ἀκούω: the genitive of the person heard, the accusative of the sound.
+            let obj_case = if verb_lemma == "ἀκούω" && obj_case == b'a' && is_person(o) {
+                self.step("E4.object-case", "ἀκούω + genitive of the person heard");
+                b'g'
+            } else {
+                obj_case
+            };
             if obj_case != b'a' {
                 self.step(
                     "E4.object-case",

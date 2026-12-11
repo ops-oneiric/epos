@@ -261,6 +261,12 @@ impl Lexicon {
                 f(&l.lemma),
             );
         }
+        // A lemma the morphology cannot inflect is no use here (a curated
+        // gloss may carry a spelling the generator lacks).
+        for cands in lex.index.values_mut() {
+            cands.retain(|c| gen.knows(&c.choice.lemma));
+        }
+        lex.index.retain(|_, c| !c.is_empty());
         Ok(lex)
     }
 

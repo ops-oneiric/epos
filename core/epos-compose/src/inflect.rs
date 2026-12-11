@@ -71,9 +71,18 @@ impl Generator {
                 || s.strip_suffix('ν')
                     .is_some_and(|b| found.iter().any(|(o, _, _)| *o == b))
         };
+        // Attic temporal augment εἰ- where Wiktionary also lists ἠ-
+        // (εἰργαζόμην beside later ἠργαζόμην).
+        let ei_twin = |s: &str| {
+            s.strip_prefix('ἠ').is_some_and(|rest| {
+                let ei = format!("εἰ{rest}");
+                found.iter().any(|(o, _, _)| *o == ei)
+            })
+        };
         let (surface, _, tag) = found
             .iter()
-            .find(|(s, m, _)| !is_nu(s, m))
+            .find(|(s, m, _)| !is_nu(s, m) && !ei_twin(s))
+            .or_else(|| found.iter().find(|(s, m, _)| !is_nu(s, m)))
             .or(found.first())?;
         let nu = format!("{surface}ν");
         let with_nu = found.iter().any(|(s, _, _)| *s == nu).then_some(nu);

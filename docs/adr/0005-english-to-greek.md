@@ -92,7 +92,7 @@ A form's movable-ν partner is found from the generator's "(ν)" marker.
 ### E6: accent and sandhi in running text (`sandhi.rs`)
 
 - An acute on the last syllable becomes grave before another word.
-- **Enclitics:** the host gains a second acute when it is a proparoxytone or properispomenon; a two-syllable enclitic keeps its accent after a paroxytone; ἔστι is accented at the start of a clause and after proclitics.
+- **Enclitics:** the host gains a second acute when it is a proparoxytone or properispomenon; a two-syllable enclitic keeps its accent after a paroxytone; an enclitic before another enclitic takes an acute; ἔστι is accented at the start of a clause and after proclitics.
 - **Movable ν** before a vowel and at the end of a clause.
 - **οὐ / οὐκ / οὐχ** and **ἐκ / ἐξ** follow the next word's initial sound.
 - **Elision** of ἀλλά and the disyllabic prepositions, aspirated before a rough breathing (ὑφ’ ἡμῶν).
@@ -169,6 +169,22 @@ The other 19 differences from the reference are acceptable variants:
 - a supplied possessive (τοῖς φίλοις σου).
 
 The exit criterion is judged by the expert reviewer on `eval/review/m4-batch-01.md`.
+
+### After the test run
+
+Each failure above had a general cause, so each was fixed by a general rule. Every fix was checked on new sentences and the development set, not on the test set. The test figures above are not re-measured: the test set has now been seen, so a second run would not be blind. The review batch shows the engine as it stood before these fixes.
+
+- **Fronted prepositional phrases:** "After the battle …" and "Because of the storm …" now parse.
+- **Irregular pasts** (saw, found, left) win over a different verb with the same spelling (to saw), unless the curated table names that verb.
+- **Demonstratives standing alone** become pronouns: "This is my brother." → οὗτος …; "I saw this." → τοῦτο εἶδον.
+- **ἀκούω** takes the genitive of a person heard (pronouns, names and a list of person nouns) and the accusative of a sound.
+- **"come out of"** keeps "out of" (ἐξῆλθεν ἐκ τῆς οἰκίας).
+- **Prepositions without an object** that are also adverbs become adverbs ("the enemy were near" → ἐγγὺς ἦσαν).
+- **Lemmas the generator cannot inflect** are skipped in E3. An adjective used as a noun inflects as the masculine adjective (οἱ Ἀθηναῖοι).
+- **Augment:** where Wiktionary lists both ἠ- and εἰ-, E5 prefers Attic εἰ- (εἰργάζετο).
+- **E6:** an enclitic before another enclitic takes an acute (ὁ πατήρ μού ἐστιν). Check my Greek recognises such chains.
+
+Development set after the fixes: unchanged (60 composed, 60 pass the check, 49 identical, chrF 95.2).
 
 ### Check my Greek on real prose
 

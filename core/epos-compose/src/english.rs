@@ -119,9 +119,22 @@ impl English {
                 ));
             }
         }
-        // Longest keys first, so "old man" wins over "old".
+        // Longest keys first, so "old man" wins over "old"; then an irregular
+        // past ("saw", "found", "left") before a verb of the same spelling,
+        // unless the curated table names that verb.
         for v in verbs.values_mut() {
-            v.sort_by_key(|(_, t, _)| std::cmp::Reverse(t.len()));
+            let pasts: Vec<String> = v
+                .iter()
+                .filter(|(_, _, f)| matches!(f, VForm::Past | VForm::PastPart))
+                .map(|(k, _, _)| k.split(' ').next().unwrap_or("").to_string())
+                .collect();
+            v.sort_by_key(|(k, t, f)| {
+                let head = k.split(' ').next().unwrap_or("");
+                let demote = pasts.iter().any(|p| p != head)
+                    && *f == VForm::Base
+                    && lex.lookup(k, VERB).is_none_or(|c| c.source != "e2g table");
+                (std::cmp::Reverse(t.len()), demote)
+            });
         }
         for v in nouns.values_mut() {
             v.sort_by_key(|(_, t, _)| std::cmp::Reverse(t.len()));
@@ -518,6 +531,18 @@ impl<'a> Parser<'a> {
                 np.definite = true;
                 np.plural = w == "those";
                 self.i += 1;
+            }
+            // A demonstrative standing alone: "This is my brother."
+            "this" | "these" | "that" | "those" if subject || self.at(1) == "." => {
+                np.dem = Some(if w == "this" || w == "these" {
+                    Dem::This
+                } else {
+                    Dem::That
+                });
+                np.plural = w == "these" || w == "those";
+                np.kind = NpKind::Empty;
+                self.i += 1;
+                return Some(np);
             }
             _ => {
                 if let Some(p) = possessive(&w) {
@@ -978,11 +1003,26 @@ impl<'a> Parser<'a> {
                     continue;
                 }
             }
+            // "come out of the house": the particle and "of" make "out of".
+            if self.cur() == "of" && c.verb.ends_with(" out") {
+                self.i += 1;
+                if let Some(np) = self.np(false) {
+                    c.preps.push(Pp {
+                        prep: "out of".into(),
+                        np,
+                    });
+                }
+                continue;
+            }
             if let Some((p, n)) = self.prep_at(0) {
                 // "the farmer's house" etc. are noun phrases, not prepositions.
                 self.i += n;
                 let Some(np) = self.np(false) else {
-                    // A stranded preposition: "the house which he went to".
+                    // An adverb with no object ("the enemy were near"), or a
+                    // stranded preposition ("the house which he went to").
+                    if self.e.advs.contains(p) {
+                        c.adverbs.push(p.to_string());
+                    }
                     continue;
                 };
                 if p == "by" && c.passive {
@@ -1175,6 +1215,26 @@ pub fn parse(e: &English, text: &str) -> Result<Sentence, String> {
 }
 
 fn sentence_clause(p: &mut Parser, end: char) -> Result<Clause, String> {
+    // A fronted prepositional phrase: "After the battle(,) the general …",
+    // "Because of the storm …". If that reading fails, try the others.
+    if let Some((prep, n)) = p.prep_at(0) {
+        let start = p.i;
+        p.i += n;
+        if let Some(np) = p.np(false) {
+            p.eat(",");
+            if let Ok(mut main) = sentence_clause(p, end) {
+                main.preps.insert(
+                    0,
+                    Pp {
+                        prep: prep.to_string(),
+                        np,
+                    },
+                );
+                return Ok(main);
+            }
+        }
+        p.i = start;
+    }
     // Subordinate clause first: "When the farmer saw the wolf, he fled."
     let w = p.cur().to_string();
     if SUBORDINATORS.contains(&w.as_str()) && !(w == "when" && end == '?') {

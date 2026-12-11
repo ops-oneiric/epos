@@ -14,6 +14,24 @@ const COMPOSE: &[(&str, &str)] = &[
     ("We did not flee.", "οὐκ ἐφύγομεν."),
     ("The horses are being loosened.", "οἱ ἵπποι λύονται."),
     ("We must not flee.", "δεῖ ἡμᾶς μὴ φεύγειν."),
+    ("I saw the ship.", "τὴν ναῦν εἶδον."),
+    (
+        "Because of the danger the women fled.",
+        "αἱ γυναῖκες διὰ τὸν κίνδυνον ἔφυγον.",
+    ),
+    ("This is my brother.", "οὗτος ὁ ἀδελφός μού ἐστιν."),
+    ("I saw this.", "τοῦτο εἶδον."),
+    (
+        "The children heard their mother.",
+        "οἱ παῖδες τῆς μητρὸς ἤκουσαν.",
+    ),
+    ("We hear the voice.", "τὴν φωνὴν ἀκούομεν."),
+    (
+        "The girl came out of the house.",
+        "ἡ κόρη ἐκ τῆς οἰκίας ἐξῆλθεν.",
+    ),
+    ("We saw the Athenians.", "τοὺς Ἀθηναίους εἴδομεν."),
+    ("The slaves were working.", "οἱ δοῦλοι εἰργάζοντο."),
 ];
 
 /// Greek → the rules that must fire (errors only); empty = correct.

@@ -231,6 +231,11 @@ pub fn apply(words: &[Out]) -> Vec<Out> {
                 _ => w[i].text = bare,
             },
         }
+        // In a chain, an enclitic takes an acute from the one after it
+        // (ὁ πατήρ μού ἐστιν).
+        if w.get(i + 1).is_some_and(|x| x.enclitic && !x.punct) {
+            w[i].text = acute_on_ultima(&strip_accents(&w[i].text));
+        }
     }
     // Grave before another (non-enclitic) word.
     for i in 0..n {
@@ -294,6 +299,11 @@ mod tests {
         let mut w = words(&["ὁ", "πατήρ", "μου", "."]);
         w[2].enclitic = true;
         assert_eq!(finish(&w), "ὁ πατήρ μου.");
+        let mut w = words(&["ὁ", "πατήρ", "μου", "ἐστί", "."]);
+        w[2].enclitic = true;
+        w[3].enclitic = true;
+        w[3].with_nu = Some("ἐστίν".into());
+        assert_eq!(finish(&w), "ὁ πατήρ μού ἐστιν.");
         let mut w = words(&["ἀνδρεῖοι", "εἰσί", "."]);
         w[1].enclitic = true;
         assert_eq!(finish(&w), "ἀνδρεῖοί εἰσι.");
