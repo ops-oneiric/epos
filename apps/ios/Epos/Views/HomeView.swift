@@ -324,6 +324,11 @@ struct HomeView: View {
                             if let s = issue.suggestion {
                                 Text("→ \(s)").font(Theme.greek(17)).foregroundStyle(Theme.ink)
                             }
+                            if let note = RuleNotes.note(for: issue.rule, checker: true) {
+                                DisclosureGroup(note.title) { NoteText(note: note) }
+                                    .font(.footnote)
+                                    .tint(Theme.aetherEnd)
+                            }
                         }
                     }
                 }

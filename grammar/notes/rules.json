@@ -1,0 +1,475 @@
+{
+ "_about": "Learner notes for every rule the engine or checker can cite. Written for Epos; section numbers refer to H. W. Smyth, Greek Grammar (1920), public domain.",
+ "rules": {
+  "L3.coordination": {
+   "title": "Coordination",
+   "note": "καί and τε join words or clauses of equal standing; τε … καί and καί … καί mean 'both … and'. Each conjunct is translated in the same role and joined with 'and'.",
+   "smyth": [
+    "2164",
+    "2868"
+   ]
+  },
+  "L4.sense.composed": {
+   "title": "Meaning from parts",
+   "note": "No dictionary sense was found for this word, so its meaning is built from its parts: prefix, stem and suffix, each with its core meaning. Treat the result as a guess and check a lexicon.",
+   "smyth": []
+  },
+  "L5.article": {
+   "title": "The article",
+   "note": "ὁ, ἡ, τό marks a noun as definite and known, much like English 'the'. Greek also uses it where English does not, e.g. with abstract nouns and proper names.",
+   "smyth": [
+    "1118",
+    "1136"
+   ]
+  },
+  "L5.demonstrative": {
+   "title": "Demonstratives",
+   "note": "οὗτος 'this', ὅδε 'this here', ἐκεῖνος 'that' stand in predicate position: outside the article–noun group (οὗτος ὁ ἀνήρ or ὁ ἀνὴρ οὗτος, 'this man').",
+   "smyth": [
+    "1238",
+    "1176"
+   ]
+  },
+  "L5.genitive-absolute": {
+   "title": "Genitive absolute",
+   "note": "A participle and its noun in the genitive, not tied to the main clause, form a loose clause of time, cause or circumstance: τοῦ ἡλίου δύντος 'when the sun had set'.",
+   "smyth": [
+    "2070"
+   ]
+  },
+  "L5.infinitive": {
+   "title": "Infinitive",
+   "note": "The infinitive is a verbal noun. It completes verbs of wishing, being able, beginning, etc. (βούλομαι γράφειν 'I want to write') and follows impersonals like δεῖ and χρή. Its negative is μή.",
+   "smyth": [
+    "1966",
+    "1989",
+    "1985",
+    "1971"
+   ]
+  },
+  "L5.infinitive.subject": {
+   "title": "Subject of an infinitive",
+   "note": "When an infinitive has its own subject, the subject is in the accusative: κελεύω σε μένειν 'I order you to stay'. English renders it as an object plus 'to'.",
+   "smyth": [
+    "936",
+    "1972"
+   ]
+  },
+  "L5.interrogative": {
+   "title": "Interrogative τίς",
+   "note": "τίς, τί (always accented, acute never turning grave) asks 'who?' or 'what?'; τί also means 'why?'. Unaccented τις is the enclitic indefinite 'someone'.",
+   "smyth": [
+    "1262",
+    "1263"
+   ]
+  },
+  "L5.mood.contrary": {
+   "title": "Unreal indicative with ἄν",
+   "note": "A past tense of the indicative with ἄν states what would be (imperfect) or would have been (aorist) true, but is not: ἔγραψεν ἄν 'he would have written'.",
+   "smyth": [
+    "1786",
+    "2302"
+   ]
+  },
+  "L5.mood.potential": {
+   "title": "Potential optative",
+   "note": "The optative with ἄν states what may or would happen. It is a softened assertion: γράφοι ἄν 'he would write, he might write'. Its negative is οὐ.",
+   "smyth": [
+    "1824"
+   ]
+  },
+  "L5.name.transliterate": {
+   "title": "Proper names",
+   "note": "Names not found in the dictionary are transliterated by the conventional Latin-based spelling: Σωκράτης → Socrates, Κῦρος → Cyrus.",
+   "smyth": []
+  },
+  "L5.negation": {
+   "title": "Negation",
+   "note": "οὐ (οὐκ, οὐχ) negates statements of fact. μή negates wishes, commands, purposes, conditions and, as a rule, infinitives and generic participles.",
+   "smyth": [
+    "2688",
+    "2712"
+   ]
+  },
+  "L5.participle.circumstantial": {
+   "title": "Circumstantial participle",
+   "note": "A participle without the article, agreeing with a noun, adds a circumstance: time, cause, manner, condition or concession. English uses a clause: λέγων 'while speaking', 'because he says'.",
+   "smyth": [
+    "2054",
+    "2060"
+   ]
+  },
+  "L5.participle.substantive": {
+   "title": "Participle as a noun",
+   "note": "With the article, a participle acts as a noun: ὁ λέγων 'the one speaking, the speaker'; οἱ φεύγοντες 'those fleeing'.",
+   "smyth": [
+    "2050",
+    "1124"
+   ]
+  },
+  "L5.particle": {
+   "title": "Particles",
+   "note": "Small words like δέ, γάρ, οὖν, μέν mark how a sentence connects to the one before. Most are postpositive: they never stand first in their clause.",
+   "smyth": [
+    "2769",
+    "2836",
+    "2803",
+    "2955"
+   ]
+  },
+  "L5.preposition": {
+   "title": "Prepositions",
+   "note": "A preposition takes a fixed case, and its meaning can shift with the case: παρά + genitive 'from', + dative 'beside', + accusative 'to, alongside'.",
+   "smyth": [
+    "1636",
+    "1676"
+   ]
+  },
+  "L5.question": {
+   "title": "Questions",
+   "note": "A direct question can be marked by a question word, by ἆρα, or only by the punctuation (;). English inverts subject and auxiliary.",
+   "smyth": [
+    "2636",
+    "2650"
+   ]
+  },
+  "L5.relative-clause": {
+   "title": "Relative clause",
+   "note": "A finite verb that describes a noun forms a relative clause, introduced by ὅς, ἥ, ὅ 'who, which'.",
+   "smyth": [
+    "2488"
+   ]
+  },
+  "L5.subject": {
+   "title": "Subject",
+   "note": "The subject of a finite verb is in the nominative. When it is a pronoun it is normally left out, since the verb ending shows person and number.",
+   "smyth": [
+    "938",
+    "1190"
+   ]
+  },
+  "L5.subordinate": {
+   "title": "Subordinate clauses",
+   "note": "Conjunctions like ὅτι 'that, because', ἐπεί 'since, when', ὅτε 'when' and εἰ 'if' introduce clauses that depend on the main verb.",
+   "smyth": [
+    "2240",
+    "2383",
+    "2577"
+   ]
+  },
+  "L5.substantive": {
+   "title": "Adjective as a noun",
+   "note": "With the article, an adjective acts as a noun, and its gender supplies the English noun: οἱ ἀγαθοί 'good men', τὰ καλά 'beautiful things'.",
+   "smyth": [
+    "1021",
+    "1153"
+   ]
+  },
+  "L5.verb": {
+   "title": "Verb forms",
+   "note": "A finite verb's ending shows person, number, tense, mood and voice. Tense in Greek shows aspect as well as time: the present and imperfect show ongoing action, the aorist a simple event.",
+   "smyth": [
+    "1850",
+    "1923"
+   ]
+  },
+  "E3.adjective": {
+   "title": "Choosing an adjective",
+   "note": "The English adjective is matched to a Greek lemma by its core meaning, then declined to agree with its noun in gender, number and case.",
+   "smyth": [
+    "1020"
+   ]
+  },
+  "E3.name": {
+   "title": "Names in Greek",
+   "note": "An English name with a known Greek equivalent is declined as a Greek noun. Greek often puts the article before familiar names.",
+   "smyth": [
+    "1136"
+   ]
+  },
+  "E3.noun": {
+   "title": "Choosing a noun",
+   "note": "The English noun is matched to the most frequent Greek lemma with that core meaning. The source shows whether the match came from the core glossary or the dictionary.",
+   "smyth": []
+  },
+  "E3.verb": {
+   "title": "Choosing a verb",
+   "note": "The English verb is matched to a Greek lemma by core meaning. Its tense, voice and person are then taken from the English sentence.",
+   "smyth": []
+  },
+  "E4.agreement": {
+   "title": "Neuter plural subject",
+   "note": "A neuter plural subject takes a singular verb: τὰ ζῷα τρέχει 'the animals run'.",
+   "smyth": [
+    "958"
+   ]
+  },
+  "E4.condition": {
+   "title": "Future conditions",
+   "note": "A condition about the future ('if he comes, …') uses ἐάν + subjunctive in the if-clause and the future indicative (or an imperative) in the main clause.",
+   "smyth": [
+    "2323"
+   ]
+  },
+  "E4.dative-of-means": {
+   "title": "Dative of means",
+   "note": "The instrument by which something is done is in the dative alone, with no preposition: λίθοις βάλλειν 'to pelt with stones'.",
+   "smyth": [
+    "1507"
+   ]
+  },
+  "E4.demonstrative": {
+   "title": "Demonstrative position",
+   "note": "οὗτος, ὅδε and ἐκεῖνος stand in predicate position, outside the article and noun, while the noun keeps its article: οὗτος ὁ ἀνήρ.",
+   "smyth": [
+    "1176",
+    "1178"
+   ]
+  },
+  "E4.genitive": {
+   "title": "Possessive genitive",
+   "note": "The owner is in the genitive. With a definite noun it stands in attributive position, between the article and the noun: ἡ τοῦ πατρὸς οἰκία 'the father's house'.",
+   "smyth": [
+    "1297",
+    "1154"
+   ]
+  },
+  "E4.indirect-object": {
+   "title": "Indirect object",
+   "note": "The person to or for whom something is given, shown or said is in the dative, with no preposition: δίδωμι τῷ παιδὶ τὸ βιβλίον.",
+   "smyth": [
+    "1469"
+   ]
+  },
+  "E4.infinitive": {
+   "title": "Complementary infinitive",
+   "note": "Verbs of wishing, trying, beginning, etc. take an infinitive to complete their meaning: βούλομαι μανθάνειν 'I want to learn'.",
+   "smyth": [
+    "1989"
+   ]
+  },
+  "E4.interrogative": {
+   "title": "Question words",
+   "note": "English question words map to Greek interrogatives: who/what → τίς/τί, where → ποῦ, when → πότε, how → πῶς, why → τί or διὰ τί.",
+   "smyth": [
+    "1262"
+   ]
+  },
+  "E4.modal": {
+   "title": "'Can'",
+   "note": "Greek has no modal auxiliaries. 'can, be able' is δύναμαι with an infinitive: δύναται γράφειν 'he can write'.",
+   "smyth": [
+    "1989"
+   ]
+  },
+  "E4.negation": {
+   "title": "Choosing οὐ or μή",
+   "note": "Statements of fact take οὐ (οὐκ before a smooth breathing, οὐχ before a rough one). Commands, purposes, conditions and infinitives take μή.",
+   "smyth": [
+    "2688",
+    "137"
+   ]
+  },
+  "E4.object-case": {
+   "title": "Object in the genitive",
+   "note": "Some verbs take their object in a case other than the accusative. ἀκούω takes the person heard in the genitive (and the thing heard in the accusative).",
+   "smyth": [
+    "1361"
+   ]
+  },
+  "E4.passive": {
+   "title": "The passive",
+   "note": "In the passive the doer of the action, if named, is expressed by ὑπό + genitive: ὑπὸ τοῦ διδασκάλου 'by the teacher'.",
+   "smyth": [
+    "1735",
+    "1755",
+    "1678"
+   ]
+  },
+  "E4.possessive": {
+   "title": "His, her, their",
+   "note": "Where the owner is clear, Greek shows possession with the article alone: λούει τὰς χεῖρας 'he washes his hands'.",
+   "smyth": [
+    "1121",
+    "1196"
+   ]
+  },
+  "E4.predicate": {
+   "title": "Predicate adjective",
+   "note": "With εἰμί, a predicate adjective agrees with the subject but takes no article: ὁ ἀνὴρ ἀγαθός ἐστιν 'the man is good'.",
+   "smyth": [
+    "910",
+    "1150"
+   ]
+  },
+  "E4.preposition": {
+   "title": "Prepositions and case",
+   "note": "Each English preposition is matched to a Greek one, which sets the case of its noun: in → ἐν + dative, into → εἰς + accusative, from → ἀπό/ἐκ + genitive.",
+   "smyth": [
+    "1636",
+    "1676"
+   ]
+  },
+  "E4.pro-drop": {
+   "title": "Omitted subject pronoun",
+   "note": "A subject pronoun is left out, since the verb ending carries person and number: λέγω 'I say'. It is kept only for emphasis or contrast.",
+   "smyth": [
+    "1190"
+   ]
+  },
+  "E4.purpose": {
+   "title": "Purpose clauses",
+   "note": "Purpose is expressed by ἵνα with the subjunctive ('in order that'); a negative purpose by ἵνα μή or μή alone.",
+   "smyth": [
+    "2193",
+    "2196"
+   ]
+  },
+  "E4.question": {
+   "title": "Questions",
+   "note": "A question word normally stands first. A yes/no question may open with ἆρα, or be marked only by the question mark (;).",
+   "smyth": [
+    "2636",
+    "2650"
+   ]
+  },
+  "E4.relative": {
+   "title": "Relative pronoun",
+   "note": "ὅς, ἥ, ὅ takes gender and number from its antecedent, but its case from its role in its own clause.",
+   "smyth": [
+    "2501"
+   ]
+  },
+  "E4.subordinate": {
+   "title": "Causal and temporal clauses",
+   "note": "Clauses of fact take the indicative: because → ὅτι, since → ἐπεί, when → ὅτε, while/until → ἕως, although → καίπερ (which goes with a participle).",
+   "smyth": [
+    "2240",
+    "2383"
+   ]
+  },
+  "E4.substantive": {
+   "title": "Adjective as a noun",
+   "note": "Where English says 'the good (people)' or 'the wise man', Greek uses the article with the adjective alone: οἱ ἀγαθοί, ὁ σοφός.",
+   "smyth": [
+    "1021",
+    "1153"
+   ]
+  },
+  "E4.temporal": {
+   "title": "Indefinite future time",
+   "note": "'When(ever)' about the future is ὅταν (ὅτε + ἄν) with the subjunctive: ὅταν ἔλθῃ 'when he comes'.",
+   "smyth": [
+    "2401"
+   ]
+  },
+  "E4.vocative": {
+   "title": "Address",
+   "note": "A person addressed is in the vocative, usually after ὦ, which is the ordinary, polite form: ὦ Σώκρατες.",
+   "smyth": [
+    "1283",
+    "1284"
+   ]
+  },
+  "E5.fallback": {
+   "title": "Nearest available form",
+   "note": "The exact form is not in the lexicon, so the nearest available tense is used. Check this word.",
+   "smyth": []
+  },
+  "E5.missing": {
+   "title": "Missing form",
+   "note": "No form of this lemma matches the needed parse, so the lemma itself is shown. Check this word.",
+   "smyth": []
+  },
+  "check.unknown": {
+   "title": "Unknown word",
+   "note": "No analysis was found. Check the spelling, accents and breathing, or the word may be rare or post-classical.",
+   "smyth": []
+  },
+  "check.accent": {
+   "title": "Accent and breathing",
+   "note": "An accent can stand no further back than the third syllable from the end (the antepenult), which can carry only an acute; if the last syllable is long, it can stand no further back than the penult. A word starting with a vowel needs a breathing.",
+   "smyth": [
+    "149",
+    "163",
+    "166"
+   ]
+  },
+  "check.grave": {
+   "title": "Grave accent",
+   "note": "An acute on the last syllable becomes grave when another word follows without punctuation: καλὸς ἀνήρ but ἀνὴρ καλός.",
+   "smyth": [
+    "154"
+   ]
+  },
+  "check.enclitic": {
+   "title": "Enclitics",
+   "note": "Enclitics (τις, τι, ἐστί, γε, τε, μου, σε …) lean on the word before. That word may gain a second accent or keep an acute on its last syllable, which then does not turn grave.",
+   "smyth": [
+    "181",
+    "183"
+   ]
+  },
+  "check.movable-nu": {
+   "title": "Movable ν",
+   "note": "Some endings (-σι, -ε, ἐστί) add ν before a vowel or at the end of a sentence: πᾶσιν ἔλεγεν.",
+   "smyth": [
+    "134",
+    "135"
+   ]
+  },
+  "check.ou": {
+   "title": "οὐ, οὐκ, οὐχ",
+   "note": "οὐ before a consonant, οὐκ before a smooth breathing, οὐχ before a rough breathing: οὐ λέγει, οὐκ ἔστι, οὐχ ἧττον.",
+   "smyth": [
+    "137"
+   ]
+  },
+  "check.ek": {
+   "title": "ἐκ and ἐξ",
+   "note": "The preposition is ἐκ before a consonant and ἐξ before a vowel: ἐκ τῆς πόλεως, ἐξ ἀγορᾶς.",
+   "smyth": [
+    "136"
+   ]
+  },
+  "check.elision": {
+   "title": "Elision",
+   "note": "A short final vowel is usually dropped before a word beginning with a vowel and marked with an apostrophe: ἀπ' ἐμοῦ, δι' αὐτοῦ. Prose is less strict than verse.",
+   "smyth": [
+    "70"
+   ]
+  },
+  "check.sandhi": {
+   "title": "Changes in running text",
+   "note": "Some words change shape next to their neighbours: elision, crasis and aspiration (ἀφ' οὗ before a rough breathing).",
+   "smyth": [
+    "70",
+    "62",
+    "124"
+   ]
+  },
+  "check.agreement": {
+   "title": "Agreement",
+   "note": "The article and adjective agree with their noun in gender, number and case. A finite verb agrees with its subject in person and number.",
+   "smyth": [
+    "1020",
+    "949"
+   ]
+  },
+  "check.government": {
+   "title": "Preposition and case",
+   "note": "Each preposition takes a particular case (ἐν + dative, εἰς + accusative, ἐκ + genitive). The noun after it is in a case the preposition cannot take.",
+   "smyth": [
+    "1636"
+   ]
+  },
+  "check.negation": {
+   "title": "οὐ or μή",
+   "note": "οὐ goes with statements of fact; μή goes with commands, wishes, purpose clauses, conditions and infinitives.",
+   "smyth": [
+    "2688",
+    "2712"
+   ]
+  }
+ }
+}

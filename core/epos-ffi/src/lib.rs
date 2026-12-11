@@ -12,6 +12,7 @@
 //! | `check`     | `text`                      | `words`, `issues`, `corrected`         |
 //! | `inspect`   | `word`                      | `analyses` (lemma, parse, morphemes, senses) |
 //! | `paradigm`  | `lemma`                     | `forms`                                |
+//! | `notes`     | `rule`?                     | `rules`: title, note, Smyth §§ per rule |
 //! | `warm`      | `parts`? (`["translate"]`…) | loads engines ahead of use             |
 //!
 //! Every reply has `"ok"` and `"ms"`; failures carry `"error"`. JSON keeps
@@ -163,6 +164,7 @@ fn dispatch(req: &Value) -> Result<Value, String> {
         "check" => check(field(req, "text")?)?,
         "inspect" => inspect(field(req, "word")?)?,
         "paradigm" => paradigm(field(req, "lemma")?)?,
+        "notes" => notes(req.get("rule").and_then(Value::as_str))?,
         "warm" => {
             let parts: Vec<&str> = req
                 .get("parts")
@@ -317,6 +319,32 @@ static LSJ: OnceLock<std::collections::HashMap<String, String>> = OnceLock::new(
 /// The first senses of the lemma's LSJ entry (CC BY-SA, Perseus/Gorman),
 /// as `{n, level, tr}` for the inspector's outline. The file is indexed by
 /// lemma on first use and each entry parsed when asked for.
+static NOTES: OnceLock<Result<Value, String>> = OnceLock::new();
+
+/// Learner notes for every rule a trace step or checker issue can name
+/// (`grammar/notes/rules.json`). Checker rules are keyed `check.<rule>`.
+fn notes(rule: Option<&str>) -> Result<Value, String> {
+    let all = NOTES
+        .get_or_init(|| {
+            let path = epos_morph::grammar_root().join("notes/rules.json");
+            let text =
+                std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            let v: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+            v.get("rules")
+                .cloned()
+                .ok_or_else(|| "notes file has no \"rules\"".to_string())
+        })
+        .as_ref()
+        .map_err(Clone::clone)?;
+    Ok(match rule {
+        None => json!({ "rules": all }),
+        Some(r) => {
+            let note = all.get(r).ok_or_else(|| format!("no note for \"{r}\""))?;
+            json!({ "rules": { r: note } })
+        }
+    })
+}
+
 fn lsj_outline(lemma: &str) -> Value {
     let index = LSJ.get_or_init(|| {
         let path = epos_morph::grammar_root().join("lexicon/lsj/senses.jsonl");
@@ -474,6 +502,106 @@ mod tests {
 
     fn run(req: Value) -> Value {
         serde_json::from_str(&call(&req.to_string())).unwrap()
+    }
+
+    /// The string literal starting at `s` (just after its opening quote).
+    fn literal(s: &str) -> Option<&str> {
+        s.find('"').map(|e| &s[..e])
+    }
+
+    /// Every rule name the engine can put in a trace or a checker issue,
+    /// found by scanning the sources, so a new rule without a note fails.
+    fn rule_names() -> Vec<String> {
+        let core = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut names = std::collections::BTreeSet::new();
+        let mut files = Vec::new();
+        let mut dirs: Vec<_> = ["epos-translate", "epos-compose"]
+            .iter()
+            .map(|k| core.join(k).join("src"))
+            .collect();
+        while let Some(d) = dirs.pop() {
+            for entry in std::fs::read_dir(d).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    dirs.push(path);
+                } else if path.extension().is_some_and(|e| e == "rs") {
+                    files.push(path);
+                }
+            }
+        }
+        {
+            for path in files {
+                let src = std::fs::read_to_string(&path).unwrap();
+                // Trace rules: "L5.verb", "E4.agreement", …
+                for (i, _) in src.match_indices('"') {
+                    let b = src.as_bytes();
+                    if i + 3 < b.len()
+                        && matches!(b[i + 1], b'L' | b'E')
+                        && b[i + 2].is_ascii_digit()
+                        && b[i + 3] == b'.'
+                    {
+                        if let Some(l) = literal(&src[i + 1..]) {
+                            if l.chars()
+                                .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
+                            {
+                                names.insert(l.to_string());
+                            }
+                        }
+                    }
+                }
+                // Checker rules: `rule: "x"` and `issue(Severity::_, "x", …)`.
+                if path.file_name().unwrap() == "check.rs" {
+                    for key in ["rule:", "Severity::Error,", "Severity::Note,"] {
+                        for (i, _) in src.match_indices(key) {
+                            let rest = src[i + key.len()..].trim_start();
+                            let Some(rest) = rest.strip_prefix('"') else {
+                                continue;
+                            };
+                            if let Some(l) = literal(rest) {
+                                if !l.is_empty()
+                                    && l.chars().all(|c| c.is_ascii_lowercase() || c == '-')
+                                {
+                                    names.insert(format!("check.{l}"));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        names.into_iter().collect()
+    }
+
+    #[test]
+    fn every_rule_has_a_note() {
+        let names = rule_names();
+        assert!(
+            names.len() >= 60,
+            "found only {} rules: {names:?}",
+            names.len()
+        );
+        let r = run(json!({"op": "notes"}));
+        let rules = r["rules"].as_object().expect("notes reply");
+        let missing: Vec<&String> = names.iter().filter(|n| !rules.contains_key(*n)).collect();
+        assert!(missing.is_empty(), "rules without a note: {missing:?}");
+        let stale: Vec<&String> = rules.keys().filter(|k| !names.contains(k)).collect();
+        assert!(
+            stale.is_empty(),
+            "notes for rules that no longer exist: {stale:?}"
+        );
+        for (k, v) in rules {
+            assert!(
+                !v["title"].as_str().unwrap_or("").is_empty(),
+                "{k} has no title"
+            );
+            assert!(
+                v["note"].as_str().unwrap_or("").len() > 40,
+                "{k} note too short"
+            );
+            assert!(v["smyth"].is_array(), "{k} has no smyth list");
+        }
+        let one = run(json!({"op": "notes", "rule": "check.grave"}));
+        assert_eq!(one["rules"]["check.grave"]["smyth"][0], "154");
     }
 
     #[test]

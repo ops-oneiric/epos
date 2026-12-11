@@ -38,6 +38,7 @@ FILES=(
   lexicon/lemma-equivalences.tsv
   e2g/english.tsv
   e2g/lemma-freq.tsv
+  notes/rules.json
 )
 [[ -f grammar/models/parser.bin ]] && FILES+=(models/tagger.bin models/parser.bin)
 

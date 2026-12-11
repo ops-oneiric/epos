@@ -60,14 +60,7 @@ struct ExplainView: View {
                     }
                 }
                 ForEach(Array(card.steps.enumerated()), id: \.offset) { _, step in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(ExplainCard.name(of: step.rule))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.quiet)
-                        Text(step.note)
-                            .font(.body)
-                            .foregroundStyle(Theme.ink)
-                    }
+                    StepView(step: step)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -75,6 +68,56 @@ struct ExplainView: View {
             .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(Theme.mist))
             .padding(.top, 12)
         }
+    }
+}
+
+/// One trace step: what the engine did, and the grammar behind it on demand.
+private struct StepView: View {
+    let step: TraceStep
+    @State private var open = false
+
+    var body: some View {
+        let note = RuleNotes.note(for: step.rule)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(note?.title ?? ExplainCard.name(of: step.rule))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.quiet)
+            Text(step.note)
+                .font(.body)
+                .foregroundStyle(Theme.ink)
+            if let note {
+                if open {
+                    NoteText(note: note)
+                        .transition(.liquid)
+                } else {
+                    Button("Why?") { withAnimation(.jelly) { open = true } }
+                        .font(.footnote.weight(.medium))
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Theme.aetherEnd)
+                }
+            }
+        }
+    }
+}
+
+/// A grammar note and its Smyth reference.
+struct NoteText: View {
+    let note: RuleNote
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(note.note)
+                .font(.callout)
+                .foregroundStyle(Theme.ink.opacity(0.85))
+            if let c = note.citation {
+                Text(c)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(Theme.quiet)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.canvas.opacity(0.7)))
     }
 }
 
