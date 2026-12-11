@@ -53,12 +53,19 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources: [EposTests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: Epos
   EposUITests:
     type: bundle.ui-testing
     platform: iOS
     sources: [EposUITests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Epos
     dependencies:
       - target: Epos
 schemes:
