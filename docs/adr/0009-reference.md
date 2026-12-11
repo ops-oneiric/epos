@@ -52,8 +52,12 @@ M8 (PLAN §13.2, D11–D12) turns the translator into a reference work.
 - Tables are drawn by the engine wherever its forms are right. Where a
   table comes from a Wiktionary form list that is wrong (χαρίεις, αὐτός, ὅς,
   τίς/τις, ὅστις, ὅδε, the τίθημι imperfect, the ἵστημι perfect, the
-  contracted comparatives), the topic has a hand-written table instead, and
-  the engine fix is a separate task.
+  contracted comparatives), the topic has a hand-written table instead.
+- `grammar/lexicon/corrections.jsonl` fixes such forms in the engine itself,
+  one line per lemma with the Smyth section that justifies it (χαρίεσι,
+  αὐτό, ὅ τι, the vocative of ὅς, the Attic imperfect ἐτίθην). Later forms
+  that Koine texts use (ἐτίθουν, ἕστακα) stay for analysis. Comparatives
+  named by another adjective (ἀμείνων, βελτίων) now get the short forms.
 
 ### 4. Content
 
@@ -84,6 +88,8 @@ M8 (PLAN §13.2, D11–D12) turns the translator into a reference work.
 ## Consequences
 
 - Grammar text can be edited and reviewed without touching Swift.
-- The engine's Wiktionary table forms need a correction layer. Until then,
-  hand-written tables must be kept in step by hand.
+- Hand-written tables stay where the engine's table would mix Attic and
+  later forms (τίθημι, ἵστημι) or merge two words (ὅς relative and
+  possessive, τίς and τις). An Attic-only flag for later forms would let
+  the engine draw these too.
 - Reviewing 176 topics is the long pole of M8.
