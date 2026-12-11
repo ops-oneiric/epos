@@ -44,6 +44,9 @@ def err(path, msg):
 
 
 def read(path):
+    if not path.exists():
+        err(path, "missing")
+        return {}, ""
     text = path.read_text(encoding="utf-8")
     head, sep, body = text.partition("\n---\n")
     if not sep:
