@@ -64,7 +64,8 @@ and 4 are needed once (and after editing `project.yml`).
 engine and its files come from one build, and an app with one but not the
 other stops with an error such as "the morphology file is format EPOSMRF1 but
 this engine reads EPOSMRF2". Step 1 retrains the models when their format has
-changed.
+changed. Xcode now checks this before each build, and stops
+with the script to run if the engine or its files are out of date.
 
 ## Tests
 
