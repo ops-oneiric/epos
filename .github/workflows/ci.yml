@@ -4,6 +4,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"  # weekly: full regression run with trained models
 
 env:
   CARGO_TERM_COLOR: always
@@ -26,6 +28,45 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+
+  regression:
+    # Quality gate (tools/eval/regress.py): English → Greek on the dev set and
+    # analyzer coverage on the Attic dev treebank, against the floors in
+    # eval/regression/baseline.json. The weekly and on-demand runs also train
+    # the tagger and parser and check the golden translations.
+    name: Quality regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TREEBANK_SHA: bf4334f0af5e13d16b04c1cccd6237e683ac6f5f
+      GORMAN_SHA: d823e96d253277bc1872b83ff5ac8c393a0f830a
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+      - uses: actions/cache@v4
+        id: treebanks
+        with:
+          path: data/build/treebank
+          key: treebank-${{ env.TREEBANK_SHA }}-${{ env.GORMAN_SHA }}-${{ hashFiles('tools/eval/treebank.py') }}
+      - name: Extract the treebank split
+        if: steps.treebanks.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          fetch() { git init -q "$2" && git -C "$2" fetch -q --depth 1 "$1" "$3" && git -C "$2" checkout -q FETCH_HEAD; }
+          fetch https://github.com/PerseusDL/treebank_data ../tb "$TREEBANK_SHA"
+          fetch https://github.com/vgorman1/Greek-Dependency-Trees ../gorman "$GORMAN_SHA"
+          mkdir -p data/build/treebank
+          python3 -I tools/eval/treebank.py ../tb/v2.1/Greek/texts "../gorman/xml versions" data/build/treebank
+      - name: Train the tagger and parser (weekly / on demand)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        working-directory: core
+        run: |
+          cargo build --release -q --bin epos-syntax
+          ./target/release/epos-syntax train ../data/build/treebank/attic.dev.conll,../data/build/treebank/other.conll 6 8
+      - run: python3 tools/eval/regress.py
 
   core-ios:
     # macOS minutes cost 10x on private repositories, so this job runs only

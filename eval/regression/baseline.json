@@ -1,0 +1,38 @@
+{
+  "about": "Quality floors checked by tools/eval/regress.py. Values only ratchet upward (--update). Percentages; tolerance is in points.",
+  "default_tolerance": 0.2,
+  "metrics": {
+    "e2g.dev.composed": {
+      "value": 98.0,
+      "tolerance": 0.2
+    },
+    "e2g.dev.grammatical": {
+      "value": 98.0,
+      "tolerance": 0.2
+    },
+    "e2g.dev.exact": {
+      "value": 75.0,
+      "tolerance": 0.2
+    },
+    "e2g.dev.chrf": {
+      "value": 91.8,
+      "tolerance": 0.2
+    },
+    "coverage.dev.recognised": {
+      "value": 98.8,
+      "tolerance": 0.2
+    },
+    "coverage.dev.lemma": {
+      "value": 97.2,
+      "tolerance": 0.2
+    },
+    "coverage.dev.lemma+tag": {
+      "value": 95.4,
+      "tolerance": 0.2
+    },
+    "translate.golden.pass": {
+      "value": 100.0,
+      "tolerance": 0.2
+    }
+  }
+}

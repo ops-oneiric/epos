@@ -64,4 +64,10 @@ Python 3.11+, standard library only. All paths are relative to the repository ro
 
    `eval/e2g/test.tsv` is held out. Run it to measure, never to develop the engine.
 
+8. **Quality regression gate** (M7). Recomputes the English → Greek dev scores, the analyzer coverage on the dev treebank and (with trained models) the golden translations, and fails if any metric drops below `eval/regression/baseline.json` by more than its tolerance. CI runs it on every push; the weekly run also trains the models. After a real improvement, raise the floors:
+
+   ```bash
+   python3 tools/eval/regress.py --update
+   ```
+
 `data/build/`, `data/sources/raw/` and `grammar/models/` are git-ignored.
