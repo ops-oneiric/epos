@@ -147,7 +147,10 @@ pub struct Add {
 /// NFC without the length marks (breve, macron) Wiktionary adds.
 fn plain(s: &str) -> String {
     use unicode_normalization::UnicodeNormalization;
-    s.nfd().filter(|&c| c != '\u{306}' && c != '\u{304}').nfc().collect()
+    s.nfd()
+        .filter(|&c| c != '\u{306}' && c != '\u{304}')
+        .nfc()
+        .collect()
 }
 
 fn read_jsonl<T: DeserializeOwned>(path: &Path) -> std::io::Result<Vec<T>> {
@@ -248,17 +251,32 @@ impl Lexicon {
             let mut done = false;
             let mut fix_cells = |cells: &mut Vec<TableCell>| {
                 cells.retain(|(h, f, t)| !drop(f, h, t));
-                let add = fx.add.iter().map(|a| (a.header.clone(), a.form.clone(), a.tags.clone()));
+                let add = fx
+                    .add
+                    .iter()
+                    .map(|a| (a.header.clone(), a.form.clone(), a.tags.clone()));
                 cells.splice(0..0, add);
                 done = true;
             };
-            for v in self.verbs.iter_mut().filter(|v| plain(&v.lemma) == lemma && !v.tables.is_empty()) {
+            for v in self
+                .verbs
+                .iter_mut()
+                .filter(|v| plain(&v.lemma) == lemma && !v.tables.is_empty())
+            {
                 fix_cells(&mut v.tables);
             }
-            for n in self.nouns.iter_mut().filter(|n| plain(&n.lemma) == lemma && !n.tables.is_empty()) {
+            for n in self
+                .nouns
+                .iter_mut()
+                .filter(|n| plain(&n.lemma) == lemma && !n.tables.is_empty())
+            {
                 fix_cells(&mut n.tables);
             }
-            for a in self.adjectives.iter_mut().filter(|a| plain(&a.lemma) == lemma && !a.tables.is_empty()) {
+            for a in self
+                .adjectives
+                .iter_mut()
+                .filter(|a| plain(&a.lemma) == lemma && !a.tables.is_empty())
+            {
                 fix_cells(&mut a.tables);
             }
             let before = self.listed.len();
