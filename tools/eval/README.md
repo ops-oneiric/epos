@@ -37,7 +37,7 @@ Python 3.11+, standard library only. All paths are relative to the repository ro
    ./target/release/epos-syntax eval ../data/build/treebank/attic.test.conll
    ```
 
-   The models go to `grammar/models/` (or `$EPOS_MODELS`). They are git-ignored build outputs (about 20 MB). `EPOS_BY_REL=1` adds per-relation errors to `eval`.
+   The models go to `grammar/models/` (or `$EPOS_MODELS`). They are git-ignored build outputs (about 63 MB). `EPOS_BY_REL=1` adds per-relation errors to `eval`.
 
 6. **Parallel set and chrF** (M3). Sparse-clone the Perseus Greek texts and their English translations, then extract 500 aligned sections of Xenophon and Lysias. Sections that overlap the treebanks are excluded. Translate them and score with chrF:
 

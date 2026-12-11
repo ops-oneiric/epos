@@ -22,10 +22,10 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 
 **M3: Greek → English engine** (built; see [ADR-004](docs/adr/0004-greek-to-english-engine.md)).
 
-- A tagger chooses each word's lemma and analysis in context (lemma accuracy LEMMA% on held-out Attic prose).
-- A dependency parser finds the sentence structure (LAS LAS%; the target is 65%).
+- A tagger chooses each word's lemma and analysis in context (lemma accuracy 96.1% on held-out Attic prose).
+- A dependency parser finds the sentence structure (labelled attachment 62.8%; the target is 65%).
 - A tree walk turns the structure into English, keeping a trace of every rule: `ὁ ἀνὴρ τὸν παῖδα ἔλυσεν.` → "The man loosened the child.", `τίνα ὁρᾷς;` → "Whom do you see?"
-- The models are built from the treebanks; see [tools/eval](tools/eval/README.md).
+- chrF against published translations: 32.0 (baseline). The models are built from the treebanks; see [tools/eval](tools/eval/README.md).
 
 ```bash
 cd core
