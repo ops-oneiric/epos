@@ -32,17 +32,18 @@ defaults the plan already assumed:
 ### 1. Compiled, memory-mapped engine assets
 
 - **Morphology store** (`epos-morph/src/store.rs`): one flat binary file, `grammar/build/morph.bin`.
-  - Layout: magic `EPOSMRF1`, then nine length-prefixed sections, each 8-byte aligned:
+  - Layout: magic `EPOSMRF2`, then fourteen length-prefixed sections, each 8-byte aligned:
     - counts;
     - 9-byte tags;
     - 12-byte lexeme records;
-    - 16-byte entry records (lexeme, surface, morphemes, tag, source);
-    - per-key entry runs;
-    - per-lexeme entry lists, in generation order (this order matters for E→G: βοῦς before βόας);
+    - the entries (lexeme, surface, morphemes, tag, source), one column per section, lexeme by lexeme in generation order (this order matters for E→G: βοῦς before βόας);
+    - per-key entry id lists;
+    - per-lexeme entry runs;
     - the FST over folded keys;
     - a deduplicated string pool.
+  - M7 changed the layout from whole 16-byte records in key order (`EPOSMRF1`) to columns in lexeme order. The file is the same size but compresses a quarter smaller for download (ADR-008).
   - The file is memory-mapped (memmap2, MIT/Apache) and read in place. Nothing is deserialised.
-- **Tagger and parser models:** sorted 12-byte records (feature hash, weight), memory-mapped and binary-searched.
+- **Tagger and parser models:** sorted records (feature hash, weight), memory-mapped and binary-searched. M7 shrank a record from 12 bytes (u64 hash, f32) to 6 (hash folded to 32 bits, bfloat16 weight); see ADR-008.
 - **Desktop tools** keep the old convenience. `load_analyzer()` uses the compiled file when it is newer than the lexicon, paradigms and the executable, and otherwise rebuilds it and writes it atomically.
 - **The app** calls `set_grammar_root(bundle/Grammar)`. With a root set, the engine only opens compiled files and never rebuilds.
 - **One analyzer per process.** It is cheap to clone (an `Arc` over the mapped bytes), so the translator, composer and checker share it instead of each mapping the store.

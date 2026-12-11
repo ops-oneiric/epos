@@ -357,7 +357,7 @@ impl<S: Scorer> Tagger<S> {
 
 impl Tagger<Model> {
     pub fn write(&self, out: &mut impl Write) -> io::Result<()> {
-        out.write_all(b"EPOSTAG1")?;
+        out.write_all(b"EPOSTAG2")?;
         self.model.write(out)?;
         self.memory.write(out)
     }
@@ -365,7 +365,7 @@ impl Tagger<Model> {
     pub fn read(inp: &mut impl Read) -> io::Result<Self> {
         let mut magic = [0u8; 8];
         inp.read_exact(&mut magic)?;
-        if &magic != b"EPOSTAG1" {
+        if &magic != b"EPOSTAG2" {
             return Err(io::Error::other("not a tagger model"));
         }
         Ok(Tagger {
@@ -378,7 +378,7 @@ impl Tagger<Model> {
     pub fn load(path: &std::path::Path) -> io::Result<Self> {
         let bytes = crate::perceptron::map_file(path)?;
         let b = AsRef::<[u8]>::as_ref(&*bytes);
-        if b.get(..8) != Some(b"EPOSTAG1".as_slice()) {
+        if b.get(..8) != Some(b"EPOSTAG2".as_slice()) {
             return Err(io::Error::other("not a tagger model"));
         }
         let mut at = 8;

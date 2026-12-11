@@ -195,6 +195,30 @@ pub fn arc_features(out: &mut Vec<u64>, s: &[Node], pre: &Prefix, h: usize, d: u
     if dn.tag.get(MOOD) == b'p' || dn.tag.get(MOOD) == b'n' {
         push(out, 24, &[&[dn.tag.get(MOOD), dn.tag.get(CASE)], &hp, &dir]);
     }
+    if h > 0 && h != d {
+        // Each kind of word lying between head and dependent (McDonald et
+        // al. 2005): a finite verb or a conjunction in between is strong
+        // evidence against the arc, a matching article for it.
+        let (lo, hi) = if h < d { (h, d) } else { (d, h) };
+        let mut seen: Vec<[u8; 2]> = Vec::new();
+        for n in &s[lo + 1..hi] {
+            let k = [
+                n.tag.get(POS),
+                if finite(&n.tag) {
+                    b'f'
+                } else {
+                    n.tag.get(CASE)
+                },
+            ];
+            if !seen.contains(&k) {
+                seen.push(k);
+            }
+        }
+        for k in &seen {
+            push(out, 29, &[&hp, k, &dp, &dir[..1]]);
+            push(out, 30, &[&hp[..1], k, &dp[..1], &dir]);
+        }
+    }
 }
 
 /// Second-order (grandparent) features for g → h → d. They let the parser
@@ -483,6 +507,23 @@ pub fn label_features(out: &mut Vec<u64>, s: &[Node], heads: &[usize], d: usize)
     out.push(feat(17, &[dn.form.as_bytes(), &hp[..1]]));
     let dist = (d as isize - h as isize).unsigned_abs().min(6) as u8;
     out.push(feat(18, &[&[dist], &dir, &dp, &hp[..1]]));
+    {
+        // The governing word of a coordination or preposition, which decides
+        // the function the whole group carries (OBJ_CO, ADV under AuxP).
+        let gl = s[g].lemma.as_bytes();
+        out.push(feat(20, &[gl, &hp[..1], &dp]));
+        out.push(feat(
+            21,
+            &[&s[g].tag.0, &hp[..1], &[dn.tag.get(CASE), dn.tag.get(MOOD)]],
+        ));
+        // The dependent's own children: does it head an article, a subject?
+        let kids: Vec<usize> = (1..heads.len()).filter(|&i| heads[i] == d).collect();
+        let first = kids.first().map_or(NONE, |&k| ext(&s[k].tag));
+        out.push(feat(22, &[&dp, &first, &[kids.len().min(3) as u8]]));
+        out.push(feat(23, &[dn.lemma.as_bytes(), hn.lemma.as_bytes()]));
+        let pos_in = [u8::from(d == 1), u8::from(d + 1 == s.len())];
+        out.push(feat(24, &[&dp, &pos_in, &hp[..1]]));
+    }
     if matches!(hn.tag.get(POS), b'c' | b'u') && g != 0 {
         // Conjuncts: the governing word's voice/mood with the conjunct's case.
         let gt = &s[g].tag;
@@ -628,7 +669,7 @@ impl<S: Scorer> Parser<S> {
 
 impl Parser<Model> {
     pub fn write(&self, out: &mut impl Write) -> io::Result<()> {
-        out.write_all(b"EPOSPAR1")?;
+        out.write_all(b"EPOSPAR2")?;
         self.arcs.write(out)?;
         self.labels.write(out)?;
         let names = self.label_names.join("\n");
@@ -639,7 +680,7 @@ impl Parser<Model> {
     pub fn read(inp: &mut impl Read) -> io::Result<Self> {
         let mut magic = [0u8; 8];
         inp.read_exact(&mut magic)?;
-        if &magic != b"EPOSPAR1" {
+        if &magic != b"EPOSPAR2" {
             return Err(io::Error::other("not a parser model"));
         }
         let arcs = Model::read(inp)?;
@@ -660,7 +701,7 @@ impl Parser<Model> {
     pub fn load(path: &std::path::Path) -> io::Result<Self> {
         let bytes = crate::perceptron::map_file(path)?;
         let b = AsRef::<[u8]>::as_ref(&*bytes);
-        if b.get(..8) != Some(b"EPOSPAR1".as_slice()) {
+        if b.get(..8) != Some(b"EPOSPAR2".as_slice()) {
             return Err(io::Error::other("not a parser model"));
         }
         let mut at = 8;
@@ -712,38 +753,43 @@ pub fn train(trees: &[TreeExample], label_names: Vec<String>, epochs: usize) -> 
             let pred = p.decode(s);
             p.arcs.tick();
             let gold = &ex.heads;
+            // Feature differences between the gold and predicted trees.
+            let mut plus: Vec<u64> = Vec::new();
+            let mut minus: Vec<u64> = Vec::new();
             for d in 1..s.len() {
                 total += 1;
                 if pred[d] == gold[d] {
                     right += 1;
                 } else {
                     arc_features(&mut fv, s, &pre, gold[d], d);
-                    p.arcs.update(&fv, 1.0);
+                    plus.extend_from_slice(&fv);
                     arc_features(&mut fv, s, &pre, pred[d], d);
-                    p.arcs.update(&fv, -1.0);
+                    minus.extend_from_slice(&fv);
                 }
                 let (gh, ph) = (gold[d], pred[d]);
                 let (gg, pg) = (gold[gh], pred[ph]);
                 if (gg, gh) != (pg, ph) {
                     if gh != 0 {
                         gp_features(&mut fv, s, gg, gh, d);
-                        p.arcs.update(&fv, 1.0);
+                        plus.extend_from_slice(&fv);
                     }
                     if ph != 0 {
                         gp_features(&mut fv, s, pg, ph, d);
-                        p.arcs.update(&fv, -1.0);
+                        minus.extend_from_slice(&fv);
                     }
                 }
             }
             let (gs, ps) = (sib_triples(gold), sib_triples(&pred));
             for t in gs.iter().filter(|t| !ps.contains(t)) {
                 sib_features(&mut fv, s, t.0, t.1, t.2);
-                p.arcs.update(&fv, 1.0);
+                plus.extend_from_slice(&fv);
             }
             for t in ps.iter().filter(|t| !gs.contains(t)) {
                 sib_features(&mut fv, s, t.0, t.1, t.2);
-                p.arcs.update(&fv, -1.0);
+                minus.extend_from_slice(&fv);
             }
+            p.arcs.update(&plus, 1.0);
+            p.arcs.update(&minus, -1.0);
             // Labels are learned on the gold tree.
             for d in 1..s.len() {
                 let guess = p.label(s, &ex.heads, d, &mut fv);

@@ -2,6 +2,8 @@
 //!
 //!   epos-syntax train DEV.conll[,MORE.conll]   (writes grammar/models/*.bin)
 //!   epos-syntax eval TEST.conll
+//!   epos-syntax prep TRAIN.conll[,MORE] OUT.conll   (jackknife-tagged trees, for experiments)
+//!   epos-syntax pexp TREES.conll [epochs]           (train the parser alone; score on every 10th tree)
 //!   epos-syntax parse "ὁ ἀνὴρ τὸν παῖδα ἔλυσεν."
 
 use epos_syntax::conll::{self, is_punct};
@@ -20,6 +22,11 @@ fn grammar_dir() -> std::path::PathBuf {
 fn main() -> io::Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
+        Some("prep") => prep(&args[1], &args[2]),
+        Some("pexp") => pexp(
+            &args[1],
+            args.get(2).and_then(|a| a.parse().ok()).unwrap_or(8),
+        ),
         Some("train") => train(
             &args[1],
             args.get(2).map_or(8, |s| s.parse().unwrap()),
@@ -56,9 +63,39 @@ fn train(path: &str, tagger_epochs: usize, parser_epochs: usize) -> io::Result<(
     eprintln!("candidates ready in {:.1}s", t0.elapsed().as_secs_f32());
     let tg = tagger::train(&examples, memory, tagger_epochs);
 
-    // The parser learns from tags as good as it will get on new text:
-    // each fifth of the treebank is tagged by a tagger trained (with its
-    // memory) on the other four fifths.
+    let (trees, names) = jackknife(&an, &eq, &mut cache, &sents, tagger_epochs, &t0);
+    let p = parser::train(&trees, names, parser_epochs);
+
+    let dir = models_dir();
+    std::fs::create_dir_all(&dir)?;
+    tg.write(&mut BufWriter::new(std::fs::File::create(
+        dir.join("tagger.bin"),
+    )?))?;
+    p.write(&mut BufWriter::new(std::fs::File::create(
+        dir.join("parser.bin"),
+    )?))?;
+    eprintln!(
+        "wrote {} tagger and {}+{} parser weights in {:.1}s",
+        tg.model.len(),
+        p.arcs.len(),
+        p.labels.len(),
+        t0.elapsed().as_secs_f32()
+    );
+    Ok(())
+}
+
+/// Trees whose lemmas and tags come from a tagger that did not see them:
+/// each fifth of the treebank is tagged by a tagger trained (with its
+/// memory) on the other four fifths, so the parser learns from tags as good
+/// as they will be on new text.
+fn jackknife(
+    an: &epos_morph::Analyzer,
+    eq: &Equivalences,
+    cache: &mut HashMap<String, Vec<Cand>>,
+    sents: &[conll::Sentence],
+    tagger_epochs: usize,
+    t0: &Instant,
+) -> (Vec<TreeExample>, Vec<String>) {
     const FOLDS: usize = 5;
     let mut tagged: Vec<Option<(Example, Vec<usize>)>> = (0..sents.len()).map(|_| None).collect();
     for k in 0..FOLDS {
@@ -70,17 +107,10 @@ fn train(path: &str, tagger_epochs: usize, parser_epochs: usize) -> io::Result<(
             .collect();
         let held: Vec<usize> = (0..sents.len()).filter(|i| i % FOLDS == k).collect();
         let mem = memory_of(&train_part);
-        let ex = build_examples(&an, &eq, &mut cache, &train_part, &mem, true);
+        let ex = build_examples(an, eq, cache, &train_part, &mem, true);
         let fold_tagger = tagger::train(&ex, mem, tagger_epochs);
         let held_sents: Vec<&conll::Sentence> = held.iter().map(|&i| &sents[i]).collect();
-        let held_ex = build_examples(
-            &an,
-            &eq,
-            &mut cache,
-            &held_sents,
-            &fold_tagger.memory,
-            false,
-        );
+        let held_ex = build_examples(an, eq, cache, &held_sents, &fold_tagger.memory, false);
         for (i, e) in held.into_iter().zip(held_ex) {
             let chosen = fold_tagger.tag(&Context::new(&e.forms, &e.cands));
             tagged[i] = Some((e, chosen));
@@ -112,19 +142,101 @@ fn train(path: &str, tagger_epochs: usize, parser_epochs: usize) -> io::Result<(
         }
         trees.push(TreeExample { nodes, heads, rels });
     }
-    let p = parser::train(&trees, names, parser_epochs);
+    (trees, names)
+}
 
-    let dir = models_dir();
-    std::fs::create_dir_all(&dir)?;
-    tg.write(&mut BufWriter::new(std::fs::File::create(
-        dir.join("tagger.bin"),
-    )?))?;
-    p.write(&mut BufWriter::new(std::fs::File::create(
-        dir.join("parser.bin"),
-    )?))?;
+/// Write jackknife-tagged training trees (predicted lemma and tag, gold
+/// head and relation) in the treebank format, so parser experiments need
+/// not re-run the taggers.
+fn prep(path: &str, out: &str) -> io::Result<()> {
+    let t0 = Instant::now();
+    let mut sents = Vec::new();
+    for p in path.split(',') {
+        sents.extend(conll::read(&std::fs::read_to_string(p)?));
+    }
+    let an = epos_morph::load_analyzer()?;
+    let eq = Equivalences::load(&grammar_dir());
+    let mut cache = HashMap::new();
+    let (trees, names) = jackknife(&an, &eq, &mut cache, &sents, 6, &t0);
+    let mut text = String::new();
+    for (s, t) in sents.iter().zip(&trees) {
+        text.push_str(&format!("# {}\n", s.id));
+        for i in 1..t.nodes.len() {
+            let n = &t.nodes[i];
+            text.push_str(&format!(
+                "{i}\t{}\t{}\t{}\t{}\t{}\n",
+                s.tokens[i - 1].form,
+                n.lemma,
+                n.tag.as_str(),
+                t.heads[i],
+                names[t.rels[i]]
+            ));
+        }
+        text.push('\n');
+    }
+    std::fs::write(out, text)?;
     eprintln!(
-        "wrote {} tagger and {}+{} parser weights in {:.1}s",
-        tg.model.len(),
+        "wrote {} trees in {:.1}s",
+        trees.len(),
+        t0.elapsed().as_secs_f32()
+    );
+    Ok(())
+}
+
+/// Parser experiment: train on nine tenths of the prepared trees and score
+/// heads (UAS) and heads with relations (LAS) on the rest, punctuation
+/// excluded. The held-out treebank test split is not involved.
+fn pexp(path: &str, epochs: usize) -> io::Result<()> {
+    let t0 = Instant::now();
+    let sents = conll::read(&std::fs::read_to_string(path)?);
+    let mut names: Vec<String> = Vec::new();
+    let mut train = Vec::new();
+    let mut valid = Vec::new();
+    for (k, s) in sents.iter().enumerate() {
+        let mut nodes = vec![Node::root()];
+        let mut heads = vec![0];
+        let mut rels = vec![0];
+        for g in &s.tokens {
+            nodes.push(Node {
+                form: tagger::lower(&g.form),
+                lemma: g.lemma.clone(),
+                tag: g.tag,
+            });
+            heads.push(g.head.min(s.tokens.len()));
+            let r = names.iter().position(|n| *n == g.rel).unwrap_or_else(|| {
+                names.push(g.rel.clone());
+                names.len() - 1
+            });
+            rels.push(r);
+        }
+        let t = TreeExample { nodes, heads, rels };
+        if k % 10 == 0 {
+            valid.push(t);
+        } else {
+            train.push(t);
+        }
+    }
+    let p = parser::train(&train, names, epochs);
+    let (mut n, mut u, mut l) = (0usize, 0usize, 0usize);
+    for t in &valid {
+        let (heads, rels) = p.parse(&t.nodes);
+        for d in 1..t.nodes.len() {
+            if t.nodes[d].tag.get(0) == b'u' {
+                continue;
+            }
+            n += 1;
+            if heads[d] == t.heads[d] {
+                u += 1;
+                l += usize::from(rels[d] == p.label_names[t.rels[d]]);
+            }
+        }
+    }
+    println!(
+        "valid {} trees {} words: UAS {:.2}% LAS {:.2}% ({} arc + {} label weights, {:.0}s)",
+        valid.len(),
+        n,
+        100.0 * u as f64 / n as f64,
+        100.0 * l as f64 / n as f64,
         p.arcs.len(),
         p.labels.len(),
         t0.elapsed().as_secs_f32()

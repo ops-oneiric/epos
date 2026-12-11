@@ -86,47 +86,80 @@ impl Trainer {
     /// The averaged model, dropping weights that average to (near) zero.
     pub fn average(&self) -> Model {
         let t = f64::from(self.t.max(1));
+        let floor: f32 = std::env::var("EPOS_PRUNE")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(1e-4);
         let mut w: Vec<(u64, f32)> = Vec::new();
         for (k, x) in &self.w {
             let total = x.total + f64::from(x.w) * f64::from(self.t - x.ts);
             let avg = (total / t) as f32;
-            if avg.abs() > 1e-4 {
+            if avg.abs() > floor {
                 w.push((*k, avg));
             }
         }
-        w.sort_unstable_by_key(|(k, _)| *k);
-        Model::from_sorted(w)
+        Model::from_pairs(w)
     }
 }
 
 /// A trained model: (feature, weight) records sorted by feature, read in
 /// place (from a memory-mapped file or a buffer) by binary search, so
 /// loading costs nothing and the weights stay out of the heap.
+///
+/// A record is 6 bytes: the feature hash folded to 32 bits and the weight
+/// as a bfloat16 (the top half of an f32). With a few million features a
+/// folded hash meets another feature's about once in a thousand lookups,
+/// and bfloat16 keeps three significant digits: neither moves accuracy,
+/// and the model is half the size of 64-bit keys with f32 weights.
 pub struct Model {
     bytes: Arc<Bytes>,
     off: usize,
     n: usize,
 }
 
-const REC: usize = 12;
+const REC: usize = 6;
+
+fn key32(f: u64) -> u32 {
+    (f ^ (f >> 32)) as u32
+}
+
+fn to_bf16(x: f32) -> u16 {
+    let b = x.to_bits();
+    // round to nearest even
+    (b.wrapping_add(0x7FFF + ((b >> 16) & 1)) >> 16) as u16
+}
+
+fn from_bf16(h: u16) -> f32 {
+    f32::from_bits(u32::from(h) << 16)
+}
 
 impl Default for Model {
     fn default() -> Self {
-        Model::from_sorted(Vec::new())
+        Model::from_pairs(Vec::new())
     }
 }
 
 impl Model {
-    fn from_sorted(pairs: Vec<(u64, f32)>) -> Model {
-        let mut buf = Vec::with_capacity(pairs.len() * REC);
-        for (k, v) in &pairs {
+    fn from_pairs(pairs: Vec<(u64, f32)>) -> Model {
+        let mut folded: Vec<(u32, f32)> = pairs.into_iter().map(|(k, v)| (key32(k), v)).collect();
+        folded.sort_unstable_by_key(|(k, _)| *k);
+        // Two features that fold to one key share its weight.
+        let mut merged: Vec<(u32, f32)> = Vec::with_capacity(folded.len());
+        for (k, v) in folded {
+            match merged.last_mut() {
+                Some(last) if last.0 == k => last.1 += v,
+                _ => merged.push((k, v)),
+            }
+        }
+        let mut buf = Vec::with_capacity(merged.len() * REC);
+        for (k, v) in &merged {
             buf.extend_from_slice(&k.to_le_bytes());
-            buf.extend_from_slice(&v.to_le_bytes());
+            buf.extend_from_slice(&to_bf16(*v).to_le_bytes());
         }
         Model {
             bytes: Arc::new(Bytes::Owned(buf)),
             off: 0,
-            n: pairs.len(),
+            n: merged.len(),
         }
     }
 
@@ -135,8 +168,9 @@ impl Model {
     }
 
     fn get(&self, f: u64) -> f32 {
+        let f = key32(f);
         let r = self.records();
-        let key = |i: usize| u64::from_le_bytes(r[i * REC..i * REC + 8].try_into().unwrap());
+        let key = |i: usize| u32::from_le_bytes(r[i * REC..i * REC + 4].try_into().unwrap());
         let (mut lo, mut hi) = (0, self.n);
         while lo < hi {
             let mid = (lo + hi) / 2;
@@ -144,8 +178,8 @@ impl Model {
                 std::cmp::Ordering::Less => lo = mid + 1,
                 std::cmp::Ordering::Greater => hi = mid,
                 std::cmp::Ordering::Equal => {
-                    let o = mid * REC + 8;
-                    return f32::from_le_bytes(r[o..o + 4].try_into().unwrap());
+                    let o = mid * REC + 4;
+                    return from_bf16(u16::from_le_bytes([r[o], r[o + 1]]));
                 }
             }
         }
@@ -164,7 +198,7 @@ impl Model {
         self.n == 0
     }
 
-    /// Weights are stored as a count, then (key, f32) pairs sorted by key.
+    /// Weights are stored as a count, then (u32 key, bf16) pairs sorted by key.
     pub fn write(&self, out: &mut impl Write) -> io::Result<()> {
         out.write_all(&(self.n as u64).to_le_bytes())?;
         out.write_all(self.records())
