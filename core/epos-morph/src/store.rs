@@ -110,7 +110,7 @@ impl Store {
     pub fn from_bytes(bytes: Bytes) -> io::Result<Store> {
         let b = bytes.as_ref();
         if b.len() < 8 || &b[..8] != MAGIC {
-            return Err(io::Error::other("not an Epos morphology file"));
+            return Err(crate::format_error("morphology", MAGIC, b));
         }
         let mut sec = [(0, 0); SECTIONS];
         let mut at = 8;

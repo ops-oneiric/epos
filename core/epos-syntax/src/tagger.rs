@@ -366,7 +366,11 @@ impl Tagger<Model> {
         let mut magic = [0u8; 8];
         inp.read_exact(&mut magic)?;
         if &magic != b"EPOSTAG2" {
-            return Err(io::Error::other("not a tagger model"));
+            return Err(epos_morph::format_error(
+                "tagger model",
+                b"EPOSTAG2",
+                &magic,
+            ));
         }
         Ok(Tagger {
             model: Model::read(inp)?,
@@ -379,7 +383,7 @@ impl Tagger<Model> {
         let bytes = crate::perceptron::map_file(path)?;
         let b = AsRef::<[u8]>::as_ref(&*bytes);
         if b.get(..8) != Some(b"EPOSTAG2".as_slice()) {
-            return Err(io::Error::other("not a tagger model"));
+            return Err(epos_morph::format_error("tagger model", b"EPOSTAG2", b));
         }
         let mut at = 8;
         let model = Model::in_place(&bytes, &mut at)?;

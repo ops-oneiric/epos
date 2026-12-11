@@ -138,3 +138,21 @@ fn is_fresh(path: &std::path::Path) -> bool {
     }
     sources.iter().all(|s| mtime(s).is_none_or(|t| t < cache))
 }
+
+/// The error for an engine file whose header is not `want`: names the
+/// version found when it is an older (or newer) Epos file, and how to
+/// rebuild, since the app and its bundled files must come from one build.
+pub fn format_error(kind: &str, want: &[u8; 8], got: &[u8]) -> std::io::Error {
+    let head = got.get(..8).unwrap_or(got);
+    let msg = if head.len() == 8 && head[..7] == want[..7] {
+        format!(
+            "the {kind} file is format {} but this engine reads {}: rebuild the app's files \
+             and engine together (tools/ios/bundle-assets.sh, then tools/ios/build-xcframework.sh)",
+            String::from_utf8_lossy(head),
+            String::from_utf8_lossy(want)
+        )
+    } else {
+        format!("not an Epos {kind} file")
+    };
+    std::io::Error::other(msg)
+}

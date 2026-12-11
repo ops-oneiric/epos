@@ -681,7 +681,11 @@ impl Parser<Model> {
         let mut magic = [0u8; 8];
         inp.read_exact(&mut magic)?;
         if &magic != b"EPOSPAR2" {
-            return Err(io::Error::other("not a parser model"));
+            return Err(epos_morph::format_error(
+                "parser model",
+                b"EPOSPAR2",
+                &magic,
+            ));
         }
         let arcs = Model::read(inp)?;
         let labels = Model::read(inp)?;
@@ -702,7 +706,7 @@ impl Parser<Model> {
         let bytes = crate::perceptron::map_file(path)?;
         let b = AsRef::<[u8]>::as_ref(&*bytes);
         if b.get(..8) != Some(b"EPOSPAR2".as_slice()) {
-            return Err(io::Error::other("not a parser model"));
+            return Err(epos_morph::format_error("parser model", b"EPOSPAR2", b));
         }
         let mut at = 8;
         let arcs = Model::in_place(&bytes, &mut at)?;

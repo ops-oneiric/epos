@@ -18,8 +18,17 @@ BIN="$ROOT/core/target/release"
 echo "compiling morphology…"
 "$BIN/epos-morph" compile grammar/build/morph.bin
 
-if [[ ! -f grammar/models/parser.bin && $TRAIN == 1 ]]; then
-  echo "training tagger and parser (one time)…"
+# Models must match the engine's format: an older pair (from before a
+# format change) is treated as missing, so it is retrained or left out.
+current() { [[ -f "grammar/models/$1.bin" && "$(head -c 8 "grammar/models/$1.bin")" == "$2" ]]; }
+MODELS=0
+current tagger EPOSTAG2 && current parser EPOSPAR2 && MODELS=1
+if [[ $MODELS == 0 && -f grammar/models/parser.bin ]]; then
+  echo "the trained models are in an older format"
+fi
+
+if [[ $MODELS == 0 && $TRAIN == 1 ]]; then
+  echo "training tagger and parser (~20 min)…"
   if [[ ! -f data/build/treebank/attic.dev.conll ]]; then
     mkdir -p ../perseusdl ../vgorman1
     [[ -d ../perseusdl/treebank_data ]] || git clone --depth 1 https://github.com/PerseusDL/treebank_data ../perseusdl/treebank_data
@@ -29,6 +38,7 @@ if [[ ! -f grammar/models/parser.bin && $TRAIN == 1 ]]; then
       "../vgorman1/greek-dependency-trees/xml versions" data/build/treebank
   fi
   "$BIN/epos-syntax" train data/build/treebank/attic.dev.conll,data/build/treebank/other.conll 6 8
+  current tagger EPOSTAG2 && current parser EPOSPAR2 && MODELS=1
 fi
 
 FILES=(
@@ -40,7 +50,7 @@ FILES=(
   e2g/lemma-freq.tsv
   notes/rules.json
 )
-[[ -f grammar/models/parser.bin ]] && FILES+=(models/tagger.bin models/parser.bin)
+[[ $MODELS == 1 ]] && FILES+=(models/tagger.bin models/parser.bin)
 
 rm -rf "$DEST"
 for f in "${FILES[@]}"; do
@@ -53,4 +63,4 @@ cp LICENSE-DATA.md "$DEST/"
 mkdir -p "$DEST/polish"
 { echo "# Greek of eval/e2g/dev.tsv"; grep -v '^#' eval/e2g/dev.tsv | cut -f4; } > "$DEST/polish/sentences.txt"
 du -sh "$DEST"
-[[ -f grammar/models/parser.bin ]] || echo "note: no models; Greek → English is disabled in this build"
+[[ $MODELS == 1 ]] || echo "note: no models; Greek → English is disabled in this build"

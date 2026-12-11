@@ -59,6 +59,13 @@ On a Mac with Xcode 26, [rustup](https://rustup.rs) and
 Repeat step 1 after grammar changes and step 2 after engine changes. Steps 3
 and 4 are needed once (and after editing `project.yml`).
 
+
+**After pulling new changes**, run steps 1 and 2 again before building: the
+engine and its files come from one build, and an app with one but not the
+other stops with an error such as "the morphology file is format EPOSMRF1 but
+this engine reads EPOSMRF2". Step 1 retrains the models when their format has
+changed.
+
 ## Tests
 
 ```bash
