@@ -93,6 +93,25 @@ enum GreekComposer {
         return out
     }
 
+    /// The precomposed forms offered when a letter's key is held: the
+    /// accents, breathings and their common combinations, in the order a
+    /// learner reaches for them. Empty for letters that take no marks.
+    static func variants(of c: Character) -> [Character] {
+        let combos: [[Diacritic]] = [
+            [.acute], [.grave], [.circumflex], [.smooth], [.rough],
+            [.smooth, .acute], [.rough, .acute], [.smooth, .circumflex], [.rough, .circumflex],
+            [.iotaSubscript], [.acute, .iotaSubscript], [.circumflex, .iotaSubscript],
+            [.diaeresis], [.diaeresis, .acute],
+        ]
+        var out: [Character] = []
+        for marks in combos {
+            var x: Character? = c
+            for m in marks { x = x.flatMap { apply(m, to: $0) } }
+            if let x, x != c, !out.contains(x) { out.append(x) }
+        }
+        return out
+    }
+
     /// Letters of the keyboard in Greek order by rows (the standard Greek
     /// layout, with ς where Latin has W).
     static let rows: [[Character]] = [

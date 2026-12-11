@@ -14,6 +14,8 @@ struct KeyboardView: View {
     let actions: KeyboardActions
     @State private var shift = false
     @State private var symbols = false
+    /// The letter whose held key opened the accented-forms strip.
+    @State private var held: Character?
 
     private let symbolRows: [[String]] = [
         ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
@@ -23,9 +25,20 @@ struct KeyboardView: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 5) {
-                ForEach(Diacritic.allCases) { d in
-                    key(d.label, font: .system(size: 22), tint: true) { actions.mark(d) }
-                        .accessibilityLabel(d.name)
+                if let held {
+                    // A held letter: its accented forms replace the marks.
+                    ForEach(GreekComposer.variants(of: held), id: \.self) { v in
+                        key(String(v), tint: true) {
+                            actions.insert(String(v))
+                            self.held = nil
+                        }
+                    }
+                    key("✕", wide: 0.8) { self.held = nil }.accessibilityLabel("Close accented forms")
+                } else {
+                    ForEach(Diacritic.allCases) { d in
+                        key(d.label, font: .system(size: 22), tint: true) { actions.mark(d) }
+                            .accessibilityLabel(d.name)
+                    }
                 }
             }
             if symbols {
@@ -43,9 +56,11 @@ struct KeyboardView: View {
                         }
                         ForEach(row, id: \.self) { c in
                             let s = shift ? String(c).uppercased() : String(c)
-                            key(s) {
+                            let letter = Character(s)
+                            key(s, onHold: GreekComposer.variants(of: letter).isEmpty ? nil : { held = letter }) {
                                 actions.insert(s)
                                 shift = false
+                                held = nil
                             }
                         }
                         if i == 2 {
@@ -70,17 +85,31 @@ struct KeyboardView: View {
         .padding(.vertical, 8)
     }
 
+    /// A key. With `onHold`, holding it (0.35 s) calls `onHold` instead of
+    /// `action`; VoiceOver offers the same as a named action.
+    @ViewBuilder
     private func key(
         _ label: String, wide: CGFloat = 1, font: Font = .system(size: 22), tint: Bool = false,
-        action: @escaping () -> Void
+        onHold: (() -> Void)? = nil, action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(font)
-                .frame(maxWidth: .infinity, minHeight: 42)
-                .contentShape(Rectangle())
+        let face = Text(label)
+            .font(font)
+            .frame(maxWidth: .infinity, minHeight: 42)
+            .contentShape(Rectangle())
+        Group {
+            if let onHold {
+                face
+                    .onTapGesture(perform: action)
+                    .onLongPressGesture(minimumDuration: 0.35, perform: onHold)
+                    .accessibilityElement()
+                    .accessibilityLabel(label)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction(.default, action)
+                    .accessibilityAction(named: "Accented forms", onHold)
+            } else {
+                Button(action: action) { face }.buttonStyle(.plain)
+            }
         }
-        .buttonStyle(.plain)
         .foregroundStyle(.primary)
         .background(
             RoundedRectangle(cornerRadius: 9, style: .continuous)

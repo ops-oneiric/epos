@@ -29,6 +29,16 @@ final class KeyboardTests: XCTestCase {
         XCTAssertNil(type("α", .diaeresis))
     }
 
+    func testHeldKeyVariants() {
+        let a = GreekComposer.variants(of: "α")
+        XCTAssertEqual(Array(a.prefix(5)), ["ά", "ὰ", "ᾶ", "ἀ", "ἁ"])
+        XCTAssertTrue(a.contains("ᾳ") && a.contains("ἅ") && a.contains("ᾷ"))
+        XCTAssertFalse(GreekComposer.variants(of: "ε").contains("ᾳ"))
+        XCTAssertEqual(GreekComposer.variants(of: "ρ"), ["ῤ", "ῥ"])
+        XCTAssertTrue(GreekComposer.variants(of: "ι").contains("ΐ"))
+        XCTAssertTrue(GreekComposer.variants(of: "τ").isEmpty)
+    }
+
     func testFinalSigma() {
         XCTAssertEqual(GreekComposer.finalSigma(before: " ", previous: "σ"), "ς")
         XCTAssertEqual(GreekComposer.finalSigma(before: ".", previous: "σ"), "ς")
