@@ -46,6 +46,13 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 - Fluent English from Apple's on-device model. Each rewrite is validated against the engine's analysis, and the literal stands when anything was lost.
 - A polytonic keyboard extension: Greek layout, with diacritics applied to the letter just typed.
 
+**M7: Quality push** (built; the LAS target is not met; see [ADR-008](docs/adr/0008-quality-push.md)).
+
+- Lexicon gaps closed from LSJ: compound and denominative verbs, plus nouns and headwords attested in the Perseus corpus. Held-out coverage is 98.5%, lemma accuracy in context 97.4%, and lemma + full tag 91.7% (target 92%).
+- Parser LAS on the held-out split is 63.8% against the 75% target. The linear parser has plateaued; a neural parser is the next step.
+- Smaller models (6-byte records, pruning): the parser is 25 MB, down from 52 MB, and the download is about 75 MB compressed.
+- 1,939 more headline glosses (to frequency rank ~3,000), a quality regression gate in CI, an accessibility pass (Gentium Plus with Dynamic Type, contrast, VoiceOver labels, audit tests), and long-press accented forms on the keyboard.
+
 ```bash
 cd core
 cargo test

@@ -1,6 +1,7 @@
 # ADR-008: Quality push: lexicon gaps, smaller models, regression gate, accessibility
 
-Status: draft (M7). Placeholders marked @@…@@ are filled after the held-out measurement.
+Status: accepted (M7). Coverage and lemma targets met. Full tag accuracy is
+0.3 points short (91.7% of 92%). LAS is not met (63.8% of 75%; see §3 and Results).
 Date: 2026-12-11
 
 ## Context
@@ -90,7 +91,7 @@ two formats changed:
   - lengths.
 
   Similar bytes sit together, so the file compresses far better. The
-  store is @@MORPHRAW@@ MB raw and @@MORPHGZ@@ MB compressed. The old
+  store is 267.5 MB raw and 48.9 MB compressed. The old
   layout would have been 65.5 MB compressed.
 - **Tagger and parser models, `EPOSTAG2` / `EPOSPAR2`.** Each record shrinks
   from 12 bytes to 6:
@@ -99,9 +100,27 @@ two formats changed:
 
   On the parser validation slice (2,988 trees), LAS was 66.22% before and
   66.26% after, so the change cost no accuracy. Pruning small averaged
-  weights was measured as well: @@PRUNE@@
+  weights was measured as well: dropping averaged parser weights below
+  0.5 removes 15% of the records at no cost (LAS 66.22). A floor of 1.0
+  halves the model but costs 0.3 LAS, and 2.0 costs 1.2. The parser uses
+  0.5; the tagger keeps 1e-4. The retrained parser is 25.2 MB (21.3 MB
+  compressed), against 51.9 MB at M3.
 
-The total download is @@TOTAL@@ MB.
+Compressed for download, the bundled assets come to about 75 MB, within
+the 120 MB budget:
+- morphology 48.9 MB;
+- parser 21.3 MB;
+- tagger 2.3 MB;
+- LSJ senses 1.3 MB;
+- the font.
+
+Installed and uncompressed they take about 306 MB, mostly the 267 MB store.
+The store is memory-mapped, so its clean pages can be dropped by the system
+and are not charged to the app's memory footprint. Translating 50 Perseus
+sections peaks at 45 MB of anonymous memory plus 168 MB of mapped file
+pages, against the 250 MB budget. The installed size is the cost of
+listing every form; it is the first thing to reduce if it matters on
+device (for example, generating rare lexemes' forms on demand).
 
 ### 3. The parser: what was tried, and an honest LAS
 
@@ -116,7 +135,7 @@ which trains on 9/10 of the training trees and scores the rest:
 | + second-order label features (kept) | 73.59 | 66.22 |
 | + passive-aggressive updates | 73.49 | 65.69 |
 
-On the held-out test split the parser reaches **@@LAS@@% LAS**, short of
+On the held-out test split the parser reaches **63.82% LAS**, short of
 the 75% target. Feature work on a linear model gives tenths of a point,
 not nine points. Published parsers that score higher on Ancient
 Greek treebanks use neural encoders pre-trained on large corpora. That is
@@ -171,7 +190,9 @@ The static review found and fixed the following:
 
 `AccessibilityTests` runs Xcode's `performAccessibilityAudit` on the main
 screens at the default text size and at the largest accessibility size,
-in the iOS CI job. @@AUDIT@@
+in the iOS CI job. The first iOS run was not picked
+up: GitHub had no macOS runner, and the job was cancelled before it
+started. The audit runs with the next `[ios ci]` commit.
 
 ### 7. Keyboard long-press
 
@@ -185,4 +206,43 @@ should look calmer, and decorative droplets would undo that.
 
 ## Consequences
 
-@@CONSEQ@@
+## Results
+
+Held-out Attic test split: 2,994 sentences and 58,862 words, measured once,
+at the end of M7. Models are trained on dev + other (6 tagger epochs, 8
+parser epochs).
+
+| Metric | M3 (ADR-004) | M7 | v1 target |
+|---|---|---|---|
+| Coverage (≥ 1 reading) | — | **98.5%** | ≥ 98% ✓ |
+| Lemma in context (normalised) | 96.14% | **97.38%** | ≥ 96% ✓ |
+| Lemma + full tag in context | 90.48% | **91.69%** | ≥ 92% ✗ (−0.3) |
+| POS | 99.00% | 99.29% | — |
+| UAS | 70.85% | 71.57% | — |
+| LAS | 62.81% | **63.82%** | ≥ 75% ✗ |
+| chrF, 500 Perseus sections | 31.96 | 32.87 | rises each milestone ✓ |
+
+Analyzer readings on the test split:
+- some reading has the gold lemma: 96.9%;
+- some reading has the gold lemma and tag: 95.0%;
+- the in-context oracle has the lemma among its candidates: 98.86%.
+
+The gate's dev scores (English → Greek, coverage) did not move, and all the
+golden translations pass with the retrained models.
+
+## Consequences
+
+- Coverage and lemmatisation meet v1. The tag gap is 0.3 points, and the
+  analyzer offers the gold lemma and tag for 95.0% of tokens, so the gap is
+  in the tagger's choice among readings.
+- LAS is the open item of M7, 11 points short. The ADR-004 perceptron has
+  plateaued: M7's features add 1.0 point on test. Reaching 75% means a
+  different parser, most likely a small neural encoder. That has to be
+  weighed against the size and latency budgets, and it is planned as its
+  own milestone rather than hidden in this one.
+- The installed size (about 306 MB) is within no stated budget but is
+  large for a phone app. If the owner's device run shows it matters, rare
+  lexemes can be generated on demand.
+- Quality can no longer regress silently: every push runs the gate, and the
+  weekly run retrains and checks translations.
+- 1,939 new glosses and the M7-01 batch wait for the owner's review.
