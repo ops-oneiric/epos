@@ -461,7 +461,7 @@ pub fn train(examples: &[Example], memory: Memory, epochs: usize) -> Tagger<Mode
         );
     }
     Tagger {
-        model: tg.model.average(),
+        model: tg.model.average(1e-4),
         memory: tg.memory,
     }
 }

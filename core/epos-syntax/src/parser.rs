@@ -817,8 +817,11 @@ pub fn train(trees: &[TreeExample], label_names: Vec<String>, epochs: usize) -> 
         );
     }
     Parser {
-        arcs: p.arcs.average(),
-        labels: p.labels.average(),
+        // Averaged weights below 0.5 are noise: dropping them removes 15% of
+        // the records at no measured cost (validation LAS 66.22 vs 66.26
+        // unpruned; a floor of 1.0 costs 0.3, 2.0 costs 1.2).
+        arcs: p.arcs.average(0.5),
+        labels: p.labels.average(0.5),
         label_names: p.label_names,
     }
 }

@@ -83,13 +83,9 @@ impl Trainer {
         }
     }
 
-    /// The averaged model, dropping weights that average to (near) zero.
-    pub fn average(&self) -> Model {
+    /// The averaged model, dropping weights whose average is below `floor`.
+    pub fn average(&self, floor: f32) -> Model {
         let t = f64::from(self.t.max(1));
-        let floor: f32 = std::env::var("EPOS_PRUNE")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(1e-4);
         let mut w: Vec<(u64, f32)> = Vec::new();
         for (k, x) in &self.w {
             let total = x.total + f64::from(x.w) * f64::from(self.t - x.ts);
