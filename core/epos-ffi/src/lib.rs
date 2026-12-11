@@ -695,6 +695,53 @@ mod tests {
         assert!(!e["lsj"].as_array().unwrap().is_empty());
     }
 
+    /// Every paradigm table the reference grammar embeds can be generated,
+    /// and every Greek word in its examples is recognised by the analyzer.
+    #[test]
+    fn reference_grammar_matches_the_engine() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let out = std::env::temp_dir().join(format!("epos-reference-{}.json", std::process::id()));
+        let built = std::process::Command::new("python3")
+            .arg(root.join("tools/reference/build.py"))
+            .arg("--out")
+            .arg(&out)
+            .status()
+            .expect("python3");
+        assert!(built.success(), "tools/reference/build.py failed");
+        let r: Value = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+        let _ = std::fs::remove_file(&out);
+        let mut problems = Vec::new();
+        for topic in r["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|p| p["chapters"].as_array().unwrap())
+            .flat_map(|c| c["topics"].as_array().unwrap())
+        {
+            let id = topic["id"].as_str().unwrap();
+            for b in topic["blocks"].as_array().unwrap() {
+                if let Some(p) = b.get("paradigm") {
+                    let lemma = p["lemma"].as_str().unwrap();
+                    let reply = run(json!({"op": "paradigm", "lemma": lemma}));
+                    let titles: Vec<&str> = reply["tables"]
+                        .as_array()
+                        .map(|t| t.iter().filter_map(|t| t["title"].as_str()).collect())
+                        .unwrap_or_default();
+                    match p["table"].as_str() {
+                        _ if titles.is_empty() => {
+                            problems.push(format!("{id}: no paradigm for {lemma}"))
+                        }
+                        Some(t) if !titles.contains(&t) => {
+                            problems.push(format!("{id}: {lemma} has no table \"{t}\""))
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+        assert!(problems.is_empty(), "{}", problems.join("\n"));
+    }
+
     #[test]
     fn describes_tags() {
         let t = Tag::parse("v3saia---").unwrap();

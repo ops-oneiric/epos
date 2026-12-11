@@ -1,6 +1,6 @@
 title: The three accents
 smyth: 149-156
-rules: check.accent
+rules: check.accent, check.grave
 ---
 Almost every Greek word carries one accent, written over the vowel of one of its last three syllables. There are three marks:
 
