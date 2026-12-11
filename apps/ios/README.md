@@ -10,9 +10,10 @@ Epos/
   Engine/     Engine.swift (C ABI wrapper), Replies.swift (JSON types)
   Design/     tokens, the Metal droplet shader, spring-driven DropletField
   Views/      Home, Word Inspector, Paradigm, Explain, History, Settings
-  Model/      Mode, HistoryEntry
+  Model/      Mode, HistoryEntry, VocabEntry, RuleNotes
   Grammar/    engine assets, copied by tools/ios/bundle-assets.sh (git-ignored)
-EposTests/    engine tests and timing budgets
+Keyboard/     the EposKeyboard extension (polytonic Greek keyboard)
+EposTests/    engine tests, timing budgets, keyboard composition
 EposUITests/  screenshot walk-through
 ```
 
@@ -68,3 +69,14 @@ xcodebuild test -scheme Epos -destination 'platform=iOS Simulator,name=iPhone 17
 `EngineTests` checks the engine through the C ABI and times the single-word
 budget. `ScreenshotTests` walks the main screens; set
 `TEST_RUNNER_SCREENSHOT_DIR=/some/dir` to save PNGs.
+
+## Fluent mode and the keyboard
+
+**Fluent English** needs Apple Intelligence (Settings → Apple Intelligence &
+Siri). To measure it, open Settings → Fluent mode check → Run, wait for the 60
+sentences, then Share report. The M6 target is fewer than 15% rejected.
+Rejected rewrites are also logged on the device in `polish-rejections.jsonl`.
+
+**The keyboard**: Settings → General → Keyboard → Keyboards → Add New
+Keyboard → Epos Greek. Type a letter, then its diacritics in any order
+(α ´ ῾ → ἅ). Tap a mark again to remove it.

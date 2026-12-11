@@ -39,6 +39,13 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 - A C ABI with JSON requests (`core/epos-ffi`) feeds a SwiftUI app with Greek → English, English → Greek and Check my Greek on one liquid screen.
 - The app has Beta Code and transliteration input, a Word Inspector that splits words into morpheme droplets, Explain cards from the rule trace, and on-device history.
 
+**M6: Learner features and fluent mode** (built; the rejection-rate check waits on the owner's iPhone; see [ADR-007](docs/adr/0007-learner-features-and-fluent-mode.md)).
+
+- Grammar notes, with Smyth references, for all 63 rules the engine and checker can cite. A test keeps coverage at 100%.
+- A paradigm explorer with grammar-book tables and principal parts, and a vocabulary list grouped by frequency band.
+- Fluent English from Apple's on-device model. Each rewrite is validated against the engine's analysis, and the literal stands when anything was lost.
+- A polytonic keyboard extension: Greek layout, with diacritics applied to the letter just typed.
+
 ```bash
 cd core
 cargo test

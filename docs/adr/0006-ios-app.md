@@ -151,4 +151,4 @@ That is about 82 MB plus the app binary: under the 120 MB budget. Installed size
 - The parser's float weights barely compress. Quantising them to 8 or 16 bits would roughly halve the download; that is noted for M6.
 - The models are still git-ignored build outputs, so a fresh checkout needs about 20 minutes of training before Greek → English works. A release asset, or committing them with Git LFS, would remove that step.
 - Gentium Plus (PLAN §4.4) is not bundled yet. The alpha uses the system serif, which falls back to a polytonic face for Greek Extended. Font testing remains for M6.
-- Not in M5: satellite droplets for ambiguity, the keyboard extension, the literal ⇄ fluent slider, the vocabulary list and grammar notes (all M6+ in the plan).
+- Not in M5: satellite droplets for ambiguity, the keyboard extension, the literal ⇄ fluent slider, the vocabulary list and grammar notes. All but the satellite droplets came in M6 (ADR-007).
