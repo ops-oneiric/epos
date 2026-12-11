@@ -24,7 +24,9 @@ if [[ ! -f grammar/models/parser.bin && $TRAIN == 1 ]]; then
     mkdir -p ../perseusdl ../vgorman1
     [[ -d ../perseusdl/treebank_data ]] || git clone --depth 1 https://github.com/PerseusDL/treebank_data ../perseusdl/treebank_data
     [[ -d ../vgorman1/greek-dependency-trees ]] || git clone --depth 1 https://github.com/vgorman1/Greek-Dependency-Trees ../vgorman1/greek-dependency-trees
-    python3 tools/eval/treebank.py
+    mkdir -p data/build/treebank
+    python3 -I tools/eval/treebank.py ../perseusdl/treebank_data/v2.1/Greek/texts \
+      "../vgorman1/greek-dependency-trees/xml versions" data/build/treebank
   fi
   "$BIN/epos-syntax" train data/build/treebank/attic.dev.conll,data/build/treebank/other.conll 6 8
 fi

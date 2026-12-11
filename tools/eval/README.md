@@ -7,7 +7,9 @@ Python 3.11+, standard library only. All paths are relative to the repository ro
    ```bash
    git clone https://github.com/PerseusDL/treebank_data ../perseusdl/treebank_data
    git clone https://github.com/vgorman1/Greek-Dependency-Trees ../vgorman1/greek-dependency-trees
-   python3 tools/eval/treebank.py
+   mkdir -p data/build/treebank
+   python3 -I tools/eval/treebank.py ../perseusdl/treebank_data/v2.1/Greek/texts \
+     "../vgorman1/greek-dependency-trees/xml versions" data/build/treebank
    ```
 
 2. **Lexicon and accent oracle.** Download the Ancient Greek Wiktextract dump from kaikki.org to `data/sources/raw/kaikki/grc.jsonl`, then build the lexicon and the accent oracle `data/build/oracle/forms.tsv`:
