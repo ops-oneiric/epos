@@ -46,3 +46,43 @@ jobs:
           workspaces: core
       - run: cargo build --release --lib --target aarch64-apple-ios
       - run: cargo build --release --lib --target aarch64-apple-ios-sim
+
+  ios-app:
+    # On demand only (macOS minutes cost 10x): builds the engine library and
+    # the app, runs the tests on a simulator and uploads screenshots. Without
+    # trained models (training takes ~20 min), Greek → English is skipped.
+    name: iOS app (simulator tests and screenshots)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios, aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+      - run: brew install xcodegen
+      - run: tools/ios/bundle-assets.sh --no-train
+      - run: tools/ios/build-xcframework.sh
+      - name: Test on a simulator
+        shell: bash
+        working-directory: apps/ios
+        run: |
+          xcodegen
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "simulator $UDID"
+          set +e
+          TEST_RUNNER_SCREENSHOT_DIR="$PWD/screenshots" xcodebuild test \
+            -scheme Epos -destination "id=$UDID" > xcodebuild.log 2>&1
+          status=$?
+          grep -E "error:|warning: .*/Epos/|Test Case|inspect:|\*\*" xcodebuild.log | tail -150
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-app
+          path: |
+            apps/ios/screenshots
+            apps/ios/xcodebuild.log

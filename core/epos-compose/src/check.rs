@@ -849,7 +849,8 @@ impl<'a> Checker<'a> {
             if nw.readings.iter().any(|(_, t)| {
                 matches!(t.get(POS), b'n' | b'a') && t.get(CASE) == b'n' && t.get(NUMBER) == num
             }) {
-                subjects.push((b'3', num, false, i));
+                // Name the noun phrase (οἱ παῖδες), not the article alone.
+                subjects.push((b'3', num, false, j));
             }
         }
         // A neuter plural subject (τά …) is ambiguous with the accusative: skipped.
@@ -868,7 +869,12 @@ impl<'a> Checker<'a> {
                 rule: "agreement",
                 message: format!(
                     "the verb does not agree with its subject {} in person and number",
-                    toks[si].0
+                    if si > 0 && matches!(toks[si - 1].0.as_str(), "ὁ" | "ἡ" | "οἱ" | "αἱ")
+                    {
+                        format!("{} {}", toks[si - 1].0, toks[si].0)
+                    } else {
+                        toks[si].0.clone()
+                    }
                 ),
                 suggestion: None,
             });

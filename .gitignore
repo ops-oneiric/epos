@@ -25,3 +25,11 @@ grammar/models/
 
 # Compiled engine assets (epos-morph compile / cached by the tools)
 grammar/build/
+
+# iOS app: bundled engine assets and the built XCFramework
+apps/ios/Epos/Grammar/
+apps/ios/Frameworks/
+apps/ios/*.xcodeproj/
+apps/ios/Local.xcconfig
+apps/ios/Epos/Info.plist
+apps/ios/screenshots/

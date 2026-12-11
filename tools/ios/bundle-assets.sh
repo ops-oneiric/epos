@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Gather the engine's runtime files into apps/ios/Epos/Grammar (git-ignored),
+# which the app bundles as its grammar root. Builds what is missing:
+#   - grammar/build/morph.bin (compiled morphology; ~10 s)
+#   - grammar/models/{tagger,parser}.bin (trained from the treebanks; ~20 min,
+#     once). Pass --no-train to skip; the app then composes, checks and
+#     inspects words but cannot translate Greek → English.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+ROOT=$(pwd)
+DEST="$ROOT/apps/ios/Epos/Grammar"
+TRAIN=1
+[[ "${1:-}" == "--no-train" ]] && TRAIN=0
+
+cargo build --manifest-path core/Cargo.toml --release -p epos-morph -p epos-syntax
+BIN="$ROOT/core/target/release"
+
+echo "compiling morphology…"
+"$BIN/epos-morph" compile grammar/build/morph.bin
+
+if [[ ! -f grammar/models/parser.bin && $TRAIN == 1 ]]; then
+  echo "training tagger and parser (one time)…"
+  if [[ ! -f data/build/treebank/attic.dev.conll ]]; then
+    mkdir -p ../perseusdl ../vgorman1
+    [[ -d ../perseusdl/treebank_data ]] || git clone --depth 1 https://github.com/PerseusDL/treebank_data ../perseusdl/treebank_data
+    [[ -d ../vgorman1/greek-dependency-trees ]] || git clone --depth 1 https://github.com/vgorman1/Greek-Dependency-Trees ../vgorman1/greek-dependency-trees
+    python3 tools/eval/treebank.py
+  fi
+  "$BIN/epos-syntax" train data/build/treebank/attic.dev.conll,data/build/treebank/other.conll 6 8
+fi
+
+FILES=(
+  build/morph.bin
+  meaning/glosses.tsv
+  lexicon/lsj/senses.jsonl
+  lexicon/lemma-equivalences.tsv
+  e2g/english.tsv
+  e2g/lemma-freq.tsv
+)
+[[ -f grammar/models/parser.bin ]] && FILES+=(models/tagger.bin models/parser.bin)
+
+rm -rf "$DEST"
+for f in "${FILES[@]}"; do
+  mkdir -p "$DEST/$(dirname "$f")"
+  cp "grammar/$f" "$DEST/$f"
+done
+cp LICENSE-DATA.md "$DEST/"
+du -sh "$DEST"
+[[ -f grammar/models/parser.bin ]] || echo "note: no models; Greek → English is disabled in this build"

@@ -1,0 +1,192 @@
+import SwiftUI
+
+/// The Word Inspector (PLAN §5.2.3): the word splits into its morphemes, then
+/// parse, lemma, senses and the paradigm.
+struct InspectorView: View {
+    let word: String
+    @State private var reply: InspectReply?
+    @State private var error: String?
+    @State private var selected = 0
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    if let reply, !reply.analyses.isEmpty {
+                        let a = reply.analyses[min(selected, reply.analyses.count - 1)]
+                        MorphemeSplit(parts: a.parts)
+                            .id(a.id)
+                            .frame(maxWidth: .infinity)
+                        if reply.analyses.count > 1 {
+                            readingsPicker(reply.analyses)
+                        }
+                        details(a)
+                    } else if let reply, reply.analyses.isEmpty {
+                        ContentUnavailableView(
+                            "Not recognised", systemImage: "questionmark.bubble",
+                            description: Text("\(reply.word) is not in the lexicon yet."))
+                    } else if let error {
+                        ContentUnavailableView("Could not inspect", systemImage: "exclamationmark.bubble", description: Text(error))
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 160)
+                    }
+                }
+                .padding(24)
+            }
+            .background(Theme.canvas)
+            .navigationTitle(word)
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .presentationDetents([.medium, .large])
+        .presentationBackground(.regularMaterial)
+        .task {
+            do { reply = try await Engine.shared.inspect(word) } catch { self.error = error.localizedDescription }
+        }
+    }
+
+    private func readingsPicker(_ analyses: [Analysis]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(Array(analyses.enumerated()), id: \.offset) { i, a in
+                    Button {
+                        withAnimation(Theme.spring) { selected = i }
+                    } label: {
+                        Text("\(a.lemma) · \(a.short)")
+                            .font(.footnote)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                    }
+                    .buttonStyle(.plain)
+                    .glassEffect(i == selected ? .regular.tint(Theme.aetherStart.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
+                }
+            }
+        }
+        .accessibilityLabel("\(analyses.count) possible readings")
+    }
+
+    private func details(_ a: Analysis) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(a.parse.capitalizedFirst)
+                    .font(.headline.weight(.regular))
+                    .foregroundStyle(Theme.ink)
+                Text("from \(a.lemma)")
+                    .font(Theme.greek(20))
+                    .foregroundStyle(Theme.quiet)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(a.gloss).font(.title3.weight(.light))
+                ForEach(a.readings, id: \.self) { r in
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("→ \(r.text)")
+                        if let note = r.note {
+                            Text(note).font(.caption).foregroundStyle(Theme.quiet)
+                        }
+                    }
+                }
+                if !a.alternatives.isEmpty {
+                    Text("also: " + a.alternatives.joined(separator: ", "))
+                        .font(.callout)
+                        .foregroundStyle(Theme.quiet)
+                }
+            }
+            if !a.lsj.isEmpty {
+                DisclosureGroup("Liddell–Scott–Jones") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(Array(a.lsj.enumerated()), id: \.offset) { _, s in
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text(s.n ?? "").font(.caption.weight(.semibold)).foregroundStyle(Theme.quiet)
+                                Text(s.tr.joined(separator: "; ")).font(.callout)
+                            }
+                            .padding(.leading, CGFloat(max((s.level ?? 1) - 1, 0)) * 14)
+                        }
+                    }
+                    .padding(.top, 8)
+                }
+                .tint(Theme.ink)
+            }
+            NavigationLink {
+                ParadigmView(lemma: a.lemma, current: a.form)
+            } label: {
+                Label("Paradigm of \(a.lemma)", systemImage: "tablecells")
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+            }
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .capsule)
+        }
+    }
+}
+
+/// The word as one droplet that divides into morpheme droplets (PLAN §4.2).
+struct MorphemeSplit: View {
+    let parts: [String]
+    @State private var split = false
+    @State private var field = DropletField()
+    @State private var frames: [Int: CGRect] = [:]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: split ? 16 : 0) {
+                ForEach(Array(parts.enumerated()), id: \.offset) { i, p in
+                    VStack(spacing: 8) {
+                        Text(p)
+                            .font(Theme.greek(30))
+                            .foregroundStyle(Theme.ink)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("morph")) } action: {
+                                frames[i] = $0
+                                layout()
+                            }
+                        Text(role(i))
+                            .font(.caption2.weight(.medium))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(tint(i)))
+                            .opacity(split ? 1 : 0)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(role(i)) \(p)")
+                }
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, 20)
+            .background { DropletCanvas(field: field, merge: 30) }
+            .coordinateSpace(.named("morph"))
+        }
+        .onAppear {
+            field.reduceMotion = reduceMotion
+            guard parts.count > 1 else { return }
+            Task {
+                try? await Task.sleep(for: .milliseconds(350))
+                withAnimation(Theme.spring) { split = true }
+                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            }
+        }
+    }
+
+    private func layout() {
+        for (i, f) in frames {
+            field.set("m\(i)", Blob(rect: f, radius: f.height / 2))
+        }
+    }
+
+    private func role(_ i: Int) -> String {
+        if parts.count == 1 { return "word" }
+        if i == 0 { return "stem" }
+        if i == parts.count - 1 { return "ending" }
+        return "suffix"
+    }
+
+    private func tint(_ i: Int) -> Color {
+        if parts.count == 1 || i == 0 { return Theme.morphStem }
+        if i == parts.count - 1 { return Theme.morphEnding }
+        return Theme.morphAffix
+    }
+}
+
+extension String {
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+}

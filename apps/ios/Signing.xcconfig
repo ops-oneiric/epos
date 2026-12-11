@@ -1,0 +1,9 @@
+// Signing for running on your own iPhone. Put your team ID (Xcode →
+// Settings → Accounts, or developer.apple.com → Membership) in
+// Local.xcconfig, which is git-ignored:
+//
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   EPOS_BUNDLE_ID = com.yourname.epos
+//
+EPOS_BUNDLE_ID = org.epos.app
+#include? "Local.xcconfig"

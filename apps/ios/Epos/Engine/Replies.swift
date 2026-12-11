@@ -1,0 +1,128 @@
+import Foundation
+
+// Replies from core/epos-ffi. Keys arrive in snake_case.
+
+struct Status: Decodable {
+    let ok: Bool
+    let error: String?
+}
+
+struct InputReply: Decodable {
+    let greek: String
+}
+
+struct TranslateReply: Decodable {
+    let input: String
+    let sentences: [GreekSentence]
+    let ms: Double
+}
+
+struct GreekSentence: Decodable, Hashable {
+    let greek: String
+    let english: String
+    let words: [ParsedWord]
+    let trace: [TraceStep]
+}
+
+struct ParsedWord: Decodable, Hashable {
+    let form: String
+    let lemma: String
+    let tag: String
+    let parse: String
+    let head: Int
+    let rel: String
+    let source: String
+    let gloss: String
+
+    var isPunctuation: Bool { tag.hasPrefix("u") || form.allSatisfy { $0.isPunctuation } }
+}
+
+struct TraceStep: Decodable, Hashable {
+    let rule: String
+    /// 1-based indices of the Greek words involved (Greek → English only).
+    let words: [Int]?
+    let note: String
+}
+
+struct ComposeReply: Decodable {
+    let sentences: [Composed]
+    let ms: Double
+}
+
+struct Composed: Decodable, Hashable {
+    let english: String?
+    let greek: String?
+    let frame: String?
+    let trace: [TraceStep]?
+    let error: String?
+}
+
+struct CheckReply: Decodable {
+    let input: String
+    let words: [String]
+    let issues: [Issue]
+    let errors: Int
+    let corrected: String
+    let accentsChecked: Bool
+    let ms: Double
+}
+
+struct Issue: Decodable, Hashable {
+    let word: Int
+    let severity: String
+    let rule: String
+    let message: String
+    let suggestion: String?
+
+    var isError: Bool { severity == "error" }
+}
+
+struct InspectReply: Decodable {
+    let word: String
+    let analyses: [Analysis]
+}
+
+struct Analysis: Decodable, Hashable, Identifiable {
+    var id: String { lemma + "|" + tag }
+    let form: String
+    let lemma: String
+    let tag: String
+    let parse: String
+    let short: String
+    let morphemes: String
+    let exact: Bool
+    let gloss: String
+    let alternatives: [String]
+    let readings: [ReadingItem]
+    let lsj: [LsjSense]
+
+    /// Morphemes as the engine marks them: stem-ending ("λογ-ου").
+    var parts: [String] {
+        let p = morphemes.split(separator: "-").map(String.init).filter { !$0.isEmpty }
+        return p.isEmpty ? [form] : p
+    }
+}
+
+struct ReadingItem: Decodable, Hashable {
+    let text: String
+    let note: String?
+}
+
+struct LsjSense: Decodable, Hashable {
+    let n: String?
+    let level: Int?
+    let tr: [String]
+}
+
+struct ParadigmReply: Decodable {
+    let lemma: String
+    let forms: [ParadigmForm]
+}
+
+struct ParadigmForm: Decodable, Hashable {
+    let form: String
+    let tag: String
+    let parse: String
+    let short: String
+    let morphemes: String
+}

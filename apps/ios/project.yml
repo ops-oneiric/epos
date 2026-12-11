@@ -1,0 +1,72 @@
+# XcodeGen spec: `xcodegen` in this folder writes Epos.xcodeproj (git-ignored).
+# See README.md for the full build (engine, assets, signing).
+name: Epos
+options:
+  bundleIdPrefix: org.epos
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+configFiles:
+  Debug: Signing.xcconfig
+  Release: Signing.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.5.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  Epos:
+    type: application
+    platform: iOS
+    sources:
+      - path: Epos
+        excludes:
+          - "Grammar"
+          - "Grammar/**"
+      - path: Epos/Grammar
+        type: folder
+        buildPhase: resources
+        optional: true
+    dependencies:
+      - framework: Frameworks/EposCore.xcframework
+        embed: false
+      - sdk: SwiftData.framework
+      - sdk: Security.framework
+    info:
+      path: Epos/Info.plist
+      properties:
+        CFBundleDisplayName: Epos
+        UILaunchScreen:
+          UIColorName: Canvas
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(EPOS_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        DEAD_CODE_STRIPPING: YES
+  EposTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [EposTests]
+    dependencies:
+      - target: Epos
+  EposUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [EposUITests]
+    dependencies:
+      - target: Epos
+schemes:
+  Epos:
+    build:
+      targets:
+        Epos: all
+        EposTests: [test]
+        EposUITests: [test]
+    test:
+      targets: [EposTests, EposUITests]

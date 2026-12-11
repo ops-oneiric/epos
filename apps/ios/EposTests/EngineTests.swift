@@ -1,0 +1,60 @@
+import XCTest
+@testable import Epos
+
+/// The engine through its C ABI, inside the app bundle. Also times the
+/// PLAN §10.3 budgets on the simulator or device.
+final class EngineTests: XCTestCase {
+    let engine = Engine.shared
+
+    override func setUp() async throws {
+        try XCTSkipUnless(engine.hasAssets, "engine assets not bundled (tools/ios/bundle-assets.sh)")
+    }
+
+    func testInputConversion() async throws {
+        let beta = try await engine.toGreek("mh=nin a)/eide qea/", scheme: .auto)
+        XCTAssertEqual(beta, "μῆνιν ἄειδε θεά")
+        let translit = try await engine.toGreek("anthrōpos", scheme: .transliteration)
+        XCTAssertEqual(translit, "ἀνθρωπος")
+    }
+
+    func testInspect() async throws {
+        let r = try await engine.inspect("λόγου")
+        let a = try XCTUnwrap(r.analyses.first { $0.lemma == "λόγος" })
+        XCTAssertEqual(a.parse, "noun, singular masculine genitive")
+        XCTAssertEqual(a.parts, ["λογ", "ου"])
+        XCTAssertFalse(a.lsj.isEmpty)
+    }
+
+    func testComposeAndCheck() async throws {
+        let c = try await engine.compose("The man sees the horse.")
+        XCTAssertEqual(c.sentences.first?.greek, "ὁ ἀνὴρ τὸν ἵππον ὁρᾷ.")
+        let ok = try await engine.check("ὁ ἀνὴρ λύει τὸν ἵππον.")
+        XCTAssertEqual(ok.errors, 0)
+        let bad = try await engine.check("ἡ κόρη φιλεῖ τὸν πατήρ.")
+        XCTAssertGreaterThan(bad.errors, 0)
+    }
+
+    func testParadigm() async throws {
+        let p = try await engine.paradigm("λύω")
+        XCTAssertTrue(p.forms.contains { $0.form == "ἔλυσαν" })
+    }
+
+    func testTranslate() async throws {
+        try XCTSkipUnless(engine.canTranslate, "tagger and parser models not bundled")
+        let r = try await engine.translate("ὁ ἄνθρωπος βλέπει τὸν ἵππον.")
+        XCTAssertTrue(r.sentences.first?.english.contains("horse") ?? false)
+    }
+
+    /// Single-word analysis budget: < 5 ms once loaded.
+    func testWordBudget() async throws {
+        _ = try await engine.inspect("λόγος")
+        let clock = ContinuousClock()
+        let words = ["ἔλυσαν", "ἀνθρώπων", "πόλεως", "ἐποίησε", "καλῶν", "ἦλθον", "δόξα", "φιλεῖ"]
+        let elapsed = try await clock.measure {
+            for w in words { _ = try await engine.inspect(w) }
+        }
+        let perWord = elapsed / words.count
+        print("inspect: \(perWord) per word")
+        XCTAssertLessThan(perWord, .milliseconds(5))
+    }
+}

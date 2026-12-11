@@ -266,17 +266,38 @@ pub fn guess(s: &str) -> Scheme {
     }
 }
 
-/// Convert learner input to Greek: Greek text is only normalised; Latin
-/// letters are read as `scheme`, or guessed.
+/// Convert learner input to Greek, word by word: words already in Greek are
+/// only normalised; words with Latin letters are read as `scheme`, or as the
+/// scheme guessed from the whole text. Safe to call on text mixing the two,
+/// as the app does while the learner types.
 pub fn to_greek(s: &str, scheme: Option<Scheme>) -> String {
-    let has_latin = s.chars().any(|c| c.is_ascii_alphabetic());
-    if !has_latin {
+    if !s.chars().any(|c| c.is_ascii_alphabetic()) {
         return s.nfc().collect();
     }
-    match scheme.unwrap_or_else(|| guess(s)) {
-        Scheme::BetaCode => from_beta_code(s),
-        Scheme::Translit => from_translit(s),
+    let scheme = scheme.unwrap_or_else(|| guess(s));
+    let mut out = String::with_capacity(s.len() * 2);
+    let mut word = String::new();
+    let flush = |word: &mut String, out: &mut String| {
+        if word.chars().any(|c| c.is_ascii_alphabetic()) {
+            out.push_str(&match scheme {
+                Scheme::BetaCode => from_beta_code(word),
+                Scheme::Translit => from_translit(word),
+            });
+        } else {
+            out.extend(word.nfc());
+        }
+        word.clear();
+    };
+    for c in s.chars() {
+        if c.is_whitespace() {
+            flush(&mut word, &mut out);
+            out.push(c);
+        } else {
+            word.push(c);
+        }
     }
+    flush(&mut word, &mut out);
+    out
 }
 
 #[cfg(test)]
@@ -311,5 +332,11 @@ mod tests {
         assert_eq!(to_greek("lo/gos", None), "λόγος");
         assert_eq!(to_greek("logos", None), "λογος");
         assert_eq!(to_greek("λόγος", None), "λόγος");
+        // Mixed text while typing: Greek words are left alone.
+        assert_eq!(
+            to_greek("ἀνὴρ ἀγαθός a)/ristos", None),
+            "ἀνὴρ ἀγαθός ἄριστος"
+        );
+        assert_eq!(to_greek("ἀγαθός anēr", None), "ἀγαθός ἀνηρ");
     }
 }
