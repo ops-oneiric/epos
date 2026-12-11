@@ -1,0 +1,103 @@
+# M4 English → Greek test set: 100 textbook-level sentences, written for Epos (no textbook text).
+# Held out: written and committed before the E→G engine and not used to develop it.
+# Columns: id, construction, English, reference Greek (one acceptable Attic rendering; others may be grammatical too).
+1	present	The farmer works in the field.	ὁ γεωργὸς ἐν τῷ ἀγρῷ ἐργάζεται.
+2	present	The man loosens the oxen.	ὁ ἀνὴρ τοὺς βοῦς λύει.
+3	present	The woman writes a letter.	ἡ γυνὴ ἐπιστολὴν γράφει.
+4	present	The children are running to the house.	οἱ παῖδες πρὸς τὴν οἰκίαν τρέχουσιν.
+5	present	The slaves carry the stones.	οἱ δοῦλοι τοὺς λίθους φέρουσιν.
+6	present	The teacher teaches the boys.	ὁ διδάσκαλος τοὺς παῖδας διδάσκει.
+7	present	The sailors see the island.	οἱ ναῦται τὴν νῆσον ὁρῶσιν.
+8	present	The dog guards the house.	ὁ κύων τὴν οἰκίαν φυλάττει.
+9	genitive	We hear the words of the poet.	τοὺς τοῦ ποιητοῦ λόγους ἀκούομεν.
+10	adjective	You have a beautiful horse.	καλὸν ἵππον ἔχεις.
+11	present	They drink wine.	οἶνον πίνουσιν.
+12	possessive	I love my father.	τὸν πατέρα μου φιλῶ.
+13	present	The girl honours the gods.	ἡ κόρη τοὺς θεοὺς τιμᾷ.
+14	present	The general leads the army.	ὁ στρατηγὸς τὸ στράτευμα ἄγει.
+15	coordination	The father works and the children play.	ὁ πατὴρ ἐργάζεται καὶ οἱ παῖδες παίζουσιν.
+16	dative	The good man helps his friends.	ὁ ἀγαθὸς ἀνὴρ τοῖς φίλοις βοηθεῖ.
+17	adjective	The beautiful woman has a small house.	ἡ καλὴ γυνὴ μικρὰν οἰκίαν ἔχει.
+18	genitive	The house of the farmer is small.	ἡ τοῦ γεωργοῦ οἰκία μικρά ἐστιν.
+19	genitive	The farmer's daughter carries water.	ἡ τοῦ γεωργοῦ θυγάτηρ ὕδωρ φέρει.
+20	adjective	The wise teacher writes many books.	ὁ σοφὸς διδάσκαλος πολλὰ βιβλία γράφει.
+21	adjective	The brave soldiers pursue the bad men.	οἱ ἀνδρεῖοι στρατιῶται τοὺς κακοὺς ἄνδρας διώκουσιν.
+22	genitive	The king's son has a big ship.	ὁ τοῦ βασιλέως υἱὸς μεγάλην ναῦν ἔχει.
+23	genitive	The mother of the children is wise.	ἡ τῶν παίδων μήτηρ σοφή ἐστιν.
+24	preposition	The old man waits under the tree.	ὁ γέρων ὑπὸ τῷ δένδρῳ μένει.
+25	adjective	The rich citizens honour the just king.	οἱ πλούσιοι πολῖται τὸν δίκαιον βασιλέα τιμῶσιν.
+26	adjective	I see a big river.	μέγαν ποταμὸν ὁρῶ.
+27	copula	The road is long and difficult.	ἡ ὁδὸς μακρὰ καὶ χαλεπή ἐστιν.
+28	aorist	The man loosened the oxen.	ὁ ἀνὴρ τοὺς βοῦς ἔλυσεν.
+29	aorist	The soldiers fled.	οἱ στρατιῶται ἔφυγον.
+30	imperfect	The farmer was working in the field.	ὁ γεωργὸς ἐν τῷ ἀγρῷ εἰργάζετο.
+31	imperfect	The children were playing in the road.	οἱ παῖδες ἐν τῇ ὁδῷ ἔπαιζον.
+32	future	We will send a letter to the king.	ἐπιστολὴν πρὸς τὸν βασιλέα πέμψομεν.
+33	future	The general will lead the army to the sea.	ὁ στρατηγὸς τὸ στράτευμα πρὸς τὴν θάλατταν ἄξει.
+34	aorist	The Athenians defeated the enemy.	οἱ Ἀθηναῖοι τοὺς πολεμίους ἐνίκησαν.
+35	aorist	The woman heard the words of the messenger.	ἡ γυνὴ τοὺς τοῦ ἀγγέλου λόγους ἤκουσεν.
+36	aorist	I wrote a long letter.	μακρὰν ἐπιστολὴν ἔγραψα.
+37	perfect	You have saved the city.	τὴν πόλιν σέσωκας.
+38	coordination	The soldiers fought bravely but they did not win.	οἱ στρατιῶται ἀνδρείως ἐμαχέσαντο ἀλλ’ οὐκ ἐνίκησαν.
+39	imperfect	They were sacrificing to the gods.	τοῖς θεοῖς ἔθυον.
+40	future	The sailors will flee.	οἱ ναῦται φεύξονται.
+41	imperfect	The king ruled the island.	ὁ βασιλεὺς τῆς νήσου ἦρχεν.
+42	negation	The boy does not hear the teacher.	ὁ παῖς οὐκ ἀκούει τοῦ διδασκάλου.
+43	negation	The women do not drink wine.	αἱ γυναῖκες οἶνον οὐ πίνουσιν.
+44	negation	The soldiers did not flee.	οἱ στρατιῶται οὐκ ἔφυγον.
+45	negation	We will not remain in the city.	οὐ μενοῦμεν ἐν τῇ πόλει.
+46	preposition	The farmer is walking from the field to the house.	ὁ γεωργὸς ἐκ τοῦ ἀγροῦ πρὸς τὴν οἰκίαν βαδίζει.
+47	preposition	The ship sails into the harbour.	ἡ ναῦς εἰς τὸν λιμένα πλεῖ.
+48	preposition	The men came out of the house.	οἱ ἄνδρες ἐκ τῆς οἰκίας ἦλθον.
+49	preposition	The slave goes to the marketplace with his master.	ὁ δοῦλος μετὰ τοῦ δεσπότου εἰς τὴν ἀγορὰν ἔρχεται.
+50	preposition	The citizens fought for their country.	οἱ πολῖται ὑπὲρ τῆς πατρίδος ἐμαχέσαντο.
+51	preposition	The girl threw the stone into the river.	ἡ κόρη τὸν λίθον εἰς τὸν ποταμὸν ἔβαλεν.
+52	preposition	After the battle the general praised the soldiers.	μετὰ τὴν μάχην ὁ στρατηγὸς τοὺς στρατιώτας ἐπῄνεσεν.
+53	preposition	The poet speaks about the gods.	ὁ ποιητὴς περὶ τῶν θεῶν λέγει.
+54	preposition	Because of the storm the sailors remained in the harbour.	διὰ τὸν χειμῶνα οἱ ναῦται ἐν τῷ λιμένι ἔμειναν.
+55	preposition	The horse is running through the field.	ὁ ἵππος διὰ τοῦ ἀγροῦ τρέχει.
+56	imperative	Loosen the oxen, slave!	λῦε τοὺς βοῦς, ὦ δοῦλε.
+57	imperative	Listen to me, boy!	ἄκουέ μου, ὦ παῖ.
+58	imperative	Carry the water into the house!	φέρε τὸ ὕδωρ εἰς τὴν οἰκίαν.
+59	prohibition	Do not flee!	μὴ φεῦγε.
+60	prohibition	Do not steal the money, children!	μὴ κλέπτετε τὰ χρήματα, ὦ παῖδες.
+61	hortatory	Let us free the city.	τὴν πόλιν ἐλευθερώσωμεν.
+62	hortatory	Let us not remain here.	μὴ μένωμεν ἐνθάδε.
+63	imperative	Write the words, students.	γράφετε τοὺς λόγους, ὦ μαθηταί.
+64	imperative	Help your friends!	βοήθει τοῖς φίλοις.
+65	imperative	Honour the gods, citizens.	τιμᾶτε τοὺς θεούς, ὦ πολῖται.
+66	question	Where is the farmer?	ποῦ ἐστιν ὁ γεωργός;
+67	question	What are you saying?	τί λέγεις;
+68	question	Who wrote the letter?	τίς τὴν ἐπιστολὴν ἔγραψεν;
+69	question	Why are you running, boy?	διὰ τί τρέχεις, ὦ παῖ;
+70	question	Do you see the ship?	ἆρα ὁρᾷς τὴν ναῦν;
+71	question	Did the soldiers flee?	ἆρα ἔφυγον οἱ στρατιῶται;
+72	question	When will the general arrive?	πότε ἥξει ὁ στρατηγός;
+73	question	How do you know the road?	πῶς γιγνώσκεις τὴν ὁδόν;
+74	question	Whom did the king send?	τίνα ἔπεμψεν ὁ βασιλεύς;
+75	question	Are you a citizen?	ἆρα πολίτης εἶ;
+76	copula	The sea is beautiful.	ἡ θάλαττα καλή ἐστιν.
+77	copula	The soldiers are brave.	οἱ στρατιῶται ἀνδρεῖοί εἰσιν.
+78	copula	Socrates is a wise man.	ὁ Σωκράτης σοφὸς ἀνήρ ἐστιν.
+79	copula	The work was difficult.	τὸ ἔργον χαλεπὸν ἦν.
+80	copula	We are friends.	φίλοι ἐσμέν.
+81	copula	The gods are immortal.	οἱ θεοὶ ἀθάνατοί εἰσιν.
+82	infinitive	I want to see the city.	βούλομαι τὴν πόλιν ἰδεῖν.
+83	infinitive	The boys are not able to carry the stones.	οἱ παῖδες οὐ δύνανται τοὺς λίθους φέρειν.
+84	infinitive	We must help the farmers.	δεῖ ἡμᾶς τοῖς γεωργοῖς βοηθεῖν.
+85	infinitive	The general ordered the soldiers to pursue the enemy.	ὁ στρατηγὸς ἐκέλευσε τοὺς στρατιώτας τοὺς πολεμίους διώκειν.
+86	infinitive	The children are learning to write.	οἱ παῖδες μανθάνουσι γράφειν.
+87	infinitive	It is difficult to find the road.	χαλεπόν ἐστι τὴν ὁδὸν εὑρεῖν.
+88	subordinate	The sailors stayed in the harbour because the storm was great.	οἱ ναῦται ἐν τῷ λιμένι ἔμειναν διότι ὁ χειμὼν μέγας ἦν.
+89	subordinate	When the farmer saw the wolf, he fled.	ἐπεὶ ὁ γεωργὸς τὸν λύκον εἶδεν, ἔφυγεν.
+90	conditional	If you help me, I will help you.	ἐὰν μοι βοηθῇς, σοι βοηθήσω.
+91	purpose	We work in order to have food.	ἐργαζόμεθα ἵνα σῖτον ἔχωμεν.
+92	purpose	The slave fled so that the master would not find him.	ὁ δοῦλος ἔφυγεν ἵνα μὴ ὁ δεσπότης αὐτὸν εὕροι.
+93	dative	The father gave a gift to his daughter.	ὁ πατὴρ δῶρον τῇ θυγατρὶ ἔδωκεν.
+94	relative	The man who is running is my father.	ὁ ἀνὴρ ὃς τρέχει ὁ πατήρ μού ἐστιν.
+95	relative	I see the ship which carries the soldiers.	ὁρῶ τὴν ναῦν ἣ τοὺς στρατιώτας φέρει.
+96	relative	The woman whom you saw is my mother.	ἡ γυνὴ ἣν εἶδες ἡ μήτηρ μού ἐστιν.
+97	relative	We honour the general who saved the city.	τιμῶμεν τὸν στρατηγὸν ὃς τὴν πόλιν ἔσωσεν.
+98	passive	The city was saved by the general.	ἡ πόλις ὑπὸ τοῦ στρατηγοῦ ἐσώθη.
+99	passive	The children are taught by the teacher.	οἱ παῖδες ὑπὸ τοῦ διδασκάλου διδάσκονται.
+100	passive	The letter was written by the poet.	ἡ ἐπιστολὴ ὑπὸ τοῦ ποιητοῦ ἐγράφη.
