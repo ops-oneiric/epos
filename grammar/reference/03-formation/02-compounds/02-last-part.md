@@ -22,7 +22,7 @@ A verbal element, not used on its own, ends many compounds:
 
 ### Compound verbs
 
-Verbs can be compounded directly only with a preposition: ἀπο-βάλλω, συμ-φέρω. Any other compound verb is a denominative from a compound noun, ending in -έω: οἰκοδομέω, *build a house* (οἰκοδόμος); ναυμαχέω, *fight at sea* (ναυμάχος); ἀτιμέω, *dishonour* (ἄτιμος). This is why such verbs take the augment at the front (see *Augment and reduplication in compound verbs*).
+Verbs can be compounded directly only with a preposition: ἀπο-βάλλω, συμ-φέρω. Any other compound verb is a denominative from a compound noun, ending in -έω: οἰκοδομέω, *build a house* (οἰκοδόμος); ναυμαχέω, *fight at sea* (ναυμάχος); ἀδικέω, *do wrong* (ἄδικος). This is why such verbs take the augment at the front (see *Augment and reduplication in compound verbs*).
 
 ### Accent
 
