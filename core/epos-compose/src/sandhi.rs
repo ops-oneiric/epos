@@ -109,7 +109,7 @@ fn acute_on_ultima(s: &str) -> String {
     recapitalise(s, render(&w))
 }
 
-fn strip_accents(s: &str) -> String {
+pub fn strip_accents(s: &str) -> String {
     s.nfd()
         .filter(|c| ![ACUTE, GRAVE, CIRC].contains(c))
         .collect::<String>()
@@ -119,6 +119,10 @@ fn strip_accents(s: &str) -> String {
 
 /// An acute on the last syllable written as grave.
 fn grave(s: &str) -> String {
+    // An elided word has lost the syllable that carried the accent.
+    if s.ends_with('’') {
+        return s.to_string();
+    }
     if accent(s).is_some_and(|(pos, acc)| pos == 0 && acc == Acc::Acute) {
         let mut d: Vec<char> = s.nfd().collect();
         if let Some(i) = d.iter().rposition(|c| *c == ACUTE) {
@@ -130,7 +134,7 @@ fn grave(s: &str) -> String {
     }
 }
 
-const ELIDE: &[(&str, &str, &str)] = &[
+pub const ELIDE: &[(&str, &str, &str)] = &[
     ("ἀλλά", "ἀλλ’", "ἀλλ’"),
     ("ἀπό", "ἀπ’", "ἀφ’"),
     ("ἐπί", "ἐπ’", "ἐφ’"),
@@ -148,6 +152,23 @@ const PROCLITICS: &[&str] = &[
 
 /// Apply E6 and join the words into a sentence.
 pub fn finish(words: &[Out]) -> String {
+    join(&apply(words))
+}
+
+/// Join words, with no space before punctuation.
+pub fn join(words: &[Out]) -> String {
+    let mut s = String::new();
+    for x in words {
+        if !x.punct && !s.is_empty() {
+            s.push(' ');
+        }
+        s.push_str(&x.text);
+    }
+    s
+}
+
+/// Apply E6 word by word (the same words, in running-text form).
+pub fn apply(words: &[Out]) -> Vec<Out> {
     let mut w: Vec<Out> = words.to_vec();
     let n = w.len();
     // Movable ν, οὐκ/οὐχ, ἐξ and elision look at the next word.
@@ -218,14 +239,7 @@ pub fn finish(words: &[Out]) -> String {
             w[i].text = grave(&w[i].text);
         }
     }
-    let mut s = String::new();
-    for x in &w {
-        if !x.punct && !s.is_empty() {
-            s.push(' ');
-        }
-        s.push_str(&x.text);
-    }
-    s
+    w
 }
 
 #[cfg(test)]

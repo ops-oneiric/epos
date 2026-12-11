@@ -44,6 +44,7 @@ dependencies = [
 name = "epos-translate"
 version = "0.0.1"
 dependencies = [
+ "epos-compose",
  "epos-meaning",
  "epos-morph",
  "epos-syntax",

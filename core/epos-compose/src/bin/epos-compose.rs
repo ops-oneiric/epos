@@ -5,6 +5,55 @@ use epos_compose::Composer;
 fn main() -> std::io::Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let c = Composer::load()?;
+    if args.first().map(String::as_str) == Some("check") {
+        // epos-compose check < lines (id <tab> greek, or greek): errors per line.
+        use std::io::BufRead;
+        let ck = epos_compose::check::Checker::new(&c.gen.analyzer);
+        for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+            if line.starts_with('#') || line.trim().is_empty() {
+                continue;
+            }
+            let cols: Vec<&str> = line.split('\t').collect();
+            let (id, g) = if cols.len() > 1 {
+                (cols[0], cols[1])
+            } else {
+                ("", cols[0])
+            };
+            let r = ck.check(g);
+            println!("{id}\t{}\t{g}", r.errors());
+            for is in &r.issues {
+                println!(
+                    "\t{} {} [{}] {}{}",
+                    if is.severity == epos_compose::check::Severity::Error {
+                        "✗"
+                    } else {
+                        "·"
+                    },
+                    r.words[is.word],
+                    is.rule,
+                    is.message,
+                    is.suggestion
+                        .as_ref()
+                        .map_or(String::new(), |s| format!(" → {s}"))
+                );
+            }
+        }
+    }
+    if args.first().map(String::as_str) == Some("analyze") {
+        // epos-compose analyze word…: every analysis, exact ones marked *.
+        for w in &args[1..] {
+            for h in c.gen.analyzer.analyze(w) {
+                println!(
+                    "{w}\t{}{}\t{}\t{}\t{:?}",
+                    if h.exact { "*" } else { " " },
+                    h.entry.gen.surface,
+                    h.entry.gen.tag,
+                    h.lexeme.lemma,
+                    h.entry.gen.src
+                );
+            }
+        }
+    }
     if args.first().map(String::as_str) == Some("forms") {
         // epos-compose forms PATTERN lemma…  (PATTERN: 9-char tag, * = any)
         let want = epos_compose::inflect::want(&args[1]);
@@ -38,6 +87,9 @@ fn main() -> std::io::Result<()> {
         // epos-compose tsv < set.tsv : id, construction, English, reference
         for line in std::io::stdin().lines() {
             let line = line?;
+            if line.starts_with('#') || line.trim().is_empty() {
+                continue;
+            }
             if line.starts_with('#') || line.trim().is_empty() {
                 continue;
             }

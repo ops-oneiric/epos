@@ -30,6 +30,16 @@ DIALECT_PREFIXES = (
     "Epic", "Ionic", "Koine", "Doric", "Aeolic", "Laconian", "Boeotian",
     "Arcadocypriot", "Homeric", "Locrian", "Lyric", "poetic", "Lesbian", "Cretan", "Elean", "Thessalian",
 )
+# Errors in Wiktionary's conjugation tables: (lemma, cell) -> correct form.
+# ἔφην is only first person; the third person is ἔφη, with no movable ν.
+CORRECTIONS = {
+    ("φημί", "AI3S"): "ἔφη",
+}
+# Table cells to drop: (lemma, form, a tag the wrong cell carries).
+DROP_CELLS = {
+    ("φημί", "ἔφην", "third-person"),
+}
+
 OTHER_POS = {"adv", "prep", "conj", "particle", "intj", "postp"}
 LISTED_POS = {"pron", "det", "article", "num"}
 
@@ -187,7 +197,8 @@ def main(raw, root):
                 conj = [
                     {"class": t["args"].get("1", ""),
                      "stems": [nfc(t["args"][k]) for k in "2345" if t["args"].get(k)],
-                     "overrides": {k: nfc(v) for k, v in t["args"].items()
+                     "overrides": {k: CORRECTIONS.get((lemma, k), nfc(v))
+                                   for k, v in t["args"].items()
                                    if k not in ("1", "2", "3", "4", "5", "dial")}}
                     for t in tpls if t["name"] == "grc-conj"
                 ]
@@ -197,7 +208,8 @@ def main(raw, root):
                 tables = [] if ruled else [
                     list(c) for c in table_forms(e)
                     if "declension" not in c[0] and "poetic" not in c[0]
-                    and c[0] != "no-table-tags"]
+                    and c[0] != "no-table-tags"
+                    and not any((lemma, c[1], t) in DROP_CELLS for t in c[2])]
                 if conj or tables:
                     emit("verbs", {"lemma": lemma, "head": head, "conj": conj, "tables": tables,
                                    "gloss": gloss(e), "src": src})

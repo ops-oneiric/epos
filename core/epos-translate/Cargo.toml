@@ -10,4 +10,5 @@ publish.workspace = true
 epos-morph = { path = "../epos-morph" }
 epos-meaning = { path = "../epos-meaning" }
 epos-syntax = { path = "../epos-syntax" }
+epos-compose = { path = "../epos-compose" }
 unicode-normalization = "0.1"

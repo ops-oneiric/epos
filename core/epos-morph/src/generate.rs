@@ -162,6 +162,15 @@ impl Sink<'_> {
     }
 
     fn word(&mut self, w: &Word, tag: Tag, morphemes: String, nu: bool) {
+        // A word-initial vowel always has a breathing; an ending on an empty
+        // stem (εἰμί: ὤν, ὄντος, οὖσα) takes the smooth one.
+        let mut w = w.clone();
+        if let Some(Seg::N(n)) = w.first_mut() {
+            if n.br == crate::greek::Br::None && !n.diaer {
+                n.br = crate::greek::Br::Smooth;
+            }
+        }
+        let w = &w;
         self.push(render(w), tag, morphemes.clone(), Src::Rule);
         if nu {
             let mut wn = w.clone();
