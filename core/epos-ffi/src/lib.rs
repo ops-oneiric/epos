@@ -12,6 +12,7 @@
 //! | `check`     | `text`                      | `words`, `issues`, `corrected`         |
 //! | `inspect`   | `word`                      | `analyses` (lemma, parse, morphemes, senses) |
 //! | `paradigm`  | `lemma`                     | `forms`, `tables`, `principal_parts`   |
+//! | `validate`  | `text`, `polished`          | `accepted`, `failures`, `literal` (Tier 3) |
 //! | `notes`     | `rule`?                     | `rules`: title, note, Smyth §§ per rule |
 //! | `warm`      | `parts`? (`["translate"]`…) | loads engines ahead of use             |
 //!
@@ -166,6 +167,7 @@ fn dispatch(req: &Value) -> Result<Value, String> {
         "check" => check(field(req, "text")?)?,
         "inspect" => inspect(field(req, "word")?)?,
         "paradigm" => paradigm(field(req, "lemma")?)?,
+        "validate" => validate(field(req, "text")?, field(req, "polished")?)?,
         "notes" => notes(req.get("rule").and_then(Value::as_str))?,
         "warm" => {
             let parts: Vec<&str> = req
@@ -230,6 +232,23 @@ fn translate(text: &str) -> Result<Value, String> {
         })
         .collect();
     Ok(json!({"input": text, "sentences": sentences}))
+}
+
+/// Tier 3: check a fluent rewrite of the Greek's literal translation.
+fn validate(text: &str, polished: &str) -> Result<Value, String> {
+    let tr = translator()?;
+    let mut literal = Vec::new();
+    let mut content = Vec::new();
+    for t in tr.translate(&greek_text(text)) {
+        content.extend(tr.content_words(&t));
+        literal.push(t.english);
+    }
+    let literal = literal.join(" ");
+    let failures: Vec<Value> = epos_translate::validate::validate(&content, &literal, polished)
+        .into_iter()
+        .map(|f| json!({"check": f.check, "detail": f.detail}))
+        .collect();
+    Ok(json!({"accepted": failures.is_empty(), "failures": failures, "literal": literal}))
 }
 
 fn compose(text: &str) -> Result<Value, String> {
@@ -726,5 +745,13 @@ mod tests {
         let en = r["sentences"][0]["english"].as_str().unwrap();
         assert!(en.contains("horse"), "{r}");
         assert!(!r["sentences"][0]["trace"].as_array().unwrap().is_empty());
+        let v = run(
+            json!({"op": "validate", "text": "ὁ ἄνθρωπος βλέπει τὸν ἵππον.", "polished": "The man sees the horse."}),
+        );
+        assert_eq!(v["accepted"], true, "{v}");
+        let v = run(
+            json!({"op": "validate", "text": "ὁ ἄνθρωπος βλέπει τὸν ἵππον.", "polished": "The man sees it."}),
+        );
+        assert_eq!(v["accepted"], false, "{v}");
     }
 }

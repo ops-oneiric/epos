@@ -194,6 +194,17 @@ pub fn candidates(
             );
         }
     }
+    // A word written in lower case is not read as a name when a common
+    // word has the same analysis (ἵππον: ἵππος "horse", not Ἵππος).
+    if !form.chars().next().is_some_and(char::is_uppercase) {
+        let upper = |l: &str| l.chars().next().is_some_and(char::is_uppercase);
+        let common: Vec<Tag> = out
+            .iter()
+            .filter(|c| !upper(&c.lemma))
+            .map(|c| c.tag)
+            .collect();
+        out.retain(|c| !upper(&c.lemma) || !common.contains(&c.tag));
+    }
     if out.is_empty() {
         let lemma = form.trim_end_matches(crate::token::ELISION).to_string();
         let tags = mem.suffixes.get(&suffix(form)).cloned().unwrap_or_default();

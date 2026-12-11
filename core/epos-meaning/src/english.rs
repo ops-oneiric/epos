@@ -115,6 +115,20 @@ pub fn past(w: &str) -> String {
         .map_or_else(|| regular_ed(w), |v| v.past.clone())
 }
 
+/// Whether a word looks like a past tense or past participle: an
+/// irregular one from the table, or a regular form in -ed.
+pub fn is_past_form(w: &str) -> bool {
+    static PAST: OnceLock<std::collections::HashSet<String>> = OnceLock::new();
+    let set = PAST.get_or_init(|| {
+        irregular()
+            .values()
+            .flat_map(|v| [v.past.clone(), v.pp.clone()])
+            .chain(["was", "were", "had", "did"].map(String::from))
+            .collect()
+    });
+    set.contains(w) || (w.len() > 4 && w.ends_with("ed") && !w.ends_with("eed"))
+}
+
 pub fn past_participle(w: &str) -> String {
     irregular()
         .get(w)

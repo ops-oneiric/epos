@@ -8,6 +8,7 @@
 //! connectives. Every decision is recorded as a step in a rule trace.
 
 pub mod translit;
+pub mod validate;
 
 use epos_meaning::glossary::first_gloss;
 use epos_meaning::realize::{case_phrase, pronoun, proper};
@@ -38,6 +39,24 @@ pub struct Translator {
 }
 
 impl Translator {
+    /// The content words of a translated sentence (nouns, verbs and
+    /// adjectives other than εἰμί) with their senses, for Tier 3 validation.
+    pub fn content_words(&self, t: &Translation) -> Vec<validate::Content> {
+        t.words
+            .iter()
+            .filter(|w| matches!(w.tag.get(POS), b'n' | b'v' | b'a') && w.lemma != "εἰμί")
+            .filter_map(|w| {
+                let s = self.glossary.lookup(&w.lemma)?;
+                let mut senses = vec![s.gloss];
+                senses.extend(s.alternatives);
+                Some(validate::Content {
+                    lemma: w.lemma.clone(),
+                    senses,
+                })
+            })
+            .collect()
+    }
+
     pub fn load() -> std::io::Result<Translator> {
         let pipeline = Pipeline::load()?;
         let mut glossary = Glossary::load(&epos_meaning::glossary::default_dir())?;
