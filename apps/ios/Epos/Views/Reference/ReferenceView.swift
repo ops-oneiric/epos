@@ -69,21 +69,31 @@ struct DictionaryResults: View {
     @State private var error: String?
 
     var body: some View {
-        Group {
+        // While there is a query there is always a row, even before results
+        // arrive: an empty Group or Section would never appear, and its task
+        // would never run.
+        Section {
             if !words.isEmpty {
-                Section("Dictionary") {
-                    ForEach(words) { w in
-                        NavigationLink(value: ReferenceRoute.entry(w.lemma)) { DictionaryRow(word: w) }
-                            .listRowBackground(Theme.mist)
-                    }
+                ForEach(words) { w in
+                    NavigationLink(value: ReferenceRoute.entry(w.lemma)) { DictionaryRow(word: w) }
+                        .listRowBackground(Theme.mist)
                 }
             } else if let error {
-                Section { Text(error).foregroundStyle(Theme.quiet) }
+                Text(error).foregroundStyle(Theme.quiet).listRowBackground(Color.clear)
+            } else if !query.trimmingCharacters(in: .whitespaces).isEmpty {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Searching…").foregroundStyle(Theme.quiet)
+                }
+                .listRowBackground(Color.clear)
             }
+        } header: {
+            if !words.isEmpty { Text("Dictionary") }
         }
         .task(id: query) {
             let q = query.trimmingCharacters(in: .whitespaces)
             guard !q.isEmpty else { words = []; error = nil; return }
+            error = nil
             try? await Task.sleep(for: .milliseconds(150))
             guard !Task.isCancelled else { return }
             do {

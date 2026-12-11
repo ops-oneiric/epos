@@ -57,6 +57,7 @@ enum ReferenceRoute: Hashable {
     case entry(String)
     case paradigm(String)
     case topic(String)
+    case chapter(String)
 }
 
 extension View {
@@ -66,6 +67,8 @@ extension View {
             case .entry(let lemma): EntryView(lemma: lemma)
             case .paradigm(let lemma): ParadigmView(lemma: lemma, current: "")
             case .topic(let id): TopicView(id: id)
+            case .chapter(let id):
+                if let chapter = ReferenceGrammar.shared.chapter(id) { ChapterView(chapter: chapter) }
             }
         }
     }

@@ -89,6 +89,10 @@ struct ReferenceGrammar: Decodable {
 
     func topic(_ id: String) -> Topic? { topics.first { $0.id == id } }
 
+    func chapter(_ id: String) -> Chapter? {
+        parts.lazy.flatMap(\.chapters).first { $0.id == id }
+    }
+
     /// The topic that explains an engine rule, for "Read more" links.
     func topic(forRule rule: String) -> Topic? { topics.first { $0.rules.contains(rule) } }
 

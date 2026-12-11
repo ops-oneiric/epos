@@ -15,9 +15,7 @@ struct GrammarContents: View {
         ForEach(grammar.parts) { part in
             Section {
                 ForEach(part.chapters) { chapter in
-                    NavigationLink {
-                        ChapterView(chapter: chapter)
-                    } label: {
+                    NavigationLink(value: ReferenceRoute.chapter(chapter.id)) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(chapter.title).font(.body).foregroundStyle(Theme.ink)
                             Text("\(chapter.topics.count) topics").font(.footnote).foregroundStyle(Theme.quiet)
