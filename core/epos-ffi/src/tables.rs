@@ -6,10 +6,12 @@
 use epos_morph::tag::*;
 use serde_json::{json, Value};
 
+type Key = Box<dyn Fn(&Tag) -> Option<usize>>;
+
 /// One axis of a table: the tag position it reads and its values, in order.
 struct Axis {
     labels: Vec<String>,
-    key: Box<dyn Fn(&Tag) -> Option<usize>>,
+    key: Key,
 }
 
 /// `values` are (codes, label): the tag bytes at `pos`, one string per
