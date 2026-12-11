@@ -123,7 +123,9 @@ fn deaspirate(c: char) -> Option<char> {
 
 /// Forms to try, in order: the input; lowercase (sentence-initial
 /// capitals); Attic/Ionic spelling variants (ττ/σσ, ρρ/ρσ, ξυν-/συν-);
-/// the deictic -ί stripped (οὑτοσί, νυνί, οὐχί).
+/// the later γιν- for γιγν- (γίνομαι, γινώσκω); movable ν after -σι
+/// (παντάπασιν); the deictic -ί stripped (οὑτοσί, νυνί, οὐχί). Crasis
+/// comes last, in [`Analyzer::analyze`].
 fn variants(input: &str) -> Vec<String> {
     let mut out = vec![input.to_string()];
     let lower = input.to_lowercase();
@@ -138,12 +140,102 @@ fn variants(input: &str) -> Vec<String> {
     if alt != lower {
         out.push(alt);
     }
+    let alt = lower.replace("σσ", "ττ");
+    if alt != lower {
+        out.push(alt);
+    }
+    if folded.contains("γιν") && !folded.contains("γιγν") {
+        out.push(gign(&lower));
+    }
+    if let Some(stem) = lower.strip_suffix('ν') {
+        if fold(stem).ends_with("σι") {
+            out.push(stem.to_string());
+        }
+    }
     for suffix in ["ί", "ὶ"] {
         if let Some(stem) = lower.strip_suffix(suffix) {
             if stem.chars().count() >= 2 && !stem.ends_with(APOSTROPHES) {
                 out.push(stem.to_string());
                 // οὐχί → οὐχ → οὐκ/οὐ is covered by the lexicon's οὐχ
             }
+        }
+    }
+    out
+}
+
+/// γιν → γιγν, keeping the accent on the ι (γίνεται → γίγνεται).
+fn gign(w: &str) -> String {
+    use unicode_normalization::UnicodeNormalization;
+    let d: Vec<char> = w.nfd().collect();
+    let mut out = Vec::with_capacity(d.len() + 1);
+    let mut i = 0;
+    while i < d.len() {
+        out.push(d[i]);
+        if d[i] == 'γ' && d.get(i + 1) == Some(&'ι') {
+            let mut j = i + 2;
+            while j < d.len() && unicode_normalization::char::is_combining_mark(d[j]) {
+                j += 1;
+            }
+            if d.get(j) == Some(&'ν') {
+                out.extend_from_slice(&d[i + 1..j]);
+                out.push('γ');
+                i = j;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    out.into_iter().nfc().collect()
+}
+
+/// Crasis, marked by a coronis on the first vowel after an initial κ, τ,
+/// θ or χ (Smyth §§62–69): the word after καί, τό/τά/τοῦ or ὁ, with the
+/// vowels the contraction may have hidden. Returned folded (no accents):
+/// the lookup folds anyway, and such a reading is never exact.
+fn crasis(lower: &str) -> Vec<String> {
+    use unicode_normalization::UnicodeNormalization;
+    let d: Vec<char> = lower.nfd().collect();
+    let Some(&first) = d.first() else {
+        return Vec::new();
+    };
+    if !matches!(first, 'κ' | 'τ' | 'θ' | 'χ') {
+        return Vec::new();
+    }
+    // The coronis sits on the first or second vowel letter (κἀ, τοὐ).
+    let letters: Vec<usize> = (1..d.len())
+        .filter(|&i| d[i].is_alphabetic())
+        .take(2)
+        .collect();
+    let marked = letters.iter().any(|&i| {
+        "αεηιουω".contains(d[i])
+            && d[i + 1..]
+                .iter()
+                .take_while(|c| unicode_normalization::char::is_combining_mark(**c))
+                .any(|&c| c == '\u{0313}')
+    });
+    if !marked {
+        return Vec::new();
+    }
+    let rest = fold(&d[1..].iter().collect::<String>());
+    let swaps: &[(&str, &[&str])] = &[
+        ("ου", &["ο", "ε", "ου"]),
+        ("αυ", &["αυ"]),
+        ("οι", &["ι", "οι"]),
+        ("ει", &["ει"]),
+        ("α", &["α", "ε"]),
+        ("η", &["η", "ε"]),
+        ("ω", &["ο", "ω"]),
+    ];
+    let mut out = Vec::new();
+    for (head, with) in swaps {
+        if let Some(tail) = rest.strip_prefix(head) {
+            for w in *with {
+                let cand = format!("{w}{tail}");
+                if !out.contains(&cand) {
+                    out.push(cand);
+                }
+            }
+            break;
         }
     }
     out
@@ -230,6 +322,15 @@ impl Analyzer {
                 break;
             }
         }
+        if hits.is_empty() {
+            // Every restoration at once: κἀ- is καί + ἀ- or ἐ- alike
+            // (κἀγαθός, κἀγώ), and the tagger chooses.
+            // (From the word as given: a coronis on a final vowel, χὠ,
+            // is not the elision mark `mark_elision` takes it for.)
+            for cand in crasis(&normalize_input(word.trim()).to_lowercase()) {
+                self.lookup(&cand, None, &mut hits);
+            }
+        }
         hits.sort_by_key(|h| !h.exact);
         hits
     }
@@ -271,5 +372,25 @@ impl Analyzer {
     /// Size of the compiled store in bytes.
     pub fn byte_len(&self) -> usize {
         self.store.byte_len()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn later_spelling_gin() {
+        assert_eq!(gign("γίνεται"), "γίγνεται");
+        assert_eq!(gign("γινώσκειν"), "γιγνώσκειν");
+    }
+
+    #[test]
+    fn crasis_needs_a_coronis() {
+        assert!(crasis("καλός").is_empty());
+        assert!(crasis("κἀγώ").contains(&"εγω".to_string()));
+        assert!(crasis("τοὐναντίον").contains(&"εναντιον".to_string()));
+        assert!(crasis("τοὔνομα").contains(&"ονομα".to_string()));
+        assert!(crasis("θἀτέρου").contains(&"ετερου".to_string()));
     }
 }

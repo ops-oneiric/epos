@@ -678,6 +678,28 @@ fn decline_listed_participle(g: &Grammar, form: &str, tag: Tag, sink: &mut Sink)
     }
 }
 
+const ARTICLE_CELLS: &[&str] = &[
+    "ὁ",
+    "ἡ",
+    "τό",
+    "οἱ",
+    "αἱ",
+    "τά",
+    "τοῦ",
+    "τῆς",
+    "τῷ",
+    "τῇ",
+    "τόν",
+    "τήν",
+    "τώ",
+    "τοῖν",
+    "τῶν",
+    "τοῖς",
+    "ταῖς",
+    "τούς",
+    "τάς",
+];
+
 fn table_forms(g: &Grammar, pos: u8, cells: &[TableCell], genders: &[u8], sink: &mut Sink) {
     for (header, form, tags) in cells {
         // Noun tables print the article (ὁ λόγος); verb cells with a space
@@ -687,6 +709,9 @@ fn table_forms(g: &Grammar, pos: u8, cells: &[TableCell], genders: &[u8], sink: 
                 continue;
             }
             form.as_str()
+        } else if matches!(pos, b'n' | b'a') && ARTICLE_CELLS.contains(&form.as_str()) {
+            // A few tables give the article a cell of its own (τρίσμακαρ).
+            continue;
         } else {
             form.rsplit(' ').next().unwrap_or(form)
         };

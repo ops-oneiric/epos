@@ -138,21 +138,26 @@ impl Lexicon {
             listed: read_jsonl(&dir.join("listed.jsonl"))?,
         };
         if let Some(sup) = dir.parent().map(|p| p.join("supplement")) {
-            let opt = |name: &str| -> std::io::Result<bool> { Ok(sup.join(name).exists()) };
-            if opt("verbs.jsonl")? {
-                let mut more: Vec<VerbLex> = read_jsonl(&sup.join("verbs.jsonl"))?;
-                crate::compound::expand(&lex.verbs, &mut more);
-                lex.verbs.extend(more);
-            }
-            if opt("nouns.jsonl")? {
-                lex.nouns.extend(read_jsonl(&sup.join("nouns.jsonl"))?);
-            }
-            if opt("adjectives.jsonl")? {
-                lex.adjectives
-                    .extend(read_jsonl(&sup.join("adjectives.jsonl"))?);
-            }
-            if opt("other.jsonl")? {
-                lex.other.extend(read_jsonl(&sup.join("other.jsonl"))?);
+            // Generated files (tools/ingest/supplement.py) and hand-written
+            // ones beside them (`nouns-manual.jsonl`: forms checked in Smyth).
+            for name in ["verbs", "nouns", "adjectives", "other", "listed"] {
+                for file in [format!("{name}.jsonl"), format!("{name}-manual.jsonl")] {
+                    let path = sup.join(&file);
+                    if !path.exists() {
+                        continue;
+                    }
+                    match name {
+                        "verbs" => {
+                            let mut more: Vec<VerbLex> = read_jsonl(&path)?;
+                            crate::compound::expand(&lex.verbs, &mut more);
+                            lex.verbs.extend(more);
+                        }
+                        "nouns" => lex.nouns.extend(read_jsonl(&path)?),
+                        "adjectives" => lex.adjectives.extend(read_jsonl(&path)?),
+                        "other" => lex.other.extend(read_jsonl(&path)?),
+                        _ => lex.listed.extend(read_jsonl(&path)?),
+                    }
+                }
             }
         }
         Ok(lex)
