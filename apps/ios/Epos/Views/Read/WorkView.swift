@@ -204,18 +204,7 @@ struct UnitView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if verse {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    blocksView
-                    Spacer(minLength: 0)
-                    if let n = lineNumber, n % 5 == 0 {
-                        Text(String(n)).font(.caption2).foregroundStyle(Theme.quiet).monospacedDigit()
-                            .accessibilityLabel("line \(n)")
-                    }
-                }
-            } else {
-                blocksView
-            }
+            blocksView
             if translating {
                 TranslationView(greek: unit.text)
             }
@@ -242,7 +231,6 @@ struct UnitView: View {
         }
     }
 
-    private var lineNumber: Int? { unit.ref.split(separator: ".").last.flatMap { Int($0) } }
 
     /// Split a unit at its paragraph and speaker marks; link every word.
     static func blocks(_ u: ReadUnit, verse: Bool, spoken: Int? = nil) -> [Block] {
@@ -299,6 +287,11 @@ struct UnitView: View {
             }
         }
         flush(to: text.length)
+        // Verse: every fifth line number, after the line, in the text itself
+        // so that it scales with it.
+        if verse, let n = u.ref.split(separator: ".").last.flatMap({ Int($0) }), n % 5 == 0 {
+            cur += label("   \(n)")
+        }
         close()
         return blocks
     }

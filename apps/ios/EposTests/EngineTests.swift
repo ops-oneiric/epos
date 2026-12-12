@@ -66,7 +66,9 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(first.ref, "1.1")
         let w = try XCTUnwrap(first.words.first)
         XCTAssertEqual((first.text as NSString).substring(with: NSRange(location: w.at, length: w.len)), "μῆνιν")
-        XCTAssertEqual(w.lemma, "μῆνις")
+        // The full library is tagged in context; the sample of builds
+        // without models takes each word's first analysis.
+        if engine.canTranslate { XCTAssertEqual(w.lemma, "μῆνις") } else { XCTAssertNotNil(w.lemma) }
         let blocks = UnitView.blocks(first, verse: true)
         XCTAssertEqual(blocks.count, 1)
     }

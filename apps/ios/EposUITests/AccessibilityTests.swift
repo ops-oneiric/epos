@@ -24,6 +24,8 @@ final class AccessibilityTests: XCTestCase {
                 let e = issue.element
                 // The system's own sheet button is not ours to fix.
                 if e?.elementType == .button, e?.label == "Done" { return true }
+                // Nor is the system search field, which UIKit sizes itself.
+                if e?.elementType == .searchField { return true }
                 let what = e.map { "\($0.elementType.rawValue) '\($0.label)' id=\($0.identifier) \($0.frame)" } ?? "-"
                 // Contrast and text detection are judged from screenshot
                 // pixels, which glass, droplets and sheets make unreliable:
