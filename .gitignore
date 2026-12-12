@@ -3,6 +3,7 @@ core/target/
 
 # Raw downloads (fetched by script; never committed)
 data/sources/raw/
+data/sources/library/
 
 # Private, non-distributable data (e.g. textbook chapter mappings)
 data/private/

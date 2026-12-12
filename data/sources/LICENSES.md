@@ -22,6 +22,19 @@ The target licence for derived data is **CC BY-SA 4.0** (see `LICENSE-DATA.md`).
 | **Smyth, *Greek Grammar*** (1920) | Rule authoring reference, paradigm fixtures | Public domain (text) | Stated | Yes (citations, paradigms) | Some digitisations carry their own licence. Cite section numbers; don't copy a digitised edition's markup. |
 | **Athenaze** (OUP) | Chapter sequence only (plan §8.4) | © Oxford University Press | n/a | **No** | No text, glossary or exercises copied. The chapter mapping lives in `data/private/`. |
 
+## Library texts (M9)
+
+The reader's library (PLAN §5.5, D14) ships the Greek texts below, with Epos's own analyses of them. `tools/library/fetch.sh` fetches them at pinned commits; `library/works.toml` lists the 215 works. Checked 2026-12-12 against each repository's licence file and the `<licence>` element of every file used.
+
+| Source | Pinned commit | Licence | Ship? | Notes |
+|---|---|---|---|---|
+| **Perseus canonical-greekLit** (PerseusDL) | `8eaad8b` | CC BY-SA 4.0 (repository `license.md`; every file's header) | Yes | Homer, Aeschylus, Sophocles, Euripides, Plato, Xenophon, Aristotle. Perseus asks to be offered any modifications. Its NT (tlg0031, Westcott–Hort) is not used. |
+| **First1KGreek** (OpenGreekAndLatin) | `ed91552` | CC BY-SA 4.0 (repository `license.md`; every file's header) | Yes | The Septuagint (Swete) and Aristotle works missing from Perseus. Resolves the "Confirm" row above. |
+| **Nestle 1904** (biblicalhumanities) | `713f28a` | Text public domain; XML markup CC BY-SA 4.0 (`xml/README.md`) | Yes | The New Testament. Only `xml/` is used; the morphology in `morph/` is not. |
+| LXX-Swete (eliranwong) | – | GPL-3.0 | **No** | Rejected: GPL data is not shipped. First1KGreek's Swete is used instead. |
+
+Attribution for all three goes on the attribution screen and in `NOTICE`.
+
 ## Build-time tools
 
 | Tool | Licence | Use |
