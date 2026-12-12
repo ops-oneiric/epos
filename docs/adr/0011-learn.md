@@ -72,5 +72,5 @@ A tag pattern has nine positions. Each position is a letter, `.` (any letter), o
 ## Open items
 
 - **Translation drills:** PLAN §5.5 lists translating both ways, with English → Greek marked by Check my Greek. For now each example has its translation on request. Translation items need a sentence set that is not the held-out E→G test set. Proposed: short sentences composed from each lesson's own vocabulary, checked by the engine, then reviewed.
-- **Expert review:** the lesson order and each lesson's drill lemmas need a review, as batch M10-01.
+- **Expert review:** the lesson order, drill lemmas and examples are in batch M10-01 (`eval/review/m10-batch-01.md`, written by `tools/learn/review_batch.py`).
 - **Example quality:** the examples rest on the library's tagging. A few slips remain (for example δεῖ read as an imperfect). They will be reviewed with the lessons.
