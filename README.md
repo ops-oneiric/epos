@@ -59,6 +59,12 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 - Dictionary search in Greek (with or without accents), Beta Code, transliteration or English; entries with LSJ senses, paradigm and principal parts.
 - A reference grammar in Smyth's order: 176 topics on sounds, inflection, word formation and syntax, with engine-drawn tables and Smyth section numbers, in `grammar/reference/` (built by `tools/reference/build.py`). All topics await review (`eval/review/m8-batch-*.md`).
 
+**M9: Reader** (in progress; see [ADR-010](docs/adr/0010-library.md)).
+
+- A library of 215 works and 3.0M words: Homer, the tragedians, Plato, Xenophon, Aristotle, the Septuagint and the New Testament (Nestle 1904), from pinned CC BY-SA sources (`tools/library/`).
+- Every word's lemma and tag are worked out at build time (21 s for the whole library). The file is 49 MB installed and 17 MB compressed; a work opens in under 25 ms.
+- Tagger accent fixes found by the library: lemma accuracy 95.9% → 97.4% on the held-out split.
+
 ```bash
 cd core
 cargo test

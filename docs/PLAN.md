@@ -619,7 +619,7 @@ All licences must be **verified before ingestion**. Some are share-alike, which 
 | **Gorman Trees** | Annotated prose | Parser training | CC BY-SA |
 | **Diorisis Corpus** | ~10M words, lemmatised | Frequencies, coverage testing | Check |
 | **First1KGreek / Perseus canonical-greekLit** | TEI texts | Shipped library: Aristotle, Plato, Homer, Xenophon, the tragedians (D14) | CC BY-SA 4.0 |
-| **New Testament** (Nestle 1904) and **Septuagint** (Swete) | Greek text | Shipped library (D14) | Editions in the public domain; check the licence of each digitisation |
+| **New Testament** (Nestle 1904, biblicalhumanities) and **Septuagint** (Swete, via First1KGreek) | Greek text | Shipped library (D14) | Text public domain; Nestle markup and First1KGreek CC BY-SA 4.0 (checked in M9, ADR-010) |
 | **Owner's recordings** | Passages in restored Attic | Shipped audio (D16) | CC BY-SA 4.0 |
 | **Public-domain translations** (aligned) | Parallel text | Eval references, optional NMT training | PD; check alignment sources |
 | **Smyth, *Greek Grammar*** (1920) | Rules | Rule authoring reference | Public domain |
@@ -737,7 +737,7 @@ Sizes are relative (S/M/L/XL) rather than calendar estimates, since the pace dep
 | Polytonic rendering bugs across fonts/OS | Broken text | Font evaluation, bundled font, NFC everywhere, snapshot tests |
 | Shader animations drain battery or janky | UX | Animate only on transitions, Reduce Motion path, perf CI on devices |
 | Scarcity of Greek NLP expertise | Schedule | Lean on existing analysers and treebanks as the bootstrap; invite volunteer reviewers once the repository is public |
-| App size | Downloads drop; D15 rules out optional packs | Estimate for M9: about 75 MB today, plus 20–30 MB for the library with its analyses, about 7 MB of audio and about 2 MB of reference, so 105–115 MB against a budget of 120 MB. Measure the library first in M9. If it goes over, compress the parser model further (21 MB compressed today) before dropping any text |
+| App size | Downloads drop; D15 rules out optional packs | Measured in M9 (ADR-010): the library with its analyses is 17 MB compressed. Total: about 75 MB, plus 17 MB for the library, about 7 MB of audio and about 2 MB of reference, so about 101 MB against a budget of 120 MB. If it goes over, compress the parser model further (21 MB compressed today) before dropping any text |
 | Solo build: one reviewer | Undetected errors; reviewer time is the bottleneck | Treebank-driven CI, paradigm fixtures, small review batches, open repository for community reports |
 | No local macOS for Claude | Slow iOS iteration | macOS CI builds with screenshots; keep logic in Rust so most work is testable on Linux |
 | Foundation Models unavailable on older devices or changes between iOS releases | Fluent mode missing or degraded | Tier 2 is optional; Tier 1 is always complete; validation guards output |
