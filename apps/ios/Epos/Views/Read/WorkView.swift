@@ -16,6 +16,9 @@ struct WorkView: View {
     @State private var top: Int?
     @State private var showContents = false
     @State private var translating = false
+    @State private var player = PassagePlayer()
+    /// Recordings of this work, by the index of the unit each starts at.
+    @State private var recordings: [Int: AudioPassage] = [:]
 
     var body: some View {
         ScrollView {
@@ -29,7 +32,13 @@ struct WorkView: View {
                 }
                 ForEach(units.indices.map { first + $0 }, id: \.self) { g in
                     let u = units[g - first]
-                    UnitView(unit: u, verse: work.isVerse, translating: translating) { w in
+                    if let p = recordings[g] {
+                        Button("Listen, \(p.label)", systemImage: "speaker.wave.2") { player.open(p) }
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.accentInk)
+                    }
+                    UnitView(unit: u, verse: work.isVerse, translating: translating,
+                             spoken: player.current?.ref == u.ref ? player.current?.word : nil) { w in
                         open(u, word: w)
                     }
                     .onAppear { if g == first + units.count - 1 { Task { await loadMore() } } }
@@ -49,6 +58,10 @@ struct WorkView: View {
             .padding(.vertical, 12)
         }
         .scrollPosition(id: $top, anchor: .top)
+        .safeAreaInset(edge: .bottom) {
+            if let p = player.passage { PlayerBar(player: player, passage: p) }
+        }
+        .onDisappear { player.stop() }
         .background(Theme.canvas.ignoresSafeArea())
         .navigationTitle(work.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -74,6 +87,7 @@ struct WorkView: View {
         }
         .task {
             if units.isEmpty { await load(at: ReadingPosition.get(work.id)) }
+            await findRecordings()
         }
     }
 
@@ -134,10 +148,24 @@ struct WorkView: View {
         }
     }
 
+    /// The bundled recordings of this work, placed at their first unit.
+    private func findRecordings() async {
+        let found = AudioPassage.all(works: [work.id])
+        guard !found.isEmpty, let refs = try? await Engine.shared.contents(work.id).refs else { return }
+        for p in found {
+            if let i = AudioPassage.unit(of: p.from, in: refs) { recordings[i] = p }
+        }
+    }
+
     // MARK: Words
 
     private func open(_ unit: ReadUnit, word i: Int) {
         guard unit.words.indices.contains(i) else { return }
+        // With a recording paused, a word starts it from there (PLAN §5.5).
+        if player.passage != nil, !player.isPlaying, player.seek(ref: unit.ref, word: i) {
+            player.play()
+            return
+        }
         let w = unit.words[i]
         let text = unit.text as NSString
         let form = text.substring(with: NSRange(location: w.at, length: w.len))
@@ -165,6 +193,8 @@ struct UnitView: View {
     let unit: ReadUnit
     let verse: Bool
     let translating: Bool
+    /// The word being spoken in a recording, if it is in this unit.
+    var spoken: Int? = nil
     let onWord: (Int) -> Void
 
     enum Block: Hashable {
@@ -198,7 +228,7 @@ struct UnitView: View {
 
     private var blocksView: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(Self.blocks(unit, verse: verse).enumerated()), id: \.offset) { _, b in
+            ForEach(Array(Self.blocks(unit, verse: verse, spoken: spoken).enumerated()), id: \.offset) { _, b in
                 switch b {
                 case .speaker(let name):
                     Text(name).font(.footnote.smallCaps()).foregroundStyle(Theme.quiet)
@@ -215,7 +245,7 @@ struct UnitView: View {
     private var lineNumber: Int? { unit.ref.split(separator: ".").last.flatMap { Int($0) } }
 
     /// Split a unit at its paragraph and speaker marks; link every word.
-    static func blocks(_ u: ReadUnit, verse: Bool) -> [Block] {
+    static func blocks(_ u: ReadUnit, verse: Bool, spoken: Int? = nil) -> [Block] {
         let text = u.text as NSString
         var blocks: [Block] = []
         var cur = AttributedString()
@@ -238,6 +268,7 @@ struct UnitView: View {
                     let e = min(max(w.at + w.len, pos), text.length)
                     var link = plain(pos, e)
                     link.link = URL(string: "epos-word://\(wi)")
+                    if wi == spoken { link.backgroundColor = Theme.morphStem }
                     cur += link
                     pos = e
                     wi += 1
@@ -278,6 +309,34 @@ struct UnitView: View {
         a.font = .caption2
         a.foregroundColor = Theme.quiet
         return a
+    }
+}
+
+/// The recording being played: play or pause, how far, and close.
+private struct PlayerBar: View {
+    let player: PassagePlayer
+    let passage: AudioPassage
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
+                player.toggle()
+            }
+            .labelStyle(.iconOnly)
+            .font(.title3)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Read aloud, \(passage.label)").font(.subheadline).foregroundStyle(Theme.ink)
+                ProgressView(value: player.progress).accessibilityLabel("Position")
+            }
+            Button("Close", systemImage: "xmark") { player.stop() }
+                .labelStyle(.iconOnly)
+                .foregroundStyle(Theme.quiet)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .glassEffect(.regular, in: .capsule)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 6)
     }
 }
 
