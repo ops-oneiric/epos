@@ -19,6 +19,8 @@
 //! | `library`   |                             | `works`: id, author, title, levels, units, words |
 //! | `contents`  | `work`                      | `refs`: every unit's citation, in order |
 //! | `read`      | `work`, `from`?, `count`?   | `units`: ref, text, marks, words (lemma, tag) |
+//! | `lessons`   |                             | `lessons`: id, title, topics, drill, examples |
+//! | `drill`     | `lesson` or `lemmas`+`tags`+`kinds`, `count`?, `seed`? | `items`: parse (form, options, answer, also) or produce (lemma, parse, answers) |
 //! | `warm`      | `parts`? (`["translate"]`…) | loads engines ahead of use             |
 //!
 //! Every reply has `"ok"` and `"ms"`; failures carry `"error"`. JSON keeps
@@ -39,6 +41,7 @@ use std::sync::OnceLock;
 use std::time::Instant;
 
 mod dictionary;
+pub mod learn;
 pub mod library;
 mod tables;
 
@@ -183,6 +186,8 @@ fn dispatch(req: &Value) -> Result<Value, String> {
             req.get("from").and_then(Value::as_u64).unwrap_or(0) as usize,
             req.get("count").and_then(Value::as_u64).unwrap_or(50) as usize,
         )?,
+        "lessons" => learn::lessons()?,
+        "drill" => learn::drill(req)?,
         "validate" => validate(field(req, "text")?, field(req, "polished")?)?,
         "notes" => notes(req.get("rule").and_then(Value::as_str))?,
         "warm" => {

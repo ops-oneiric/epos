@@ -69,6 +69,13 @@ if [[ ! -f $LIBRARY ]]; then
     data/build/library-sample "$LIBRARY" --analyzer-only
 fi
 
+# The lessons (grammar/learn/lessons.toml), checked against the reference
+# and the engine, with example sentences from the library.
+echo "building the lessons…"
+cargo run -q --release --manifest-path core/Cargo.toml -p epos-ffi --example lessons -- \
+  grammar/learn/lessons.toml grammar/build/lessons.json "$LIBRARY"
+FILES+=(build/lessons.json)
+
 rm -rf "$DEST"
 for f in "${FILES[@]}"; do
   mkdir -p "$DEST/$(dirname "$f")"

@@ -1,0 +1,254 @@
+# Lessons (PLAN §5.5, M10): Epos's own path through the grammar (D13).
+#
+# Each lesson links reference topics (ids from grammar/reference), and has:
+# - drill: lemmas and tag patterns. The engine drills only the forms its
+#   paradigms generate for those lemmas whose tags match a pattern.
+#   kinds: "parse" (name the form), "produce" (write the form).
+# - examples: tag patterns (and optional lemmas). The lessons builder picks
+#   short sentences from the library with a word that matches
+#   (core/epos-ffi/examples/lessons.rs). Without lemmas, the commonest
+#   irregular and impersonal verbs (εἰμί, φημί, χρή, δεῖ…) are passed over.
+#   bare = true: the word must not follow an article (a genitive absolute,
+#   not τῶν ὄντων). with = [lemmas], with_tags = [patterns]: the sentence
+#   must also have such a word (ἐάν or ἵνα with a subjunctive).
+#
+# Tag patterns: nine positions, part of speech, person, number, tense, mood,
+# voice, gender, case, degree. A letter matches itself, "." anything, and
+# "[sp]" any letter listed. Duals are left out of drills ("[sp]" numbers).
+# Tenses p i f a r l; moods i s o m n p; voices a m p e (middle-passive).
+
+[[lesson]]
+id = "alphabet"
+title = "Letters, breathings and accents"
+topics = ["sounds.letters.alphabet", "sounds.letters.breathings", "sounds.accent.three-accents", "sounds.pronunciation.restored"]
+
+[[lesson]]
+id = "present-active"
+title = "The verb: present active"
+topics = ["inflection.verbs.categories", "inflection.omega.present", "syntax.sentence.parts"]
+drill = { lemmas = ["λύω", "παιδεύω", "γράφω", "λέγω", "ἔχω"], tags = ["v[123][sp]pia---"], kinds = ["parse", "produce"] }
+examples = { tags = ["v3spia---"] }
+
+[[lesson]]
+id = "second-declension"
+title = "Second declension and the article"
+topics = ["inflection.declension.number-gender-case", "inflection.second.o-stems", "inflection.pronouns.article", "syntax.article.article-uses"]
+drill = { lemmas = ["λόγος", "ἄνθρωπος", "δῶρον", "ἔργον", "ὁ"], tags = ["[nl]-[sp]---[mn][ngdav]-"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["λόγος", "ἄνθρωπος", "ἔργον"], tags = ["n-[sp]---[mn][ngda]-"] }
+
+[[lesson]]
+id = "first-declension-feminine"
+title = "First declension: feminines"
+topics = ["inflection.first.long", "inflection.first.short"]
+drill = { lemmas = ["χώρα", "τιμή", "θάλαττα", "μοῦσα", "γνώμη"], tags = ["n-[sp]---f[ngdav]-"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["χώρα", "τιμή", "γνώμη", "θάλαττα"], tags = ["n-[sp]---f[ngda]-"] }
+
+[[lesson]]
+id = "first-declension-masculine"
+title = "First declension: masculines"
+topics = ["inflection.first.masculines"]
+drill = { lemmas = ["πολίτης", "νεανίας", "στρατιώτης"], tags = ["n-[sp]---m[ngdav]-"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["πολίτης", "στρατιώτης", "νεανίας"], tags = ["n-[sp]---m[ngda]-"] }
+
+[[lesson]]
+id = "adjectives-vowel"
+title = "Adjectives of the first and second declensions"
+topics = ["inflection.adjectives.vowel", "inflection.adjectives.two-endings", "syntax.article.position", "syntax.sentence.agreement"]
+drill = { lemmas = ["ἀγαθός", "καλός", "δίκαιος", "ἄδικος"], tags = ["a-[sp]---[mfn][ngda]-"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["ἀγαθός", "καλός", "δίκαιος"], tags = ["a-[sp]---[mfn][ngda]-"] }
+
+[[lesson]]
+id = "present-middle"
+title = "The middle and passive voices: present"
+topics = ["inflection.omega.present", "inflection.voice.deponents", "syntax.verb.voice"]
+drill = { lemmas = ["λύω", "παιδεύω", "βούλομαι", "γίγνομαι"], tags = ["v[123][sp]pie---"], kinds = ["parse", "produce"] }
+examples = { tags = ["v3spie---"] }
+
+[[lesson]]
+id = "prepositions"
+title = "Prepositions"
+topics = ["syntax.prepositions.general", "syntax.prepositions.list", "sounds.final.movable"]
+examples = { lemmas = ["ἐν", "εἰς", "ἐκ", "πρός", "διά", "μετά"], tags = ["r--------"] }
+
+[[lesson]]
+id = "contract-verbs"
+title = "Contract verbs"
+topics = ["inflection.contracts.contraction", "inflection.contracts.paradigms", "sounds.vowels-in-contact.contraction"]
+drill = { lemmas = ["τιμάω", "ποιέω", "δηλόω", "φιλέω"], tags = ["v[123][sp]pi[ae]---"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["ποιέω", "τιμάω", "δηλόω", "φιλέω", "ὁράω", "ἀδικέω", "ζητέω"], tags = ["v3[sp]pi[ae]---"] }
+
+[[lesson]]
+id = "imperfect"
+title = "The imperfect and the augment"
+topics = ["inflection.augment.augment", "inflection.augment.compounds", "syntax.verb.tenses-indicative"]
+drill = { lemmas = ["λύω", "παιδεύω", "ἔχω", "ποιέω", "βούλομαι"], tags = ["v[123][sp]ii[ae]---"], kinds = ["parse", "produce"] }
+examples = { tags = ["v3sii[ae]---"] }
+
+[[lesson]]
+id = "eimi"
+title = "εἰμί, the verb 'to be'"
+topics = ["inflection.irregular.eimi", "syntax.sentence.predicate", "sounds.accent.enclitics"]
+drill = { lemmas = ["εἰμί"], tags = ["v[123][sp][pif]ia---"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["εἰμί"], tags = ["v3[sp]pia---"] }
+
+[[lesson]]
+id = "personal-pronouns"
+title = "Personal pronouns and αὐτός"
+topics = ["inflection.pronouns.personal", "inflection.pronouns.autos", "syntax.pronouns.personal", "syntax.pronouns.autos"]
+drill = { lemmas = ["ἐγώ", "σύ", "αὐτός"], tags = ["p.[sp]---.[ngda]-", "a-[sp]---[mfn][ngda]_"], kinds = ["parse"] }
+examples = { lemmas = ["ἐγώ", "σύ", "αὐτός"], tags = ["p.[sp]---.[ngda]-"] }
+
+[[lesson]]
+id = "future"
+title = "The future"
+topics = ["inflection.omega.future", "inflection.stems.tense-formation"]
+drill = { lemmas = ["λύω", "παιδεύω", "γράφω", "πέμπω", "κελεύω"], tags = ["v[123][sp]fi[am]---"], kinds = ["parse", "produce"] }
+examples = { tags = ["v3sfia---"] }
+
+[[lesson]]
+id = "first-aorist"
+title = "The first aorist"
+topics = ["inflection.omega.aorist", "syntax.verb.tenses"]
+drill = { lemmas = ["λύω", "παιδεύω", "γράφω", "πέμπω"], tags = ["v[123][sp]ai[am]---"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["ποιέω", "πείθω", "πέμπω", "γράφω", "κελεύω", "νομίζω", "ἀκούω", "καλέω", "πράσσω", "πράττω", "λύω", "δηλόω", "βουλεύω"], tags = ["v3saia---"] }
+
+[[lesson]]
+id = "second-aorist"
+title = "The second aorist"
+topics = ["inflection.omega.aorist", "inflection.verbs.principal-parts", "inflection.irregular.several-stems"]
+drill = { lemmas = ["λείπω", "λαμβάνω", "βάλλω", "ἔρχομαι", "λέγω"], tags = ["v[123][sp]ai[am]---"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["λαμβάνω", "λείπω", "ἔρχομαι", "λέγω", "ὁράω"], tags = ["v3saia---"] }
+
+[[lesson]]
+id = "third-declension-stops"
+title = "Third declension: stop and liquid stems"
+topics = ["inflection.third.cases", "inflection.third.stops", "inflection.third.liquids"]
+drill = { lemmas = ["φύλαξ", "ἐλπίς", "σῶμα", "ῥήτωρ", "δαίμων"], tags = ["n-[sp]---.[ngdav]-"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["σῶμα", "ἐλπίς", "ῥήτωρ", "χάρις", "πρᾶγμα"], tags = ["n-[sp]---.[ngda]-"] }
+
+[[lesson]]
+id = "third-declension-vowels"
+title = "Third declension: sigma, ι and υ stems"
+topics = ["inflection.third.sigma", "inflection.third.i-u", "inflection.third.diphthongs"]
+drill = { lemmas = ["γένος", "πόλις", "βασιλεύς", "τριήρης"], tags = ["n-[sp]---.[ngdav]-"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["πόλις", "βασιλεύς", "γένος", "τεῖχος"], tags = ["n-[sp]---.[ngda]-"] }
+
+[[lesson]]
+id = "third-declension-adjectives"
+title = "Third-declension adjectives"
+topics = ["inflection.adjectives.consonant", "inflection.adjectives.mixed", "inflection.adjectives.irregular"]
+drill = { lemmas = ["ἀληθής", "εὐδαίμων", "πᾶς", "πολύς", "μέγας"], tags = ["a-[sp]---[mfn][ngda]-", "p-[sp]---[mfn][ngda]-"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["πᾶς", "πολύς", "μέγας", "ἀληθής"], tags = ["[ap]-[sp]---[mfn][ngda]-"] }
+
+[[lesson]]
+id = "demonstratives"
+title = "Demonstratives, relatives and questions"
+topics = ["inflection.pronouns.demonstrative", "inflection.pronouns.relative", "inflection.pronouns.interrogative", "syntax.pronouns.demonstratives", "syntax.clauses.relative"]
+drill = { lemmas = ["οὗτος", "ὅδε", "ἐκεῖνος", "ὅς", "τίς"], tags = ["[ap]-[sp]---[mfn][ngda]."], kinds = ["parse"] }
+examples = { lemmas = ["οὗτος", "ὅδε", "ἐκεῖνος", "ὅς"], tags = ["[ap]-[sp]---[mfn][ngda]."] }
+
+[[lesson]]
+id = "infinitives"
+title = "Infinitives"
+topics = ["inflection.omega.verbal-nouns", "syntax.verbal-nouns.infinitive", "syntax.verbal-nouns.articular"]
+drill = { lemmas = ["λύω", "παιδεύω", "γράφω", "λείπω", "ποιέω"], tags = ["v--[pfa]n[amp]---"], kinds = ["parse", "produce"] }
+examples = { tags = ["v--[pa]n[ae]---"] }
+
+[[lesson]]
+id = "participles"
+title = "Participles"
+topics = ["inflection.adjectives.participles", "syntax.verbal-nouns.participle-attributive", "syntax.verbal-nouns.participle-circumstantial"]
+drill = { lemmas = ["λύω", "παιδεύω", "εἰμί"], tags = ["v-[sp][pfa]pa[mfn][ngda]-"], kinds = ["parse", "produce"] }
+examples = { tags = ["v-s[pa]pamn-"] }
+
+[[lesson]]
+id = "genitive-absolute"
+title = "The genitive absolute and supplementary participles"
+topics = ["syntax.cases.genitive-free", "syntax.verbal-nouns.participle-supplementary"]
+examples = { tags = ["v-[sp][pa]pa[mfn]g-"], bare = true }
+
+[[lesson]]
+id = "aorist-passive"
+title = "The aorist and future passive"
+topics = ["inflection.omega.passive"]
+drill = { lemmas = ["λύω", "παιδεύω", "πέμπω", "γράφω"], tags = ["v[123][sp][af]ip---"], kinds = ["parse", "produce"] }
+examples = { tags = ["v3saip---"] }
+
+[[lesson]]
+id = "perfect"
+title = "The perfect and pluperfect"
+topics = ["inflection.omega.perfect", "inflection.omega.perfect-middle", "inflection.augment.reduplication"]
+drill = { lemmas = ["λύω", "παιδεύω", "γράφω", "πέμπω"], tags = ["v[123][sp][rl]i[ae]---"], kinds = ["parse", "produce"] }
+examples = { tags = ["v3sri[ae]---"] }
+
+[[lesson]]
+id = "subjunctive"
+title = "The subjunctive"
+topics = ["inflection.omega.moods", "syntax.verb.subjunctive", "syntax.clauses.purpose"]
+drill = { lemmas = ["λύω", "παιδεύω", "εἰμί"], tags = ["v[123][sp][pa]s[am]---"], kinds = ["parse", "produce"] }
+examples = { tags = ["v3s[pa]s[ae]---"], with = ["ἐάν", "ἵνα", "ὅταν", "ἐπειδάν", "ὅπως", "ἄν"] }
+
+[[lesson]]
+id = "optative"
+title = "The optative"
+topics = ["inflection.omega.moods", "syntax.verb.optative", "syntax.verb.an"]
+drill = { lemmas = ["λύω", "παιδεύω", "εἰμί"], tags = ["v[123][sp][pa]o[am]---"], kinds = ["parse", "produce"] }
+examples = { tags = ["v3s[pa]o[ae]---"], with = ["εἰ", "ἄν", "ὅπως", "ἵνα", "ὡς"] }
+
+[[lesson]]
+id = "imperative"
+title = "The imperative"
+topics = ["inflection.omega.moods", "syntax.verb.imperative"]
+drill = { lemmas = ["λύω", "παιδεύω", "λέγω"], tags = ["v[23][sp][pa]m[am]---"], kinds = ["parse", "produce"] }
+examples = { tags = ["v2s[pa]ma---"] }
+
+[[lesson]]
+id = "comparison"
+title = "Comparison of adjectives and adverbs"
+topics = ["inflection.comparison.teros", "inflection.comparison.ion", "inflection.comparison.irregular", "inflection.adverbs.formation"]
+drill = { lemmas = ["σοφός", "δίκαιος", "ἀγαθός", "κακός"], tags = ["a-s---[mfn]n[cs]"], kinds = ["parse"] }
+examples = { lemmas = ["σοφός", "δίκαιος", "ἀγαθός", "κακός", "ἰσχυρός", "ἡδύς", "ταχύς", "καλός", "χαλεπός", "ῥᾴδιος", "αἰσχρός"], tags = ["a-[sp]---[mfn][ngda][cs]"] }
+
+[[lesson]]
+id = "mi-verbs"
+title = "μι-verbs: δίδωμι, τίθημι, ἵστημι"
+topics = ["inflection.mi.classes", "inflection.mi.present", "inflection.mi.aorist"]
+drill = { lemmas = ["δίδωμι", "τίθημι", "ἵστημι", "δείκνυμι"], tags = ["v[123][sp][pia]ia---"], kinds = ["parse", "produce"] }
+examples = { lemmas = ["δίδωμι", "τίθημι", "ἵστημι", "δείκνυμι"], tags = ["v3.[pia]i[ae]---"] }
+
+[[lesson]]
+id = "irregular-verbs"
+title = "εἶμι, ἵημι, φημί and οἶδα"
+topics = ["inflection.irregular.eimi-go", "inflection.irregular.hiemi-phemi", "inflection.irregular.oida"]
+drill = { lemmas = ["εἶμι", "φημί", "οἶδα"], tags = ["v[123][sp][pri]ia---"], kinds = ["parse"] }
+examples = { lemmas = ["φημί", "οἶδα", "εἶμι"], tags = ["v3..ia---"] }
+
+[[lesson]]
+id = "cases"
+title = "Uses of the cases"
+topics = ["syntax.cases.nominative-vocative", "syntax.cases.genitive-nouns", "syntax.cases.genitive-verbs", "syntax.cases.dative", "syntax.cases.accusative", "syntax.cases.two-accusatives"]
+examples = { tags = ["n-[sp]---.d-"] }
+
+[[lesson]]
+id = "indirect-statement"
+title = "Indirect statement and questions"
+topics = ["syntax.discourse.indirect-statement", "syntax.discourse.questions"]
+examples = { lemmas = ["φημί", "νομίζω", "οἴομαι", "λέγω", "οἶδα", "ἀκούω"], tags = ["v...i[ae]---"], with_tags = ["v--.n[ae]---", "v-..p..a-"] }
+
+[[lesson]]
+id = "conditions"
+title = "Conditions"
+topics = ["syntax.clauses.conditions", "syntax.clauses.concession"]
+examples = { lemmas = ["εἰ", "ἐάν"], tags = ["[cdg]-------."] }
+
+[[lesson]]
+id = "clauses"
+title = "Purpose, result, cause and time"
+topics = ["syntax.clauses.purpose", "syntax.clauses.effort-fear", "syntax.clauses.cause-result", "syntax.clauses.temporal"]
+examples = { lemmas = ["ὥστε", "ἵνα", "ἐπεί", "ὅτε", "πρίν"], tags = ["[cdg]-------."] }
+
+[[lesson]]
+id = "negatives-particles"
+title = "Negatives and particles"
+topics = ["syntax.discourse.negatives", "syntax.discourse.particles"]
+examples = { lemmas = ["μή", "γε", "δή", "μέντοι", "τοίνυν"], tags = ["[cdg]-------."] }

@@ -165,6 +165,14 @@ def main():
                 })
             part["chapters"].append(chapter)
         parts.append(part)
+    # The lessons (grammar/learn/lessons.toml) link topics by id.
+    lessons = ROOT / "grammar/learn/lessons.toml"
+    if lessons.exists():
+        import tomllib
+        for lesson in tomllib.loads(lessons.read_text())["lesson"]:
+            for t in lesson.get("topics", []):
+                if t not in ids:
+                    err(lessons, f"lesson {lesson['id']}: no topic {t!r}")
     if errors:
         print("\n".join(errors), file=sys.stderr)
         sys.exit(1)

@@ -399,3 +399,56 @@ fn unit(
         .collect();
     Ok(json!({"ref": reference, "text": text, "marks": marks, "words": words}))
 }
+
+/// A unit as `scan` gives it: its work, index and citation, its text, and
+/// each word's byte span in the text with its lemma and tag.
+pub struct ScannedUnit<'a> {
+    pub work: &'a WorkInfo,
+    pub index: usize,
+    pub reference: &'a str,
+    pub text: &'a str,
+    pub words: Vec<(usize, usize, &'a str, &'a str)>,
+}
+
+/// Every unit of the library file at `path`, in library order (for build
+/// tools such as `examples/lessons.rs`).
+pub fn scan(path: &Path, mut f: impl FnMut(&ScannedUnit)) -> Result<(), String> {
+    let lib = open(path.to_path_buf())?;
+    for w in &lib.index.works {
+        let buf = read_at(&lib.path, w.offset, w.len)?;
+        let mut c = Cursor { b: &buf, i: 0 };
+        let n = c.varint()? as usize;
+        for k in 0..n {
+            let reference = c.str()?;
+            let text = c.str()?;
+            for _ in 0..c.varint()? {
+                c.varint()?;
+                c.str()?;
+                c.str()?;
+            }
+            let na = c.varint()? as usize;
+            let mut ids = Vec::with_capacity(na);
+            for _ in 0..na {
+                ids.push(c.varint()? as u32);
+            }
+            let mut words = Vec::with_capacity(na);
+            let mut next = ids.iter();
+            for t in tokenize(text) {
+                if !t.text.chars().next().is_some_and(char::is_alphabetic) {
+                    continue;
+                }
+                let Some(&id) = next.next() else { break };
+                let (lemma, tag) = lib.analysis(id)?.unwrap_or(("", ""));
+                words.push((t.start, t.end, lemma, tag));
+            }
+            f(&ScannedUnit {
+                work: w,
+                index: k,
+                reference,
+                text,
+                words,
+            });
+        }
+    }
+    Ok(())
+}
