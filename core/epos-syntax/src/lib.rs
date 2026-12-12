@@ -68,6 +68,23 @@ impl Pipeline {
         out
     }
 
+    /// Lemma and tag of each form in context, without parsing: what the
+    /// reader's library stores for every word (PLAN §5.5).
+    pub fn tag(&self, forms: &[String]) -> Vec<(String, Tag)> {
+        let cands: Vec<Vec<tagger::Cand>> = forms
+            .iter()
+            .map(|f| tagger::candidates(&self.analyzer, &self.tagger.memory, f, None))
+            .collect();
+        let cx = tagger::Context::new(forms, &cands);
+        let chosen = self.tagger.tag(&cx);
+        (0..forms.len())
+            .map(|i| {
+                let c = &cands[i][chosen[i]];
+                (c.lemma.clone(), c.tag)
+            })
+            .collect()
+    }
+
     pub fn analyse(&self, forms: &[String]) -> Vec<Word> {
         let cands: Vec<Vec<tagger::Cand>> = forms
             .iter()

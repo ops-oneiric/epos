@@ -55,6 +55,9 @@ FILES=(
   notes/rules.json
 )
 [[ $MODELS == 1 ]] && FILES+=(models/tagger.bin models/parser.bin)
+# The reader's library (tools/library/README.md builds it; it needs the
+# models and the sources, so builds without them have no Read texts).
+[[ -f grammar/build/library.bin ]] && FILES+=(build/library.bin)
 
 rm -rf "$DEST"
 for f in "${FILES[@]}"; do

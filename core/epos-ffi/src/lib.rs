@@ -16,6 +16,8 @@
 //! | `notes`     | `rule`?                     | `rules`: title, note, Smyth §§ per rule |
 //! | `search`    | `query` (Greek, Beta Code, transliteration or English) | `words`: lemma, gloss, rank, match |
 //! | `entry`     | `lemma`                     | dictionary entry: gloss, alternatives, LSJ senses, rank |
+//! | `library`   |                             | `works`: id, author, title, levels, units, words |
+//! | `read`      | `work`, `from`?, `count`?   | `units`: ref, text, marks, words (lemma, tag) |
 //! | `warm`      | `parts`? (`["translate"]`…) | loads engines ahead of use             |
 //!
 //! Every reply has `"ok"` and `"ms"`; failures carry `"error"`. JSON keeps
@@ -36,6 +38,7 @@ use std::sync::OnceLock;
 use std::time::Instant;
 
 mod dictionary;
+pub mod library;
 mod tables;
 
 static TRANSLATOR: OnceLock<Result<Translator, String>> = OnceLock::new();
@@ -172,6 +175,12 @@ fn dispatch(req: &Value) -> Result<Value, String> {
         "paradigm" => paradigm(field(req, "lemma")?)?,
         "search" => dictionary::search(field(req, "query")?)?,
         "entry" => dictionary::entry(field(req, "lemma")?)?,
+        "library" => library::works()?,
+        "read" => library::read(
+            field(req, "work")?,
+            req.get("from").and_then(Value::as_u64).unwrap_or(0) as usize,
+            req.get("count").and_then(Value::as_u64).unwrap_or(50) as usize,
+        )?,
         "validate" => validate(field(req, "text")?, field(req, "polished")?)?,
         "notes" => notes(req.get("rule").and_then(Value::as_str))?,
         "warm" => {

@@ -20,6 +20,7 @@ dependencies = [
  "epos-morph",
  "epos-syntax",
  "epos-translate",
+ "serde",
  "serde_json",
 ]
 
