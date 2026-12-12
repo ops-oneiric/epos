@@ -1,0 +1,3 @@
+# Audio masters (PLAN §5.5, D16) are kept in Git LFS; the encoded AAC files
+# in audio/aac/ are ordinary git, so builds and CI never need LFS.
+audio/masters/** filter=lfs diff=lfs merge=lfs -text

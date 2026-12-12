@@ -76,6 +76,10 @@ for f in "${FILES[@]}"; do
 done
 cp "$LIBRARY" "$DEST/build/library.bin"
 cp LICENSE-DATA.md "$DEST/"
+# Recordings and their word timings (audio/README.md).
+mkdir -p "$DEST/audio"
+find audio/aac -name '*.m4a' -exec cp {} "$DEST/audio/" \;
+find audio/align -name '*.json' -exec cp {} "$DEST/audio/" \;
 # Sentences for the on-device fluent mode check: the Greek of the E→G
 # development set (the held-out test set stays out of the app).
 mkdir -p "$DEST/polish"
