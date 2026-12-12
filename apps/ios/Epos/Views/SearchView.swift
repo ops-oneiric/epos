@@ -36,7 +36,7 @@ struct SearchView: View {
     }
 
     @ViewBuilder
-    private func topicSection(_ title: String, _ topics: [Topic]) -> some View {
+    private func topicSection(_ title: String, _ topics: [ReferenceGrammar.Topic]) -> some View {
         if !topics.isEmpty {
             Section(title) {
                 ForEach(topics.prefix(8)) { t in
