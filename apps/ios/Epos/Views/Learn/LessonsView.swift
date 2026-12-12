@@ -38,7 +38,7 @@ struct LessonsView: View {
                     .listRowBackground(Theme.mist)
                 }
             } footer: {
-                Text("Each lesson links its grammar, drills the forms it teaches and shows them in the library's texts.")
+                ListNote("Each lesson links its grammar, drills the forms it teaches and shows them in the library's texts.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -78,6 +78,7 @@ enum LearnRoute: Hashable {
     case lesson(String)
     case drill(String)
     case review
+    case words
 }
 
 extension View {
@@ -88,6 +89,7 @@ extension View {
             case .lesson(let id): LessonView(id: id)
             case .drill(let id): DrillView(lessonID: id)
             case .review: ReviewView()
+            case .words: VocabularyView()
             }
         }
     }
@@ -118,7 +120,7 @@ struct LessonView: View {
                 }
                 .listRowBackground(Color.clear)
             }
-            Section("Grammar") {
+            Section {
                 ForEach(lesson.topics, id: \.id) { t in
                     NavigationLink(value: ReferenceRoute.topic(t.id)) {
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -128,6 +130,8 @@ struct LessonView: View {
                     }
                     .listRowBackground(Theme.mist)
                 }
+            } header: {
+                ListHeader("Grammar")
             }
             if let drill = lesson.drill {
                 Section {
@@ -136,10 +140,10 @@ struct LessonView: View {
                     }
                     .listRowBackground(Theme.mist)
                 } header: {
-                    Text("Practice")
+                    ListHeader("Practice")
                 } footer: {
                     if let r = record, r.answered > 0 {
-                        Text("\(r.drills) \(r.drills == 1 ? "drill" : "drills"), \(r.right) of \(r.answered) right")
+                        ListNote("\(r.drills) \(r.drills == 1 ? "drill" : "drills"), \(r.right) of \(r.answered) right")
                     }
                 }
             }
@@ -147,9 +151,9 @@ struct LessonView: View {
                 Section {
                     ForEach(lesson.examples) { ExampleRow(example: $0) }
                 } header: {
-                    Text("In the library")
+                    ListHeader("In the library")
                 } footer: {
-                    Text("Tap the marked word to see it in the inspector.")
+                    ListNote("Tap the marked word to see it in the inspector.")
                 }
             }
             Section {
@@ -233,5 +237,32 @@ private struct ExampleRow: View {
             s[lo..<hi].link = URL(string: "epos-word://0")
         }
         return s
+    }
+}
+
+/// A list section header and footer in explicit styles (the audit flags
+/// the system's uppercased headers as only partly scaling).
+struct ListHeader: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.quiet)
+            .textCase(nil)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct ListNote: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(Theme.quiet)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

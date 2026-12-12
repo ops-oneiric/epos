@@ -28,9 +28,7 @@ struct LearnView: View {
                         row("Review", detail: reviewDetail, icon: "rectangle.on.rectangle.angled")
                     }
                     .listRowBackground(Theme.mist)
-                    NavigationLink {
-                        VocabularyView()
-                    } label: {
+                    NavigationLink(value: LearnRoute.words) {
                         row("My words", detail: words.isEmpty ? "Save words from the inspector or the dictionary" : "\(words.count) saved", icon: "character.book.closed")
                     }
                     .listRowBackground(Theme.mist)
@@ -43,7 +41,7 @@ struct LearnView: View {
                             .listRowBackground(Theme.mist)
                     }
                 } header: {
-                    Text("Progress").font(.footnote)
+                    ListHeader("Progress")
                 }
             }
             .scrollContentBackground(.hidden)
