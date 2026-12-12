@@ -74,3 +74,10 @@ A tag pattern has nine positions. Each position is a letter, `.` (any letter), o
 - **Translation drills:** PLAN §5.5 lists translating both ways, with English → Greek marked by Check my Greek. For now each example has its translation on request. Translation items need a sentence set that is not the held-out E→G test set. Proposed: short sentences composed from each lesson's own vocabulary, checked by the engine, then reviewed.
 - **Expert review:** the lesson order, drill lemmas and examples are in batch M10-01 (`eval/review/m10-batch-01.md`, written by `tools/learn/review_batch.py`).
 - **Example quality:** the examples rest on the library's tagging. A few slips remain (for example δεῖ read as an imperfect). They will be reviewed with the lessons.
+- **Accessibility audit, default text size:** unit tests, screenshots and the largest-text audit pass (runs on 0c3c25c and later). At the default size the audit still reports "Dynamic Type font sizes are partially unsupported" for the My words row and the Progress header on Learn, and for the Drill row on a lesson. These were tried without effect:
+  - replacing the icon `Label` with an `HStack`;
+  - explicit list headers and footers;
+  - a value route for My words;
+  - one-line details.
+
+  The rows use the same fonts as the rows the audit passes, so this looks like an audit artifact. It needs a look in Xcode's Accessibility Inspector on a simulator before any further CI runs.
