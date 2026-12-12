@@ -1,6 +1,6 @@
 # ADR-010: The reader's library
 
-Status: proposed (M9). The library is built and measured; the reader UI and audio are next.
+Status: proposed (M9). The library, reader and audio pipeline are built; iOS tests and accessibility audits pass. Waiting on the first recordings and a try-out on an iPhone.
 Date: 2026-12-12
 
 ## Context
@@ -111,8 +111,28 @@ Opening lines of the Iliad, the Apology, the Anabasis, Genesis and the Antigone:
 
 These go to the M9 review batch and the coverage work.
 
+### 7. Reader (iOS)
+
+- **Read tab:** the works by author, with Greek and English names, a filter and Continue reading. The position per work is kept on the phone.
+- **Reader:**
+  - Each unit is one `Text`, with every word a link. A page of 4,000 words as one button per word would be too heavy, and links stay reachable with VoiceOver.
+  - A tap opens the shared Word Inspector, with the tag chosen at build time shown first.
+  - Paragraphs and speakers break the text. Page numbers sit inline as small labels, and every fifth line number in verse is part of the line's text, so it scales with Dynamic Type.
+  - Pages load as you scroll, with Earlier above.
+- **Contents:** books or chapters, ranges of 100 lines, or a typed citation ("1.100", "312b").
+- **Translate passage:** off by default and never remembered. It puts Epos's translation under each unit, labelled "Machine translation" (D14).
+- **Builds without models (the iOS CI):** these bundle a sample of six works, each word given its first analysis, so the tab can be tested. Real builds use the full library.
+
+### 8. Audio
+
+- **Pipeline:** `audio/README.md`. Masters go in Git LFS. `tools/audio/encode.sh` encodes them to AAC on the Mac, and `tools/audio/check.py` checks names and alignments against the library.
+- **Finding recordings:** the app finds them by name (`homer.iliad.1.1-7.m4a`), with no manifest to keep in step.
+- **Playback:** Listen appears where a passage starts. A player bar lights each word as it is spoken. With a passage paused, tapping a word starts it from there.
+- **Alignment:** a debug-only screen. The reader taps as each word starts, and the timings are shared as JSON for `audio/align/`.
+
 ## Open
 
 - Merge the treebank annotations (train and dev splits only) over the engine's analyses.
 - Dedupe Plato's page marks: the extractor emits both "328" and "328a" at the same offset.
-- The reader UI, passage translation, and the audio pipeline and alignment tool.
+- The first recordings and their alignment (the owner).
+- Reader and audio on an iPhone: scrolling feel on long works, and highlighting during playback.

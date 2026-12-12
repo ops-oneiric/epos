@@ -63,6 +63,8 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 
 - A library of 215 works and 3.0M words: Homer, the tragedians, Plato, Xenophon, Aristotle, the Septuagint and the New Testament (Nestle 1904), from pinned CC BY-SA sources (`tools/library/`).
 - Every word's lemma and tag are worked out at build time (21 s for the whole library). The file is 49 MB installed and 17 MB compressed; a work opens in under 25 ms.
+- A Read tab: works by author, a reader where every word opens the Word Inspector, contents and go-to by citation, and Translate passage (off by default, labelled machine translation).
+- An audio pipeline for recorded passages (`audio/README.md`): LFS masters, AAC encoding, a debug-only alignment screen, and playback that lights each word.
 - Tagger accent fixes found by the library (ἐν, καί, interrogative ποῦ). Held-out lemma accuracy is 97.4%, lemma + tag 91.6%, and LAS 64.2%.
 
 ```bash
