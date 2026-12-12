@@ -144,6 +144,19 @@ impl Memory {
 /// Candidate analyses of one form. `held_out` removes one occurrence of a
 /// training token from the memory (leave-one-out), so that training sees
 /// the memory as it will be for unseen text.
+/// A lemma is cited with an acute, never the grave of running text
+/// (καὶ → καί, Ἰσραὴλ → Ἰσραήλ).
+fn acute(w: &str) -> String {
+    use unicode_normalization::UnicodeNormalization;
+    if !w.nfd().any(|c| c == '\u{300}') {
+        return w.to_string();
+    }
+    w.nfd()
+        .map(|c| if c == '\u{300}' { '\u{301}' } else { c })
+        .nfc()
+        .collect()
+}
+
 pub fn candidates(
     an: &Analyzer,
     mem: &Memory,
@@ -163,7 +176,36 @@ pub fn candidates(
             out.push(c);
         }
     };
-    for h in an.analyze(form) {
+    let hits = an.analyze(form);
+    // An analysis whose accents match the input beats one that only matches
+    // without them, for the same tag (ἐν: the preposition ἐν, not epic ἔν).
+    let exact: Vec<Tag> = hits
+        .iter()
+        .filter(|h| h.exact)
+        .map(|h| h.entry.tag())
+        .collect();
+    // Lemmas the analyzer reaches only by ignoring accents where another
+    // lemma with the same tag matches exactly: the treebanks sometimes give
+    // them (ποῦ lemmatised πού), but the accent rules them out.
+    let inexact: Vec<(String, Tag)> = hits
+        .iter()
+        .filter(|h| !h.exact && exact.contains(&h.entry.tag()))
+        .map(|h| (h.lexeme.lemma().to_string(), h.entry.tag()))
+        .filter(|(l, t)| {
+            !hits
+                .iter()
+                .any(|h| h.exact && h.entry.tag() == *t && h.lexeme.lemma() == l)
+        })
+        .collect();
+    let exact_lemmas: Vec<String> = hits
+        .iter()
+        .filter(|h| h.exact)
+        .map(|h| h.lexeme.lemma().to_string())
+        .collect();
+    for h in hits
+        .iter()
+        .filter(|h| h.exact || !exact.contains(&h.entry.tag()))
+    {
         let src = if h.entry.src() == Src::Variant {
             Source::Variant
         } else {
@@ -179,14 +221,36 @@ pub fn candidates(
         );
     }
     if let Some(v) = mem.forms.get(&lower(form)) {
+        // For each tag, only the lemma the treebanks give most often: a
+        // minority lemma (ἐν lemmatised εἰς in some Homeric annotation)
+        // must not compete with the usual one.
+        let count = |l: &str, t: Tag| {
+            v.iter()
+                .filter(|(l2, t2, _)| l2 == l && *t2 == t)
+                .map(|x| x.2)
+                .sum::<u32>()
+                - u32::from(held_out.is_some_and(|(hl, ht)| hl == l && ht == t))
+        };
         for (l, t, n) in v {
             let own = held_out.is_some_and(|(hl, ht)| hl == l && ht == *t);
+            if inexact.iter().any(|(il, it)| il == &acute(l) && it == t) {
+                continue;
+            }
             if own && *n <= 1 {
+                continue;
+            }
+            let c = count(l, *t);
+            // ...unless the analyzer reads the form exactly as that lemma
+            // (interrogative ποῦ, which some annotation lemmatises πού).
+            if !exact_lemmas.iter().any(|e| e == l)
+                && v.iter()
+                    .any(|(l2, t2, _)| *t2 == *t && l2 != l && count(l2, *t) > c)
+            {
                 continue;
             }
             push(
                 Cand {
-                    lemma: l.clone(),
+                    lemma: acute(l),
                     tag: *t,
                     src: Source::Memory,
                 },
@@ -206,7 +270,7 @@ pub fn candidates(
         out.retain(|c| !upper(&c.lemma) || !common.contains(&c.tag));
     }
     if out.is_empty() {
-        let lemma = form.trim_end_matches(crate::token::ELISION).to_string();
+        let lemma = acute(form.trim_end_matches(crate::token::ELISION));
         let tags = mem.suffixes.get(&suffix(form)).cloned().unwrap_or_default();
         for (t, _) in tags.iter().take(6) {
             out.push(Cand {
