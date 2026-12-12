@@ -48,6 +48,29 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(r.sentences.first?.english.contains("horse") ?? false)
     }
 
+    /// The reader's library: works, contents and a page with analyses.
+    func testLibrary() async throws {
+        try XCTSkipUnless(engine.hasLibrary, "library not bundled")
+        let works = try await engine.library()
+        let iliad = try XCTUnwrap(works.first { $0.id == "homer.iliad" })
+        XCTAssertTrue(iliad.isVerse)
+        let contents = try await engine.contents("homer.iliad")
+        XCTAssertEqual(contents.refs.first, "1.1")
+        XCTAssertEqual(ContentsView.matches(contents, "1.100").first?.label, "1.100")
+        let clock = ContinuousClock()
+        var page: ReadReply?
+        let elapsed = try await clock.measure { page = try await engine.read("homer.iliad", from: 0) }
+        print("read: \(elapsed) for the first page")
+        XCTAssertLessThan(elapsed, .milliseconds(300))
+        let first = try XCTUnwrap(page?.units.first)
+        XCTAssertEqual(first.ref, "1.1")
+        let w = try XCTUnwrap(first.words.first)
+        XCTAssertEqual((first.text as NSString).substring(with: NSRange(location: w.at, length: w.len)), "μῆνιν")
+        XCTAssertEqual(w.lemma, "μῆνις")
+        let blocks = UnitView.blocks(first, verse: true)
+        XCTAssertEqual(blocks.count, 1)
+    }
+
     /// Single-word analysis budget: < 5 ms once loaded.
     func testWordBudget() async throws {
         _ = try await engine.inspect("λόγος")

@@ -21,6 +21,8 @@ final class Engine: @unchecked Sendable {
     let hasAssets: Bool
     /// Greek → English also needs the trained tagger and parser.
     let canTranslate: Bool
+    /// The reader's library (`build/library.bin`).
+    let hasLibrary: Bool
 
     private let queue = DispatchQueue(label: "org.epos.engine", qos: .userInitiated)
     private let decoder: JSONDecoder = {
@@ -34,10 +36,12 @@ final class Engine: @unchecked Sendable {
         if let root = Bundle.main.url(forResource: "Grammar", withExtension: nil) {
             hasAssets = fm.fileExists(atPath: root.appending(path: "build/morph.bin").path(percentEncoded: false))
             canTranslate = fm.fileExists(atPath: root.appending(path: "models/parser.bin").path(percentEncoded: false))
+            hasLibrary = fm.fileExists(atPath: root.appending(path: "build/library.bin").path(percentEncoded: false))
             _ = epos_init(root.path(percentEncoded: false))
         } else {
             hasAssets = false
             canTranslate = false
+            hasLibrary = false
         }
     }
 
@@ -87,6 +91,20 @@ final class Engine: @unchecked Sendable {
 
     func entry(_ lemma: String) async throws -> EntryReply {
         try await call(["op": "entry", "lemma": lemma])
+    }
+
+    func library() async throws -> [LibraryWork] {
+        try await call(["op": "library"], as: LibraryReply.self).works
+    }
+
+    func contents(_ work: String) async throws -> ContentsReply {
+        try await call(["op": "contents", "work": work])
+    }
+
+    /// Units `from`… of a work; a page ends after `count` units or about
+    /// 4,000 words, and `next` says where the following one starts.
+    func read(_ work: String, from: Int, count: Int = 60) async throws -> ReadReply {
+        try await call(["op": "read", "work": work, "from": from, "count": count])
     }
 
     func toGreek(_ text: String, scheme: InputScheme) async throws -> String {

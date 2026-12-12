@@ -106,6 +106,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - run: brew install xcodegen
       - run: tools/ios/bundle-assets.sh --no-train
       - run: tools/ios/build-xcframework.sh
@@ -120,7 +123,7 @@ jobs:
           TEST_RUNNER_SCREENSHOT_DIR="$PWD/screenshots" xcodebuild test \
             -scheme Epos -destination "id=$UDID" > xcodebuild.log 2>&1
           status=$?
-          grep -E "error:|warning: .*/Epos/|Test Case|inspect:|audit |\*\*" xcodebuild.log | tail -150
+          grep -E "error:|warning: .*/Epos/|Test Case|inspect:|read:|audit |\*\*" xcodebuild.log | tail -150
           exit $status
       - uses: actions/upload-artifact@v4
         if: always()

@@ -81,6 +81,19 @@ final class AccessibilityTests: XCTestCase {
         }
         app.terminate()
 
+        // The Read section: the library, then the reader.
+        app = launch("greek", "", largeText: largeText)
+        app.tabBars.firstMatch.buttons["Read"].tap()
+        sleep(1)
+        audit(app, "read/\(size)")
+        let iliad = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Iliad'")).firstMatch
+        if iliad.waitForExistence(timeout: 5) {
+            iliad.tap()
+            sleep(2)
+            audit(app, "reader/\(size)")
+        }
+        app.terminate()
+
         // The Reference section: contents, then a topic.
         app = launch("greek", "", largeText: largeText)
         app.tabBars.firstMatch.buttons["Reference"].tap()

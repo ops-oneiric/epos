@@ -90,6 +90,10 @@ fn library_round_trip() {
     assert_eq!(r["units"].as_array().unwrap().len(), 1);
     assert_eq!(r["units"][0]["ref"], "1b");
 
+    let r: Value =
+        serde_json::from_str(&epos_ffi::call(r#"{"op":"contents","work":"plato.test"}"#)).unwrap();
+    assert_eq!(r["refs"], serde_json::json!(["1a", "1b"]));
+
     let r: Value = serde_json::from_str(&epos_ffi::call(r#"{"op":"read","work":"nope"}"#)).unwrap();
     assert_eq!(r["ok"], false);
     std::fs::remove_dir_all(&dir).ok();

@@ -184,11 +184,13 @@ def nestle_units(path):
     return ["chapter", "verse"], units
 
 
-def main(src, out):
+def main(src, out, only=None):
     cfg = tomllib.load(open(os.path.join(os.path.dirname(__file__), "../../library/works.toml"), "rb"))
     os.makedirs(out, exist_ok=True)
     words = 0
     for w in cfg["work"]:
+        if only and w["id"] not in only:
+            continue
         path = os.path.join(src, w["source"], w["file"])
         levels, units = nestle_units(path) if w.get("format") == "nestle" else tei_units(path)
         if not units:
@@ -205,4 +207,8 @@ def main(src, out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    # extract.py SRC OUT [--only id,id,...]
+    only = None
+    if "--only" in sys.argv:
+        only = set(sys.argv[sys.argv.index("--only") + 1].split(","))
+    main(sys.argv[1], sys.argv[2], only)

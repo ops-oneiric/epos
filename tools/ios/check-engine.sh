@@ -28,5 +28,6 @@ check() { # file, source file holding the magic
 check build/morph.bin EPOSMRF core/epos-morph/src/store.rs
 check models/tagger.bin EPOSTAG core/epos-syntax/src/tagger.rs
 check models/parser.bin EPOSPAR core/epos-syntax/src/parser.rs
+check build/library.bin EPOSLIB core/epos-ffi/src/library.rs
 [[ -f $GRAMMAR/build/morph.bin ]] || say "the engine files are missing: run tools/ios/bundle-assets.sh"
 exit $fail

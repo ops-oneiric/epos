@@ -209,3 +209,59 @@ struct EntryReply: Decodable {
         }
     }
 }
+
+// MARK: Library (PLAN §5.5)
+
+struct LibraryReply: Decodable {
+    let works: [LibraryWork]
+}
+
+struct LibraryWork: Decodable, Hashable, Identifiable {
+    let id: String
+    let author: String
+    let title: String
+    let levels: [String]
+    let units: Int
+    let words: Int
+
+    /// Verse is cited by line and shown line by line.
+    var isVerse: Bool { levels.last?.lowercased() == "line" }
+}
+
+struct ContentsReply: Decodable {
+    let work: String
+    let levels: [String]
+    let refs: [String]
+}
+
+struct ReadReply: Decodable {
+    let work: String
+    let units: [ReadUnit]
+    let total: Int
+    let from: Int
+    let next: Int?
+}
+
+struct ReadUnit: Decodable, Hashable {
+    let ref: String
+    let text: String
+    let marks: [ReadMark]
+    let words: [ReadWord]
+}
+
+/// A paragraph, page, line or speaker inside a unit; `at` counts UTF-16
+/// code units of the unit's text.
+struct ReadMark: Decodable, Hashable {
+    let at: Int
+    let kind: String
+    let label: String
+}
+
+/// A word of a unit: where it is (UTF-16) and the lemma and tag worked out
+/// for it in context when the library was built.
+struct ReadWord: Decodable, Hashable {
+    let at: Int
+    let len: Int
+    let lemma: String?
+    let tag: String?
+}

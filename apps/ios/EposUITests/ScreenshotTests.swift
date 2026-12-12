@@ -64,12 +64,39 @@ final class ScreenshotTests: XCTestCase {
         sections(app)
     }
 
+    /// The reader: the Iliad's opening, a word in the inspector, contents.
+    private func reader(_ app: XCUIApplication) {
+        let iliad = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Iliad'")).firstMatch
+        guard iliad.waitForExistence(timeout: 5) else { return }
+        iliad.tap()
+        sleep(2)
+        shot(app, "8a-reader")
+        let word = app.links["μῆνιν"].firstMatch
+        if word.waitForExistence(timeout: 5) {
+            word.tap()
+            sleep(2)
+            shot(app, "8b-reader-word")
+            app.swipeDown(velocity: .fast)
+            sleep(1)
+        }
+        let contents = app.buttons["Contents"].firstMatch
+        if contents.waitForExistence(timeout: 3) {
+            contents.tap()
+            sleep(2)
+            shot(app, "8c-contents")
+            app.buttons["Done"].firstMatch.tap()
+        }
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        sleep(1)
+    }
+
     /// The four sections and search (PLAN §5.1).
     private func sections(_ app: XCUIApplication) {
         let tabs = app.tabBars.firstMatch
         tabs.buttons["Read"].tap()
         sleep(1)
         shot(app, "8-read")
+        reader(app)
 
         tabs.buttons["Learn"].tap()
         sleep(1)

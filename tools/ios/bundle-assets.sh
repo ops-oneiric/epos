@@ -55,15 +55,26 @@ FILES=(
   notes/rules.json
 )
 [[ $MODELS == 1 ]] && FILES+=(models/tagger.bin models/parser.bin)
-# The reader's library (tools/library/README.md builds it; it needs the
-# models and the sources, so builds without them have no Read texts).
-[[ -f grammar/build/library.bin ]] && FILES+=(build/library.bin)
+# The reader's library (tools/library/README.md builds it with the models).
+# Without it, a sample of six works tagged by the analyzer alone, so that
+# builds without models (the iOS CI) still have texts to read and test.
+LIBRARY=grammar/build/library.bin
+if [[ ! -f $LIBRARY ]]; then
+  echo "no library: building a sample (analyzer only)…"
+  LIBRARY=grammar/build/library-sample.bin
+  tools/library/fetch.sh data/sources/library
+  python3 tools/library/extract.py data/sources/library data/build/library-sample \
+    --only homer.iliad,sophocles.antigone,plato.apology,xenophon.anabasis,lxx.genesis,nt.john
+  cargo run -q --release --manifest-path core/Cargo.toml -p epos-ffi --example library -- \
+    data/build/library-sample "$LIBRARY" --analyzer-only
+fi
 
 rm -rf "$DEST"
 for f in "${FILES[@]}"; do
   mkdir -p "$DEST/$(dirname "$f")"
   cp "grammar/$f" "$DEST/$f"
 done
+cp "$LIBRARY" "$DEST/build/library.bin"
 cp LICENSE-DATA.md "$DEST/"
 # Sentences for the on-device fluent mode check: the Greek of the E→G
 # development set (the held-out test set stays out of the app).

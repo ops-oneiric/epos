@@ -276,6 +276,39 @@ pub fn works() -> Result<Value, String> {
     Ok(json!({ "works": works }))
 }
 
+/// The work's section, or an error naming it.
+fn section(lib: &'static Library, work: &str) -> Result<(&'static WorkInfo, Vec<u8>), String> {
+    let w = lib
+        .index
+        .works
+        .iter()
+        .find(|w| w.id == work)
+        .ok_or_else(|| format!("no work \"{work}\""))?;
+    Ok((w, read_at(&lib.path, w.offset, w.len)?))
+}
+
+/// `contents`: every unit's citation, in order, for the go-to list.
+pub fn contents(work: &str) -> Result<Value, String> {
+    let lib = library()?;
+    let (w, buf) = section(lib, work)?;
+    let mut c = Cursor { b: &buf, i: 0 };
+    let n = c.varint()? as usize;
+    let mut refs = Vec::with_capacity(n);
+    for _ in 0..n {
+        refs.push(c.str()?);
+        c.str()?;
+        for _ in 0..c.varint()? {
+            c.varint()?;
+            c.str()?;
+            c.str()?;
+        }
+        for _ in 0..c.varint()? {
+            c.varint()?;
+        }
+    }
+    Ok(json!({"work": w.id, "levels": w.levels, "refs": refs}))
+}
+
 /// `read`: units `from`.. of a work: at most `count`, and no more once
 /// `MAX_WORDS` words are in (always at least one unit); `next` is where the
 /// following page starts, if any. Each unit has its
@@ -283,13 +316,7 @@ pub fn works() -> Result<Value, String> {
 /// UTF-16 code units, as the app's strings count) and its lemma and tag.
 pub fn read(work: &str, from: usize, count: usize) -> Result<Value, String> {
     let lib = library()?;
-    let w = lib
-        .index
-        .works
-        .iter()
-        .find(|w| w.id == work)
-        .ok_or_else(|| format!("no work \"{work}\""))?;
-    let buf = read_at(&lib.path, w.offset, w.len)?;
+    let (w, buf) = section(lib, work)?;
     let mut c = Cursor { b: &buf, i: 0 };
     let n = c.varint()? as usize;
     let end = n.min(from.saturating_add(count.min(MAX_UNITS)));

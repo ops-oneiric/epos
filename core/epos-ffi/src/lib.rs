@@ -17,6 +17,7 @@
 //! | `search`    | `query` (Greek, Beta Code, transliteration or English) | `words`: lemma, gloss, rank, match |
 //! | `entry`     | `lemma`                     | dictionary entry: gloss, alternatives, LSJ senses, rank |
 //! | `library`   |                             | `works`: id, author, title, levels, units, words |
+//! | `contents`  | `work`                      | `refs`: every unit's citation, in order |
 //! | `read`      | `work`, `from`?, `count`?   | `units`: ref, text, marks, words (lemma, tag) |
 //! | `warm`      | `parts`? (`["translate"]`…) | loads engines ahead of use             |
 //!
@@ -176,6 +177,7 @@ fn dispatch(req: &Value) -> Result<Value, String> {
         "search" => dictionary::search(field(req, "query")?)?,
         "entry" => dictionary::entry(field(req, "lemma")?)?,
         "library" => library::works()?,
+        "contents" => library::contents(field(req, "work")?)?,
         "read" => library::read(
             field(req, "work")?,
             req.get("from").and_then(Value::as_u64).unwrap_or(0) as usize,

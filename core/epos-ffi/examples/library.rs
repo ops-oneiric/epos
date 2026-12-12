@@ -1,7 +1,11 @@
 //! Tag the reader's library (PLAN §5.5): every word of every work gets its
 //! lemma and tag in context, worked out once here so the phone never has to.
 //!
-//! `cargo run --release -p epos-ffi --example library -- <extracted dir> <out file>`
+//! `cargo run --release -p epos-ffi --example library -- <extracted dir> <out file> [--analyzer-only]`
+//!
+//! `--analyzer-only` needs no trained models: each word takes its first
+//! analysis that matches its accents, without context. It is for sample
+//! libraries in builds without models (the iOS CI), never for the app.
 //!
 //! Input: the JSON files of tools/library/extract.py, in the order of
 //! library/works.toml. Output: the library file (`grammar/build/library.bin`;
@@ -15,8 +19,40 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use epos_ffi::library::{self, Unit, Work};
+use epos_morph::Analyzer;
 use epos_syntax::token::{normalise, tokenize};
 use epos_syntax::Pipeline;
+
+/// What works out each word's lemma and tag.
+enum Tagger {
+    Context(Pipeline),
+    AnalyzerOnly(Analyzer),
+}
+
+impl Tagger {
+    fn tag(&self, forms: &[String]) -> Vec<(String, String)> {
+        match self {
+            Tagger::Context(pl) => pl
+                .tag(forms)
+                .into_iter()
+                .map(|(l, t)| (l, t.as_str().to_string()))
+                .collect(),
+            Tagger::AnalyzerOnly(an) => forms
+                .iter()
+                .map(|f| {
+                    let hits = an.analyze(f);
+                    match hits.iter().find(|h| h.exact).or(hits.first()) {
+                        Some(h) => (
+                            h.lexeme.lemma().to_string(),
+                            h.entry.tag().as_str().to_string(),
+                        ),
+                        None => (f.clone(), "---------".to_string()),
+                    }
+                })
+                .collect(),
+        }
+    }
+}
 use serde_json::Value;
 
 /// Sentences end at these; a verse text with none is cut every 60 words so
@@ -54,7 +90,7 @@ struct Tagged {
     analyses: Vec<Vec<Option<(String, String)>>>,
 }
 
-fn tag_work(pl: &Pipeline, mut work: Value) -> Tagged {
+fn tag_work(pl: &Tagger, mut work: Value) -> Tagged {
     let units = work["units"].as_array_mut().expect("units");
     // (unit, token, form) for every word in reading order
     let mut stream: Vec<(usize, usize, String)> = Vec::new();
@@ -82,7 +118,7 @@ fn tag_work(pl: &Pipeline, mut work: Value) -> Tagged {
             let forms: Vec<String> = stream[s..e].iter().map(|x| x.2.clone()).collect();
             for (k, (lemma, tag)) in pl.tag(&forms).into_iter().enumerate() {
                 let (ui, ti, _) = &stream[s + k];
-                analyses[*ui][*ti] = Some((lemma, tag.as_str().to_string()));
+                analyses[*ui][*ti] = Some((lemma, tag));
             }
             s = e;
         }
@@ -100,7 +136,11 @@ fn main() {
         .filter(|p| p.extension().is_some_and(|x| x == "json"))
         .collect();
     files.sort();
-    let pl = Pipeline::load().expect("engine models");
+    let pl = if args.iter().any(|a| a == "--analyzer-only") {
+        Tagger::AnalyzerOnly(epos_morph::load_analyzer().expect("morphology"))
+    } else {
+        Tagger::Context(Pipeline::load().expect("engine models"))
+    };
     let next = AtomicUsize::new(0);
     let done: Mutex<Vec<Tagged>> = Mutex::new(Vec::new());
     let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
@@ -125,7 +165,7 @@ fn main() {
     let mut done = done.into_inner().unwrap();
 
     // Library order: as library/works.toml lists the works.
-    let order: HashMap<String, usize> = works_order(input);
+    let order: HashMap<String, usize> = works_order();
     done.sort_by_key(|t| order.get(t.work["id"].as_str().unwrap_or("")).copied());
 
     // One table of analyses for the whole library; ids from 1.
@@ -195,12 +235,11 @@ fn main() {
     );
 }
 
-/// The position of each work id in library/works.toml (found from the
-/// extracted directory's place in the repository, or `EPOS_WORKS`).
-fn works_order(input: &Path) -> HashMap<String, usize> {
+/// The position of each work id in library/works.toml (or `EPOS_WORKS`).
+fn works_order() -> HashMap<String, usize> {
     let path = std::env::var("EPOS_WORKS")
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|_| input.join("../../../library/works.toml"));
+        .unwrap_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../library/works.toml"));
     let text = fs::read_to_string(&path).unwrap_or_default();
     text.lines()
         .filter_map(|l| l.strip_prefix("id = \"").and_then(|r| r.strip_suffix('"')))
