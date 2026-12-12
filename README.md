@@ -63,7 +63,7 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 
 - A library of 215 works and 3.0M words: Homer, the tragedians, Plato, Xenophon, Aristotle, the Septuagint and the New Testament (Nestle 1904), from pinned CC BY-SA sources (`tools/library/`).
 - Every word's lemma and tag are worked out at build time (21 s for the whole library). The file is 49 MB installed and 17 MB compressed; a work opens in under 25 ms.
-- Tagger accent fixes found by the library: lemma accuracy 95.9% → 97.4% on the held-out split.
+- Tagger accent fixes found by the library (ἐν, καί, interrogative ποῦ). Held-out lemma accuracy is 97.4%, lemma + tag 91.6%, and LAS 64.2%.
 
 ```bash
 cd core

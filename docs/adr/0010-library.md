@@ -54,13 +54,15 @@ The rules now:
 - Of one form and tag, only the lemma the treebanks give most often is remembered.
 - Lemmas are cited with an acute.
 
-On the held-out test split:
+On the held-out test split, with models retrained on the current code and morphology:
 
-| | before | after |
-|---|---|---|
-| lemma | 95.95% | 97.41% |
-| lemma + tag | 90.29% | 91.64% |
-| UAS / LAS | 71.60 / 63.84 | 71.90 / 64.21 |
+| | M7 (README) | old models, today's morphology | retrained with the fixes |
+|---|---|---|---|
+| lemma | 97.4% | 95.95% | 97.41% |
+| lemma + tag | 91.7% | 90.29% | 91.64% |
+| UAS / LAS | – / 63.8 | 71.60 / 63.84 | 71.90 / 64.21 |
+
+The middle column is not a clean "before". Those models were trained before today's lexicon corrections changed the morphology, so they were stale. The fixes are justified by the specific errors above, not by a net gain: overall accuracy is back at the M7 level.
 
 The regression suite is unchanged.
 
