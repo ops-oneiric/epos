@@ -60,7 +60,7 @@ private struct LessonRow: View {
                 .font(.callout.monospacedDigit())
                 .foregroundStyle(Theme.quiet)
                 .frame(minWidth: 24, alignment: .trailing)
-            Text(lesson.title).foregroundStyle(Theme.ink)
+            Text(lesson.title).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
             if done {
                 Image(systemName: "checkmark.circle.fill")
@@ -121,7 +121,10 @@ struct LessonView: View {
             Section("Grammar") {
                 ForEach(lesson.topics, id: \.id) { t in
                     NavigationLink(value: ReferenceRoute.topic(t.id)) {
-                        Label(t.title, systemImage: "book.pages").foregroundStyle(Theme.ink)
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Image(systemName: "book.pages").foregroundStyle(Theme.accentInk).accessibilityHidden(true)
+                            Text(t.title).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .listRowBackground(Theme.mist)
                 }
@@ -129,15 +132,7 @@ struct LessonView: View {
             if let drill = lesson.drill {
                 Section {
                     NavigationLink(value: LearnRoute.drill(lesson.id)) {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Drill").foregroundStyle(Theme.ink)
-                                Text(drillSummary(drill)).font(.footnote).foregroundStyle(Theme.quiet)
-                            }
-                        } icon: {
-                            Image(systemName: "square.stack.3d.up").foregroundStyle(Theme.accentInk)
-                        }
-                        .accessibilityElement(children: .combine)
+                        LearnRow(title: "Drill", detail: drillSummary(drill), icon: "square.stack.3d.up")
                     }
                     .listRowBackground(Theme.mist)
                 } header: {

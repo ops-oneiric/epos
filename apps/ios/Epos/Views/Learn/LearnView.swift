@@ -35,13 +35,15 @@ struct LearnView: View {
                     }
                     .listRowBackground(Theme.mist)
                 }
-                Section("Progress") {
-                    LabeledContent("Lessons done", value: "\(doneCount) of \(book.lessons.count)")
+                Section {
+                    CountRow(title: "Lessons done", value: "\(doneCount) of \(book.lessons.count)")
                         .listRowBackground(Theme.mist)
                     ForEach(WordStage.allCases, id: \.self) { stage in
-                        LabeledContent("Words: \(stage.label.lowercased())", value: "\(words.filter { $0.stage == stage }.count)")
+                        CountRow(title: "Words: \(stage.label.lowercased())", value: "\(words.filter { $0.stage == stage }.count)")
                             .listRowBackground(Theme.mist)
                     }
+                } header: {
+                    Text("Progress").font(.footnote)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -75,14 +77,57 @@ struct LearnView: View {
     }
 
     private func row(_ title: String, detail: String, icon: String) -> some View {
-        Label {
+        LearnRow(title: title, detail: detail, icon: icon)
+    }
+}
+
+/// A Learn row: icon, title and a line of detail, wrapping at any text
+/// size (an icon Label clipped them in the accessibility audit).
+struct LearnRow: View {
+    let title: String
+    let detail: String
+    let icon: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: icon)
+                .foregroundStyle(Theme.accentInk)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.body)
+                    .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A count in Progress: the label above the number when space is short.
+private struct CountRow: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                Text(title).foregroundStyle(Theme.ink)
+                Spacer(minLength: 8)
+                Text(value).foregroundStyle(Theme.quiet)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(Theme.ink)
-                Text(detail).font(.footnote).foregroundStyle(Theme.quiet)
+                Text(value).foregroundStyle(Theme.quiet)
             }
-        } icon: {
-            Image(systemName: icon).foregroundStyle(Theme.accentInk)
         }
+        .font(.body)
+        .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
     }
 }
