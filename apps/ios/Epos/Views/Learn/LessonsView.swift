@@ -177,8 +177,11 @@ struct LessonView: View {
     }
 
     private func drillSummary(_ d: DrillSpec) -> String {
+        // One line at the default text size: a detail that wraps there was
+        // reported by the audit as not following Dynamic Type.
         let kinds = d.kinds.map { $0 == "produce" ? "write" : "parse" }.joined(separator: " and ")
-        return "\(kinds.prefix(1).uppercased() + kinds.dropFirst()) forms of " + d.lemmas.joined(separator: ", ")
+        let words = d.lemmas.count == 1 ? d.lemmas[0] : "\(d.lemmas.count) words"
+        return "\(kinds.prefix(1).uppercased() + kinds.dropFirst()) · \(words)"
     }
 }
 

@@ -29,7 +29,7 @@ struct LearnView: View {
                     }
                     .listRowBackground(Theme.mist)
                     NavigationLink(value: LearnRoute.words) {
-                        row("My words", detail: words.isEmpty ? "Save words from the inspector or the dictionary" : "\(words.count) saved", icon: "character.book.closed")
+                        row("My words", detail: words.isEmpty ? "None saved yet" : "\(words.count) saved", icon: "character.book.closed")
                     }
                     .listRowBackground(Theme.mist)
                 }
@@ -65,12 +65,12 @@ struct LearnView: View {
     }
 
     private var lessonsDetail: String {
-        book.lessons.isEmpty ? "A path through the grammar, with drills" : "\(book.lessons.count) lessons, \(doneCount) done"
+        book.lessons.isEmpty ? "A path through the grammar" : "\(book.lessons.count) lessons, \(doneCount) done"
     }
 
     private var reviewDetail: String {
         let n = Review.queue(words).count
-        if words.isEmpty { return "Saved words come up here to review" }
+        if words.isEmpty { return "Saved words come up here" }
         return n == 0 ? "Nothing due" : "\(n) \(n == 1 ? "word" : "words") to review"
     }
 
