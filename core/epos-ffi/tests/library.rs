@@ -61,6 +61,7 @@ fn library_round_trip() {
     let r: Value =
         serde_json::from_str(&epos_ffi::call(r#"{"op":"read","work":"plato.test"}"#)).unwrap();
     assert_eq!(r["total"], 2);
+    assert_eq!(r["next"], Value::Null);
     let u = &r["units"][0];
     assert_eq!(u["ref"], "1a");
     assert_eq!(u["marks"][0]["at"], 11);
@@ -76,6 +77,11 @@ fn library_round_trip() {
     ))
     .unwrap();
     assert_eq!(r["units"][0]["words"][1]["lemma"], "ἀείδω");
+    let r: Value = serde_json::from_str(&epos_ffi::call(
+        r#"{"op":"read","work":"plato.test","from":0,"count":1}"#,
+    ))
+    .unwrap();
+    assert_eq!(r["next"], 1);
 
     let r: Value = serde_json::from_str(&epos_ffi::call(
         r#"{"op":"read","work":"plato.test","from":1,"count":5}"#,

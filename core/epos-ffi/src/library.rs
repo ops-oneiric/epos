@@ -30,8 +30,10 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 const MAGIC: &[u8; 8] = b"EPOSLIB1";
-/// Most units one `read` returns.
+/// Most units one `read` returns, and the words after which it stops
+/// (Aristotle's units are whole chapters of up to ~3,000 words).
 const MAX_UNITS: usize = 400;
+const MAX_WORDS: usize = 4000;
 
 #[derive(Serialize, Deserialize, Clone)]
 pub struct WorkInfo {
@@ -274,7 +276,9 @@ pub fn works() -> Result<Value, String> {
     Ok(json!({ "works": works }))
 }
 
-/// `read`: units `from`.. (at most `count`) of a work. Each unit has its
+/// `read`: units `from`.. of a work: at most `count`, and no more once
+/// `MAX_WORDS` words are in (always at least one unit); `next` is where the
+/// following page starts, if any. Each unit has its
 /// citation, text, marks and words; a word gives its place in the text (in
 /// UTF-16 code units, as the app's strings count) and its lemma and tag.
 pub fn read(work: &str, from: usize, count: usize) -> Result<Value, String> {
@@ -290,7 +294,13 @@ pub fn read(work: &str, from: usize, count: usize) -> Result<Value, String> {
     let n = c.varint()? as usize;
     let end = n.min(from.saturating_add(count.min(MAX_UNITS)));
     let mut units = Vec::new();
+    let mut words = 0;
+    let mut next = None;
     for k in 0..end {
+        if k >= from && words >= MAX_WORDS {
+            next = Some(k);
+            break;
+        }
         let reference = c.str()?;
         let text = c.str()?;
         let nm = c.varint()? as usize;
@@ -309,9 +319,13 @@ pub fn read(work: &str, from: usize, count: usize) -> Result<Value, String> {
         if k < from {
             continue;
         }
+        words += ids.len();
         units.push(unit(lib, reference, text, &marks, &ids)?);
     }
-    Ok(json!({"work": w.id, "units": units, "total": n, "from": from}))
+    if next.is_none() && end < n {
+        next = Some(end);
+    }
+    Ok(json!({"work": w.id, "units": units, "total": n, "from": from, "next": next}))
 }
 
 fn unit(
