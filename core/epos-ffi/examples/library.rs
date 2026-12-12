@@ -3,6 +3,12 @@
 //!
 //! `cargo run --release -p epos-ffi --example library -- <extracted dir> <out file> [--analyzer-only]`
 //!
+//! `--treebank A.conll,B.conll` puts the treebanks' own lemma and tag on
+//! every library sentence they annotate (PLAN §5.5). Give only the training
+//! and development files: a path naming the test split is refused, so its
+//! sentences keep the engine's analysis. `EPOS_OVERLAY_DIFF=1` prints each
+//! change (form, old lemma and tag, new, treebank's) to stdout.
+//!
 //! `--analyzer-only` needs no trained models: each word takes its first
 //! analysis that matches its accents, without context. It is for sample
 //! libraries in builds without models (the iOS CI), never for the app.
@@ -163,6 +169,13 @@ fn main() {
         }
     });
     let mut done = done.into_inner().unwrap();
+    if let Some(i) = args.iter().position(|a| a == "--treebank") {
+        let files: Vec<&str> = args.get(i + 1).map_or(vec![], |f| f.split(',').collect());
+        let Tagger::Context(p) = &pl else {
+            panic!("--treebank needs the trained models (not with --analyzer-only)")
+        };
+        overlay(&mut done, &files, p);
+    }
 
     // Library order: as library/works.toml lists the works.
     let order: HashMap<String, usize> = works_order();
@@ -232,6 +245,169 @@ fn main() {
         table.len(),
         t0.elapsed().as_secs_f64(),
         fs::metadata(out).map_or(0, |m| m.len())
+    );
+}
+
+/// Fold a form for matching an edition against a treebank's text: no
+/// accents, breathings or case, and one sigma.
+fn key(form: &str) -> String {
+    epos_morph::greek::fold(form)
+        .chars()
+        .filter(|c| c.is_alphabetic())
+        .collect()
+}
+
+fn hash(words: &[String]) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    words.hash(&mut h);
+    h.finish()
+}
+
+/// Replace the tagger's lemma and tag with a treebank's on each library
+/// sentence it annotates: matched word for word (folded), at least four
+/// words long, and found at exactly one place in the library.
+///
+/// A treebank's tags follow its own conventions; the library keeps the
+/// engine's, which the Word Inspector matches. So a word takes the engine's
+/// candidate that agrees with the treebank (as training judges agreement):
+/// the tagger's own choice if it agrees, else the first that does. Where no
+/// candidate agrees, the tagger's choice stays.
+fn overlay(done: &mut [Tagged], files: &[&str], pl: &Pipeline) {
+    use epos_syntax::tagger::{candidates, is_correct, Source};
+    let eq = epos_syntax::lemma::Equivalences::load(&epos_morph::grammar_root());
+    const SEED: usize = 4;
+    let mut sentences = Vec::new();
+    for f in files {
+        assert!(
+            !f.to_lowercase().contains("test"),
+            "{f}: the held-out test split must not be used for the library"
+        );
+        let text = fs::read_to_string(f).expect("treebank");
+        sentences.extend(epos_syntax::conll::read(&text));
+    }
+    // Every library word in reading order, per work: (unit, token, folded).
+    let streams: Vec<Vec<(usize, usize, String)>> = done
+        .iter()
+        .map(|t| {
+            let units = t.work["units"].as_array().unwrap();
+            let mut out = Vec::new();
+            for (ui, u) in units.iter().enumerate() {
+                for (ti, tok) in tokenize(u["text"].as_str().unwrap_or(""))
+                    .iter()
+                    .enumerate()
+                {
+                    if is_word(&tok.text) {
+                        out.push((ui, ti, key(&tok.text)));
+                    }
+                }
+            }
+            out
+        })
+        .collect();
+    let mut index: HashMap<u64, Vec<(u32, u32)>> = HashMap::new();
+    for (w, s) in streams.iter().enumerate() {
+        let keys: Vec<String> = s.iter().map(|x| x.2.clone()).collect();
+        for p in 0..keys.len().saturating_sub(SEED - 1) {
+            index
+                .entry(hash(&keys[p..p + SEED]))
+                .or_default()
+                .push((w as u32, p as u32));
+        }
+    }
+    let (mut matched, mut words, mut ambiguous, mut changed, mut unresolved) = (0, 0, 0, 0, 0);
+    for s in &sentences {
+        let gold: Vec<&epos_syntax::conll::Gold> =
+            s.tokens.iter().filter(|g| is_word(&g.form)).collect();
+        if gold.len() < SEED {
+            continue;
+        }
+        let keys: Vec<String> = gold.iter().map(|g| key(&g.form)).collect();
+        let Some(starts) = index.get(&hash(&keys[..SEED])) else {
+            continue;
+        };
+        let hits: Vec<(usize, usize)> = starts
+            .iter()
+            .map(|&(w, p)| (w as usize, p as usize))
+            .filter(|&(w, p)| {
+                let st = &streams[w];
+                p + keys.len() <= st.len()
+                    && st[p..p + keys.len()]
+                        .iter()
+                        .zip(&keys)
+                        .all(|(a, b)| a.2 == *b)
+            })
+            .collect();
+        if hits.len() != 1 {
+            ambiguous += usize::from(hits.len() > 1);
+            continue;
+        }
+        let (w, p) = hits[0];
+        for (k, g) in gold.iter().enumerate() {
+            let (ui, ti, _) = streams[w][p + k];
+            let slot = &mut done[w].analyses[ui][ti];
+            let cands = candidates(&pl.analyzer, &pl.tagger.memory, &g.form, None);
+            let agree = |c: &epos_syntax::tagger::Cand| is_correct(&eq, c, &g.lemma, &g.tag);
+            let current = slot.as_ref().and_then(|(l, t)| {
+                cands
+                    .iter()
+                    .find(|c| c.lemma == *l && c.tag.as_str() == t.as_str())
+            });
+            if current.is_some_and(agree) {
+                continue;
+            }
+            // A new lemma must be one the analyzer derives from the form: the
+            // treebanks' own slips (ἂν lemmatised ἐν) stay out.
+            let analysable = |c: &epos_syntax::tagger::Cand| {
+                current.is_some_and(|cur| cur.lemma == c.lemma)
+                    || pl
+                        .analyzer
+                        .analyze(&g.form)
+                        .iter()
+                        .any(|h| eq.same(h.lexeme.lemma(), &c.lemma))
+            };
+            // Of those that agree, the closest: the treebank's lemma exactly
+            // (δίκαιος, not the name Δίκαιος); then the analyzer's own
+            // reading, whose tag the Word Inspector shows; then the
+            // treebank's tag exactly.
+            let gold_lemma = epos_syntax::tagger::acute(&g.lemma);
+            let closeness = |c: &&epos_syntax::tagger::Cand| {
+                (
+                    c.lemma == gold_lemma,
+                    matches!(c.src, Source::Analyzer | Source::Variant),
+                    c.tag.as_str() == g.tag.as_str(),
+                )
+            };
+            let Some(c) = cands
+                .iter()
+                .filter(|c| agree(c) && analysable(c))
+                .max_by_key(closeness)
+            else {
+                unresolved += 1;
+                continue;
+            };
+            let new = (c.lemma.clone(), c.tag.as_str().to_string());
+            if let (Some(old), Ok(_)) = (slot.as_ref(), std::env::var("EPOS_OVERLAY_DIFF")) {
+                println!(
+                    "{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                    g.form,
+                    old.0,
+                    old.1,
+                    new.0,
+                    new.1,
+                    g.lemma,
+                    g.tag.as_str()
+                );
+            }
+            *slot = Some(new);
+            changed += 1;
+        }
+        matched += 1;
+        words += gold.len();
+    }
+    eprintln!(
+        "treebanks: {} sentences, {matched} found in the library ({words} words: {changed} analyses changed, {unresolved} with no engine analysis that agrees), {ambiguous} found more than once",
+        sentences.len()
     );
 }
 

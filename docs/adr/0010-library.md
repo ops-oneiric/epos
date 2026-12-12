@@ -40,7 +40,7 @@ All pinned by commit in `tools/library/fetch.sh`. Licences are in `data/sources/
 - **Splitting:** text is cut into sentences at `. ; · !`. Verse with no stops is cut every 60 words.
 - **Speed:** 3.0 million words in 21 s on 4 cores.
 - **Not parsed:** dependency parsing runs at about 350 words/s, which would take hours. The reader only needs lemma and tag, and passage translation parses on the phone, one sentence at a time.
-- **Treebank annotations:** not merged yet (PLAN §5.5); a follow-up.
+- **Treebank annotations (PLAN §5.5):** `--treebank` gives library sentences that the treebanks annotate their hand annotation. See §4a.
 
 ### 4. Tagger fixes found by the library
 
@@ -65,6 +65,20 @@ On the held-out test split, with models retrained on the current code and morpho
 The middle column is not a clean "before". Those models were trained before today's lexicon corrections changed the morphology, so they were stale. The fixes are justified by the specific errors above, not by a net gain: overall accuracy is back at the M7 level.
 
 The regression suite is unchanged.
+
+### 4a. Treebank annotations in the library
+
+- **Inputs:** the training and development files only (`attic.dev.conll`, `other.conll`). The held-out test sentences are interleaved with training sentences in the same documents (Anabasis, Crito, Euthyphro), so whole works can't be marked. The builder refuses any path naming the test split, and test sentences keep the engine's analysis.
+- **Matching:** each treebank sentence of four or more words is matched word for word against the library's word stream, folding accents, breathings and case. It must be found at exactly one place.
+  - 4,546 of 29,878 sentences match, covering 72,060 words. Most treebank texts (Thucydides, the orators, Polybius) are not in the library.
+  - 54 sentences match more than once and are skipped.
+- **Tags stay in the engine's notation:** the treebanks' tag conventions differ from the engine's, and the Word Inspector matches the engine's. So a word takes the engine candidate that agrees with the treebank, judged as training judges agreement. Preference order:
+  1. the treebank's exact lemma (δίκαιος, not the name Δίκαιος);
+  2. then the analyzer's own reading;
+  3. then the treebank's exact tag.
+- **Lemma changes:** a word may change lemma only to one the analyzer derives from the form. This keeps treebank slips out (ἂν lemmatised ἐν, 19 times).
+- **Result:** 3,202 analyses change, 4.4% of the matched words, in line with the tagger's error rate. Most are article gender and case (τῶν neuter, not masculine), pronoun readings, and a few lemma conventions (δεῖ under δέω, comparatives under their positive). 345 words have no agreeing candidate and keep the tagger's analysis.
+- **Known leftover:** Κύρου lemmatised Κύρης, five times. It is a slip in the treebank that the analyzer can also derive.
 
 ### 5. File format
 
@@ -132,7 +146,6 @@ These go to the M9 review batch and the coverage work.
 
 ## Open
 
-- Merge the treebank annotations (train and dev splits only) over the engine's analyses.
 - Dedupe Plato's page marks: the extractor emits both "328" and "328a" at the same offset.
 - The first recordings and their alignment (the owner).
 - Reader and audio on an iPhone: scrolling feel on long works, and highlighting during playback.

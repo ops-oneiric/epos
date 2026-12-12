@@ -21,8 +21,11 @@ Needs the trained models (`grammar/models/`, see `tools/eval/README.md`) and the
 3. Tag every word and write the library file:
 
    ```bash
-   cargo run --release --manifest-path core/Cargo.toml -p epos-ffi --example library -- data/build/library grammar/build/library.bin
+   cargo run --release --manifest-path core/Cargo.toml -p epos-ffi --example library -- data/build/library grammar/build/library.bin \
+     --treebank data/build/treebank/attic.dev.conll,data/build/treebank/other.conll
    ```
+
+   `--treebank` gives each library sentence that the treebanks annotate their lemma and tag (about 4,500 sentences, 72,000 words). Pass only the training and development files: the builder refuses a path naming the test split, so held-out sentences keep the engine's own analysis.
 
 `tools/ios/bundle-assets.sh` copies `grammar/build/library.bin` into the app when it exists.
 

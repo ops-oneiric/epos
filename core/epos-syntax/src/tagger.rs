@@ -146,7 +146,7 @@ impl Memory {
 /// the memory as it will be for unseen text.
 /// A lemma is cited with an acute, never the grave of running text
 /// (καὶ → καί, Ἰσραὴλ → Ἰσραήλ).
-fn acute(w: &str) -> String {
+pub fn acute(w: &str) -> String {
     use unicode_normalization::UnicodeNormalization;
     if !w.nfd().any(|c| c == '\u{300}') {
         return w.to_string();
