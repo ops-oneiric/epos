@@ -67,6 +67,12 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 - An audio pipeline for recorded passages (`audio/README.md`): LFS masters, AAC encoding, a debug-only alignment screen, and playback that lights each word.
 - Tagger accent fixes found by the library (ἐν, καί, interrogative ποῦ). Held-out lemma accuracy is 97.4%, lemma + tag 91.6%, and LAS 64.2%.
 
+**M10: Learn** (in progress; see [ADR-011](docs/adr/0011-learn.md)).
+
+- 35 lessons in Epos's own order (`grammar/learn/lessons.toml`), each linking its reference topics, with example sentences picked from the library (204 in all).
+- Drills the engine deals from its own paradigms: parse a form (four choices, every right parse shown after) or write a form (accents checked separately).
+- Spaced review of My words, and progress as counts only: lessons done, and words new, in practice or known.
+
 ```bash
 cd core
 cargo test

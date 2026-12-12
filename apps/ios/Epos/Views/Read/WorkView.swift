@@ -334,7 +334,7 @@ private struct PlayerBar: View {
 }
 
 /// Epos's translation of one unit, labelled as machine translation.
-private struct TranslationView: View {
+struct TranslationView: View {
     let greek: String
     @State private var english: String?
     @State private var failed = false

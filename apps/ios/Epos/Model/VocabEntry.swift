@@ -41,6 +41,13 @@ final class VocabEntry {
     var context: String?
     var added: Date
     var learned: Bool
+    /// Spaced review (Model/Review.swift). Defaults let stores saved before
+    /// review existed open unchanged.
+    var due: Date? = nil
+    var interval: Double = 0
+    var ease: Double = 2.5
+    var reps: Int = 0
+    var lapses: Int = 0
 
     init(analysis a: Analysis, context: String?) {
         lemma = a.lemma

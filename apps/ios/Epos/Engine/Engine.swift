@@ -107,6 +107,17 @@ final class Engine: @unchecked Sendable {
         try await call(["op": "read", "work": work, "from": from, "count": count])
     }
 
+    func lessons() async throws -> [Lesson] {
+        try await call(["op": "lessons"], as: LessonsReply.self).lessons
+    }
+
+    /// `count` questions on a lesson's forms; the same seed deals the same.
+    func drill(lesson: String, count: Int = 10, seed: UInt64? = nil) async throws -> DrillReply {
+        var req: [String: Any] = ["op": "drill", "lesson": lesson, "count": count]
+        if let seed { req["seed"] = seed }
+        return try await call(req)
+    }
+
     func toGreek(_ text: String, scheme: InputScheme) async throws -> String {
         var req: [String: Any] = ["op": "input", "text": text]
         if let s = scheme.engineName { req["scheme"] = s }

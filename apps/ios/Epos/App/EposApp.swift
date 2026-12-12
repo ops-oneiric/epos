@@ -11,6 +11,6 @@ struct EposApp: App {
         WindowGroup {
             RootView()
         }
-        .modelContainer(for: [HistoryEntry.self, VocabEntry.self])
+        .modelContainer(for: [HistoryEntry.self, VocabEntry.self, LessonProgress.self])
     }
 }

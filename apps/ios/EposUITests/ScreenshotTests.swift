@@ -90,6 +90,31 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
     }
 
+    /// Learn: the lessons, a lesson, its drill before and after an answer.
+    private func learn(_ app: XCUIApplication) {
+        let lessons = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lessons'")).firstMatch
+        guard lessons.waitForExistence(timeout: 5) else { return }
+        lessons.tap()
+        sleep(1)
+        shot(app, "9a-lessons")
+        let lesson = app.buttons.matching(NSPredicate(format: "label CONTAINS 'present active'")).firstMatch
+        guard lesson.waitForExistence(timeout: 5) else { return }
+        lesson.tap()
+        sleep(1)
+        shot(app, "9b-lesson")
+        let drill = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Drill'")).firstMatch
+        guard drill.waitForExistence(timeout: 5) else { return }
+        drill.tap()
+        sleep(2)
+        shot(app, "9c-drill")
+        let option = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'present'")).firstMatch
+        if option.waitForExistence(timeout: 3) {
+            option.tap()
+            sleep(1)
+            shot(app, "9d-drill-answered")
+        }
+    }
+
     /// The four sections and search (PLAN §5.1).
     private func sections(_ app: XCUIApplication) {
         let tabs = app.tabBars.firstMatch
@@ -101,6 +126,7 @@ final class ScreenshotTests: XCTestCase {
         tabs.buttons["Learn"].tap()
         sleep(1)
         shot(app, "9-learn")
+        learn(app)
 
         tabs.buttons["Reference"].tap()
         sleep(1)

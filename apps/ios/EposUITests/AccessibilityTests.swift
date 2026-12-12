@@ -96,6 +96,31 @@ final class AccessibilityTests: XCTestCase {
         }
         app.terminate()
 
+        // The Learn section: lessons, a lesson, a drill.
+        app = launch("greek", "", largeText: largeText)
+        app.tabBars.firstMatch.buttons["Learn"].tap()
+        sleep(1)
+        audit(app, "learn/\(size)")
+        let lessons = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lessons'")).firstMatch
+        if lessons.waitForExistence(timeout: 5) {
+            lessons.tap()
+            sleep(1)
+            audit(app, "lessons/\(size)")
+            let lesson = app.buttons.matching(NSPredicate(format: "label CONTAINS 'present active'")).firstMatch
+            if lesson.waitForExistence(timeout: 5) {
+                lesson.tap()
+                sleep(1)
+                audit(app, "lesson/\(size)")
+                let drill = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Drill'")).firstMatch
+                if drill.waitForExistence(timeout: 5) {
+                    drill.tap()
+                    sleep(2)
+                    audit(app, "drill/\(size)")
+                }
+            }
+        }
+        app.terminate()
+
         // The Reference section: contents, then a topic.
         app = launch("greek", "", largeText: largeText)
         app.tabBars.firstMatch.buttons["Reference"].tap()

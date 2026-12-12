@@ -265,3 +265,71 @@ struct ReadWord: Decodable, Hashable {
     let lemma: String?
     let tag: String?
 }
+
+// MARK: Learn (M10)
+
+struct LessonsReply: Decodable {
+    let lessons: [Lesson]
+}
+
+/// A lesson of grammar/learn/lessons.toml, with its reference topics and
+/// example sentences from the library.
+struct Lesson: Decodable, Identifiable, Hashable {
+    let id: String
+    let title: String
+    let topics: [LessonTopic]
+    let drill: DrillSpec?
+    let examples: [LessonExample]
+}
+
+struct LessonTopic: Decodable, Hashable {
+    let id: String
+    let title: String
+}
+
+struct DrillSpec: Decodable, Hashable {
+    let lemmas: [String]
+    let tags: [String]
+    let kinds: [String]
+}
+
+/// A library sentence for a lesson; the word it shows is at `at` (UTF-16)
+/// for `len`.
+struct LessonExample: Decodable, Hashable, Identifiable {
+    let work: String
+    let author: String
+    let title: String
+    let unit: Int
+    let text: String
+    let at: Int
+    let len: Int
+    let lemma: String
+    let tag: String
+
+    var id: String { "\(work)/\(unit)/\(at)/\(text.prefix(12))" }
+}
+
+struct DrillReply: Decodable {
+    let items: [DrillItem]
+    let cells: Int
+}
+
+struct DrillParse: Decodable, Hashable {
+    let tag: String
+    let parse: String
+    let short: String
+}
+
+/// One question: `parse` (name `form`: `options`, of which `answer` is
+/// right; `also` lists every parse the form has) or `produce` (write the
+/// form of `lemma` for `parse`; any of `answers` is right).
+struct DrillItem: Decodable, Hashable {
+    let kind: String
+    let lemma: String
+    let form: String?
+    let options: [DrillParse]?
+    let answer: Int?
+    let also: [DrillParse]?
+    let parse: DrillParse?
+    let answers: [String]?
+}
