@@ -25,6 +25,8 @@ def main():
         "For each lesson, fill in the verdict line: ✓ (order, drill and examples are",
         "right), ✗ with what to change, or ? (unsure). Examples marked **like this**",
         "are the word the lesson shows; say if one is mistagged or a poor example.",
+        "The translation sentences are Epos's own: check the Greek answers and",
+        "whether other answers should be accepted.",
         "",
     ]
     for i, l in enumerate(lessons, 1):
@@ -42,6 +44,11 @@ def main():
                 text = (u[:a].decode("utf-16-le") + "**" + u[a:b].decode("utf-16-le")
                         + "**" + u[b:].decode("utf-16-le"))
                 lines.append(f"- {text} ({e['author']}, {e['title']}) · {e['lemma']} `{e['tag']}`")
+        if l.get("sentences"):
+            lines += ["", "Translation sentences (Greek answers; † where Epos's composer does not reach one):", ""]
+            for t in l["sentences"]:
+                mark = "" if t["composes"] else " †"
+                lines.append(f"- {t['english']} → {' | '.join(t['greek'])}{mark}")
         lines += ["", "Verdict: ", ""]
     out.write_text("\n".join(lines))
     print(f"{len(lessons)} lessons -> {out.relative_to(ROOT)}")

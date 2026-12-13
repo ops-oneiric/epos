@@ -21,6 +21,7 @@
 //! | `read`      | `work`, `from`?, `count`?   | `units`: ref, text, marks, words (lemma, tag) |
 //! | `lessons`   |                             | `lessons`: id, title, topics, drill, examples |
 //! | `drill`     | `lesson` or `lemmas`+`tags`+`kinds`, `count`?, `seed`? | `items`: parse (form, options, answer, also) or produce (lemma, parse, answers) |
+//! | `mark`      | `text`, `answers`           | `verdict` (right, accents, errors, different), `answer`, `issues` |
 //! | `warm`      | `parts`? (`["translate"]`…) | loads engines ahead of use             |
 //!
 //! Every reply has `"ok"` and `"ms"`; failures carry `"error"`. JSON keeps
@@ -188,6 +189,17 @@ fn dispatch(req: &Value) -> Result<Value, String> {
         )?,
         "lessons" => learn::lessons()?,
         "drill" => learn::drill(req)?,
+        "mark" => learn::mark(
+            field(req, "text")?,
+            &req.get("answers")
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|s| s.as_str().map(str::to_string))
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default(),
+        )?,
         "validate" => validate(field(req, "text")?, field(req, "polished")?)?,
         "notes" => notes(req.get("rule").and_then(Value::as_str))?,
         "warm" => {
@@ -291,7 +303,7 @@ fn compose(text: &str) -> Result<Value, String> {
     Ok(json!({"sentences": sentences}))
 }
 
-fn check(text: &str) -> Result<Value, String> {
+pub(crate) fn check(text: &str) -> Result<Value, String> {
     let an = analyzer()?;
     let text = greek_text(text);
     let report = Checker::new(an).check(&text);

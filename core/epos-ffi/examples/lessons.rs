@@ -4,6 +4,10 @@
 //!
 //! `cargo run --release -p epos-ffi --example lessons -- <lessons.toml> <out.json> [library.bin]`
 //!
+//! Translation sentences come from `sentences.tsv` beside the lessons
+//! file: every Greek answer must pass Check my Greek, and how often the
+//! composer reaches one is printed (`EPOS_SENTENCES_DIFF=1` lists misses).
+//!
 //! Checks, failing the build: every topic id is in `build/reference.json`;
 //! every tag pattern is well formed; every drill lemma is in the lexicon and
 //! has forms that match the drill's patterns.
@@ -190,6 +194,60 @@ fn main() {
             None => None,
         });
     }
+    // Translation sentences (sentences.tsv beside the lessons file): every
+    // Greek answer passes Check my Greek; how often the composer reaches
+    // one of them is measured, not required.
+    let mut sentences: HashMap<String, Vec<Value>> = HashMap::new();
+    let (mut n_sentences, mut composed) = (0, 0);
+    let tsv = Path::new(&args[0]).with_file_name("sentences.tsv");
+    if let Ok(text) = fs::read_to_string(&tsv) {
+        let call = |req: Value| -> Value {
+            serde_json::from_str(&epos_ffi::call(&req.to_string())).unwrap()
+        };
+        for line in text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+        {
+            let cols: Vec<&str> = line.split('\t').collect();
+            let [lesson, english, greek] = cols[..] else {
+                problems.push(format!("sentences.tsv: not three columns: {line}"));
+                continue;
+            };
+            if !ids.contains(lesson) {
+                problems.push(format!("sentences.tsv: no lesson \"{lesson}\""));
+            }
+            let answers: Vec<&str> = greek.split(" | ").map(str::trim).collect();
+            for a in &answers {
+                let r = call(json!({"op": "check", "text": a}));
+                if r["errors"].as_u64() != Some(0) {
+                    problems.push(format!("sentences.tsv: {a}: {}", r["issues"]));
+                }
+            }
+            let c = call(json!({"op": "compose", "text": english}));
+            let greek_out: String = c["sentences"]
+                .as_array()
+                .map(|s| {
+                    s.iter()
+                        .filter_map(|x| x["greek"].as_str())
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                })
+                .unwrap_or_default();
+            let m = call(json!({"op": "mark", "text": greek_out, "answers": answers}));
+            let composes = m["verdict"] == "right";
+            n_sentences += 1;
+            composed += usize::from(composes);
+            if std::env::var_os("EPOS_SENTENCES_DIFF").is_some() && !composes {
+                println!("{lesson}\t{english}\t{greek_out}\t{}", answers[0]);
+            }
+            sentences
+                .entry(lesson.to_string())
+                .or_default()
+                .push(json!({
+                    "english": english, "greek": answers, "composes": composes,
+                }));
+        }
+    }
     if !problems.is_empty() {
         for p in &problems {
             eprintln!("lessons: {p}");
@@ -364,6 +422,10 @@ fn main() {
             .iter()
             .map(|t| json!({"id": t, "title": titles[t]}))
             .collect::<Vec<_>>());
+        lesson["sentences"] = json!(sentences
+            .get(l["id"].as_str().unwrap_or(""))
+            .cloned()
+            .unwrap_or_default());
         let examples: Vec<Value> = picks
             .iter()
             .map(|c| {
@@ -393,5 +455,9 @@ fn main() {
         serde_json::to_string(&json!({ "lessons": out })).unwrap(),
     )
     .expect("write lessons.json");
-    eprintln!("{} lessons, {total} examples → {}", out.len(), args[1]);
+    eprintln!(
+        "{} lessons, {total} examples, {n_sentences} sentences ({composed} composed by the engine) → {}",
+        out.len(),
+        args[1]
+    );
 }

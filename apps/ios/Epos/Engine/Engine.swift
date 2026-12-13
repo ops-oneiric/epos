@@ -118,6 +118,12 @@ final class Engine: @unchecked Sendable {
         return try await call(req)
     }
 
+    /// Mark a Greek translation: word order is free; Check my Greek judges
+    /// what differs from every model answer.
+    func mark(_ text: String, answers: [String]) async throws -> MarkReply {
+        try await call(["op": "mark", "text": text, "answers": answers])
+    }
+
     func toGreek(_ text: String, scheme: InputScheme) async throws -> String {
         var req: [String: Any] = ["op": "input", "text": text]
         if let s = scheme.engineName { req["scheme"] = s }

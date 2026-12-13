@@ -43,6 +43,26 @@ A tag pattern has nine positions. Each position is a letter, `.` (any letter), o
   - Uninflected words must be written as their lemma, or start with it (ἐάνπερ). This catches tagger slips such as ἄν read as ἐάν, or εἶ as εἰ.
 - **Result:** 204 examples for 34 lessons (the alphabet has none). Building takes 10 s. Tapping the marked word opens the Word Inspector at the library's reading. The translation shows only on request (D14).
 
+### 3a. Translation sentences
+
+`grammar/learn/sentences.tsv` holds 88 short sentences of Epos's own, two to five for each lesson from lesson 2 on. Each has its English and every accepted Greek answer.
+- **Checks:**
+  - Every Greek answer passes Check my Greek with no errors. The check caught one of the developer's own accent slips (στρατιῶταί φασι).
+  - No English or Greek line may equal one in the held-out E→G test set (`tests/learn.rs`). Three collisions were found and replaced.
+- **The composer as a measure:** Epos's composer reaches an accepted answer for 64 of 88 (`EPOS_SENTENCES_DIFF=1` lists the rest). Its misses are kept as findings for the E→G engine:
+  - wrong words: ἠρίστησαν for *took*; ἐπέστελλεν for *was writing a letter*;
+  - agreement: σοφὸν γίγνεται;
+  - the imperfect where the aorist is wanted: ᾑρεῖτο for *was captured*;
+  - lost clauses: *says that…*, *so that…*;
+  - no output for some participles and for the optative of wish.
+- **A morphology gap:** ᾑρέθη (aorist passive of αἱρέω) is unknown to the analyzer. *Was captured* is answered with ἑάλω until it is added.
+- **In drills:** a lesson's drill gives a fifth of its questions to translation, one way and then the other. Lessons with sentences but no form drill (cases, indirect statement, conditions, clauses) drill translation only.
+- **Marking (`mark` op):**
+  - English → Greek: the same words as a model answer, in any order, are right. Movable nu is ignored, and a grave counts as an acute.
+  - The right words with an accent or breathing off count as right, with a note.
+  - Otherwise Check my Greek decides: "errors", with its messages; or "different" (no errors, but not the model's words), where the learner can count it right. The nearest model answer is always shown.
+  - Greek → English is not marked by the engine. The learner sees the model English and says whether they had it.
+
 ### 4. Review
 
 - **Fields:** VocabEntry gains `due`, `interval`, `ease`, `reps` and `lapses`. Their defaults let existing stores migrate without a step.
@@ -66,12 +86,12 @@ A tag pattern has nine positions. Each position is a letter, `.` (any letter), o
 |---|---|
 | Lessons | 35 (27 with drills, 34 with examples) |
 | Examples | 204 |
-| Lessons build | 10 s |
+| Translation sentences | 88 (64 composed by the engine) |
+| Lessons build | 11 s |
 | A drill (10 items) | ~0.4 s cold (loads the analyzer), then a few ms |
 
 ## Open items
 
-- **Translation drills:** PLAN §5.5 lists translating both ways, with English → Greek marked by Check my Greek. For now each example has its translation on request. Translation items need a sentence set that is not the held-out E→G test set. Proposed: short sentences composed from each lesson's own vocabulary, checked by the engine, then reviewed.
 - **Expert review:** the lesson order, drill lemmas and examples are in batch M10-01 (`eval/review/m10-batch-01.md`, written by `tools/learn/review_batch.py`).
 - **Example quality:** the examples rest on the library's tagging. A few slips remain (for example δεῖ read as an imperfect). They will be reviewed with the lessons.
 - **Accessibility audit, default text size:** unit tests, screenshots and the largest-text audit pass (runs on 0c3c25c and later). At the default size the audit still reports "Dynamic Type font sizes are partially unsupported" for the My words row and the Progress header on Learn, and for the Drill row on a lesson. These were tried without effect:

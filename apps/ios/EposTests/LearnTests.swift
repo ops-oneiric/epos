@@ -47,19 +47,31 @@ final class LearnTests: XCTestCase {
         if engine.hasLibrary {
             XCTAssertGreaterThan(lessons.reduce(0) { $0 + $1.examples.count }, 30)
         }
-        for lesson in lessons where lesson.drill != nil {
+        XCTAssertGreaterThan(lessons.reduce(0) { $0 + $1.sentences.count }, 60)
+        for lesson in lessons where lesson.hasDrill {
             let d = try await engine.drill(lesson: lesson.id, count: 6, seed: 9)
-            XCTAssertEqual(d.items.count, 6, lesson.id)
+            XCTAssertFalse(d.items.isEmpty, lesson.id)
             for item in d.items {
-                if item.kind == "parse" {
+                switch item.kind {
+                case "parse":
                     let options = try XCTUnwrap(item.options)
                     XCTAssertEqual(options.count, 4, lesson.id)
                     XCTAssertTrue(options.indices.contains(try XCTUnwrap(item.answer)), lesson.id)
-                } else {
+                case "produce":
                     XCTAssertFalse(try XCTUnwrap(item.answers).isEmpty, lesson.id)
                     XCTAssertNotNil(item.parse)
+                case "to-greek":
+                    XCTAssertNotNil(item.english)
+                    XCTAssertFalse(try XCTUnwrap(item.answers).isEmpty, lesson.id)
+                case "to-english":
+                    XCTAssertNotNil(item.greek)
+                    XCTAssertNotNil(item.english)
+                default:
+                    XCTFail("\(lesson.id): kind \(item.kind)")
                 }
             }
         }
+        let m = try await engine.mark("τοὺς ἵππους ἔχουσι οἱ στρατιῶται", answers: ["οἱ στρατιῶται τοὺς ἵππους ἔχουσιν."])
+        XCTAssertEqual(m.verdict, "right")
     }
 }

@@ -133,10 +133,10 @@ struct LessonView: View {
             } header: {
                 ListHeader("Grammar")
             }
-            if let drill = lesson.drill {
+            if lesson.hasDrill {
                 Section {
                     NavigationLink(value: LearnRoute.drill(lesson.id)) {
-                        LearnRow(title: "Drill", detail: drillSummary(drill), icon: "square.stack.3d.up")
+                        LearnRow(title: "Drill", detail: drillSummary(lesson), icon: "square.stack.3d.up")
                     }
                     .listRowBackground(Theme.mist)
                 } header: {
@@ -176,12 +176,15 @@ struct LessonView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func drillSummary(_ d: DrillSpec) -> String {
-        // One line at the default text size: a detail that wraps there was
-        // reported by the audit as not following Dynamic Type.
-        let kinds = d.kinds.map { $0 == "produce" ? "write" : "parse" }.joined(separator: " and ")
-        let words = d.lemmas.count == 1 ? d.lemmas[0] : "\(d.lemmas.count) words"
-        return "\(kinds.prefix(1).uppercased() + kinds.dropFirst()) · \(words)"
+    private func drillSummary(_ lesson: Lesson) -> String {
+        // Short, on one line at the default text size.
+        var parts: [String] = []
+        if let d = lesson.drill {
+            let kinds = d.kinds.map { $0 == "produce" ? "write" : "parse" }.joined(separator: " and ")
+            parts.append(kinds.prefix(1).uppercased() + kinds.dropFirst())
+        }
+        if !lesson.sentences.isEmpty { parts.append(parts.isEmpty ? "Translate" : "translate") }
+        return parts.joined(separator: ", ")
     }
 }
 

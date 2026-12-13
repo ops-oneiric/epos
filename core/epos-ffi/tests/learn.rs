@@ -135,3 +135,55 @@ fn bad_drills_are_refused() {
         assert_eq!(reply["ok"], false, "{req}");
     }
 }
+
+#[test]
+fn marking_ignores_word_order_and_movable_nu() {
+    let answers = ["οἱ στρατιῶται τοὺς ἵππους ἔχουσιν."];
+    let verdict = |text: &str| {
+        call(json!({"op": "mark", "text": text, "answers": answers}))["verdict"].clone()
+    };
+    assert_eq!(verdict("τοὺς ἵππους ἔχουσι οἱ στρατιῶται"), "right");
+    assert_eq!(verdict("οι στρατιωται τους ιππους εχουσιν"), "accents");
+    assert_eq!(verdict("οἱ στρατιῶται τοὺς ἵππος ἔχουσιν"), "errors");
+    assert_eq!(verdict("οἱ στρατιῶται τοὺς βοῦς ἔχουσιν"), "different");
+}
+
+/// The translation sentences: every Greek answer passes Check my Greek,
+/// and none is taken from the held-out English → Greek test set.
+#[test]
+fn sentences_are_sound_and_not_held_out() {
+    let root = epos_morph::grammar_root();
+    let text = std::fs::read_to_string(root.join("learn/sentences.tsv")).unwrap();
+    let held_out = std::fs::read_to_string(root.join("../eval/e2g/test.tsv")).unwrap_or_default();
+    let fold = |s: &str| epos_morph::greek::fold(s.trim().trim_end_matches(['.', '!', ';', '?']));
+    let held: HashSet<String> = held_out
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .flat_map(|l| l.split('\t').skip(2).map(fold).collect::<Vec<_>>())
+        .collect();
+    let ids: HashSet<String> = lessons()
+        .iter()
+        .map(|l| l["id"].as_str().unwrap().to_string())
+        .collect();
+    let mut n = 0;
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+    {
+        let cols: Vec<&str> = line.split('\t').collect();
+        assert_eq!(cols.len(), 3, "{line}");
+        assert!(ids.contains(cols[0]), "no lesson {}", cols[0]);
+        assert!(
+            !held.contains(&fold(cols[1])),
+            "held-out English: {}",
+            cols[1]
+        );
+        for greek in cols[2].split(" | ") {
+            assert!(!held.contains(&fold(greek)), "held-out Greek: {greek}");
+            let r = call(json!({"op": "check", "text": greek}));
+            assert_eq!(r["errors"], 0, "{greek}: {}", r["issues"]);
+        }
+        n += 1;
+    }
+    assert!(n >= 80, "{n} sentences");
+}

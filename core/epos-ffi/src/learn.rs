@@ -159,27 +159,72 @@ fn strings(v: Option<&Value>) -> Vec<String> {
 /// them right (`answer`), and every parse the form has (`also`); a produce
 /// item gives a lemma and a parse, and every form that is right.
 pub fn drill(req: &Value) -> Result<Value, String> {
-    let (lemmas, tags, kinds) = match req.get("lesson").and_then(Value::as_str) {
+    let count = req.get("count").and_then(Value::as_u64).unwrap_or(10) as usize;
+    let mut rng = Rng(req.get("seed").and_then(Value::as_u64).unwrap_or_else(|| {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos() as u64)
+            .unwrap_or(1)
+    }));
+    let (spec, sentences) = match req.get("lesson").and_then(Value::as_str) {
         Some(id) => {
             let lesson = lessons_file()?["lessons"]
                 .as_array()
                 .and_then(|ls| ls.iter().find(|l| l["id"] == id))
                 .ok_or_else(|| format!("no lesson \"{id}\""))?;
-            let d = lesson
-                .get("drill")
-                .ok_or_else(|| format!("lesson \"{id}\" has no drill"))?;
-            (
-                strings(d.get("lemmas")),
-                strings(d.get("tags")),
-                strings(d.get("kinds")),
-            )
+            let sentences = lesson["sentences"].as_array().cloned().unwrap_or_default();
+            if lesson.get("drill").is_none() && sentences.is_empty() {
+                return Err(format!("lesson \"{id}\" has no drill"));
+            }
+            (lesson.get("drill").cloned(), sentences)
         }
-        None => (
-            strings(req.get("lemmas")),
-            strings(req.get("tags")),
-            strings(req.get("kinds")),
-        ),
+        None => (Some(req.clone()), Vec::new()),
     };
+    // Translation: a fifth of a drill when it also drills forms, else all.
+    let translations = match (&spec, sentences.is_empty()) {
+        (_, true) => 0,
+        (Some(_), false) => count.div_ceil(5),
+        (None, false) => count,
+    };
+    let mut items = sentence_items(&sentences, translations, &mut rng);
+    let mut cells = 0;
+    if let Some(spec) = spec {
+        let (forms, n) = form_items(&spec, count - items.len(), &mut rng)?;
+        cells = n;
+        items.extend(forms);
+    }
+    rng.shuffle(&mut items);
+    Ok(json!({ "items": items, "cells": cells }))
+}
+
+/// Translation items, alternating English → Greek and Greek → English,
+/// from the lesson's sentences in a shuffled order.
+fn sentence_items(sentences: &[Value], count: usize, rng: &mut Rng) -> Vec<Value> {
+    let mut order: Vec<&Value> = sentences.iter().collect();
+    rng.shuffle(&mut order);
+    let first_greek = rng.below(2) == 0;
+    (0..count.min(2 * order.len()))
+        .map(|i| {
+            let s = order[i % order.len()];
+            let greek = strings(s.get("greek"));
+            // Each round through the sentences turns them the other way.
+            if (i + i / order.len()).is_multiple_of(2) == first_greek {
+                json!({"kind": "to-greek", "english": s["english"], "answers": greek})
+            } else {
+                json!({"kind": "to-english", "greek": greek.first(), "english": s["english"]})
+            }
+        })
+        .collect()
+}
+
+/// `count` parse and produce items for a spec of lemmas, tags and kinds,
+/// and the number of cells they are dealt from.
+fn form_items(spec: &Value, count: usize, rng: &mut Rng) -> Result<(Vec<Value>, usize), String> {
+    let (lemmas, tags, kinds) = (
+        strings(spec.get("lemmas")),
+        strings(spec.get("tags")),
+        strings(spec.get("kinds")),
+    );
     if lemmas.is_empty() || tags.is_empty() {
         return Err("a drill needs lemmas and tags".into());
     }
@@ -189,13 +234,6 @@ pub fn drill(req: &Value) -> Result<Value, String> {
         kinds
     };
     let pats = patterns(&tags)?;
-    let count = req.get("count").and_then(Value::as_u64).unwrap_or(10) as usize;
-    let mut rng = Rng(req.get("seed").and_then(Value::as_u64).unwrap_or_else(|| {
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos() as u64)
-            .unwrap_or(1)
-    }));
 
     // Every (lemma, tag) cell the patterns admit, shuffled; dealt in turn.
     let mut paradigms = Vec::new();
@@ -261,7 +299,91 @@ pub fn drill(req: &Value) -> Result<Value, String> {
             }
         }
     }
-    Ok(json!({ "items": items, "cells": pool.len() }))
+    Ok((items, pool.len()))
+}
+
+/// The words of a Greek sentence for marking: lower case, a grave read as
+/// an acute, punctuation left out.
+fn words_of(text: &str) -> Vec<String> {
+    epos_syntax::token::tokenize(&crate::greek_text(text))
+        .into_iter()
+        .filter(|t| t.text.chars().next().is_some_and(char::is_alphabetic))
+        .map(|t| epos_syntax::tagger::acute(&t.text.to_lowercase()))
+        .collect()
+}
+
+/// The same word, allowing movable nu (ἔχουσι, ἔχουσιν; ἐστί, ἐστίν).
+fn same_word(a: &str, b: &str) -> bool {
+    let nu = |short: &str, long: &str| {
+        long.strip_suffix('ν') == Some(short)
+            && epos_morph::greek::fold(short).ends_with(['ε', 'ι'])
+    };
+    a == b || nu(a, b) || nu(b, a)
+}
+
+/// Whether two sentences have the same words in any order.
+fn same_words(a: &[String], b: &[String], eq: impl Fn(&str, &str) -> bool) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut left: Vec<&String> = b.iter().collect();
+    for w in a {
+        match left.iter().position(|x| eq(w, x)) {
+            Some(i) => {
+                left.swap_remove(i);
+            }
+            None => return false,
+        }
+    }
+    true
+}
+
+/// `mark`: a learner's Greek translation against the model `answers`.
+/// Greek word order is free, so the same words in any order are right.
+/// `verdict`: `right`; `accents` (the right words, an accent or breathing
+/// off); `errors` (Check my Greek finds errors: `issues`); `different` (no
+/// errors, but not the model's words: the learner judges). `answer` is
+/// the model answer nearest to the learner's.
+pub fn mark(text: &str, answers: &[String]) -> Result<Value, String> {
+    if answers.is_empty() {
+        return Err("no answers to mark against".into());
+    }
+    let typed = words_of(text);
+    if typed.is_empty() {
+        return Err("nothing to mark".into());
+    }
+    let models: Vec<Vec<String>> = answers.iter().map(|a| words_of(a)).collect();
+    let nearest = models
+        .iter()
+        .enumerate()
+        .max_by_key(|(_, m)| {
+            let shared = typed
+                .iter()
+                .filter(|w| m.iter().any(|x| same_word(w, x)))
+                .count();
+            (shared, usize::MAX - m.len().abs_diff(typed.len()))
+        })
+        .map(|(i, _)| i)
+        .unwrap_or(0);
+    let answer = &answers[nearest];
+    if models.iter().any(|m| same_words(&typed, m, same_word)) {
+        return Ok(json!({"verdict": "right", "answer": answer}));
+    }
+    let bare = |w: &str| epos_morph::greek::fold(w);
+    if models
+        .iter()
+        .any(|m| same_words(&typed, m, |a, b| same_word(&bare(a), &bare(b))))
+    {
+        return Ok(json!({"verdict": "accents", "answer": answer}));
+    }
+    let report = crate::check(text)?;
+    let errors = report["errors"].as_u64().unwrap_or(0);
+    Ok(json!({
+        "verdict": if errors > 0 { "errors" } else { "different" },
+        "answer": answer,
+        "issues": report["issues"],
+        "corrected": report["corrected"],
+    }))
 }
 
 #[cfg(test)]

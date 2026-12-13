@@ -71,6 +71,7 @@ Ancient Greek ⇄ English translation that runs entirely on the device. It is bu
 
 - 35 lessons in Epos's own order (`grammar/learn/lessons.toml`), each linking its reference topics, with example sentences picked from the library (204 in all).
 - Drills the engine deals from its own paradigms: parse a form (four choices, every right parse shown after) or write a form (accents checked separately).
+- Translation both ways: 88 original sentences, each Greek answer passing Check my Greek; typed Greek is marked in any word order, with Check my Greek deciding the rest.
 - Spaced review of My words, and progress as counts only: lessons done, and words new, in practice or known.
 
 ```bash

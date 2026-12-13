@@ -280,6 +280,18 @@ struct Lesson: Decodable, Identifiable, Hashable {
     let topics: [LessonTopic]
     let drill: DrillSpec?
     let examples: [LessonExample]
+    let sentences: [LessonSentence]
+
+    /// A drill of forms, of translation, or both.
+    var hasDrill: Bool { drill != nil || !sentences.isEmpty }
+}
+
+/// A translation sentence: the English and every accepted Greek answer;
+/// `composes` says whether Epos's own composer reaches one of them.
+struct LessonSentence: Decodable, Hashable {
+    let english: String
+    let greek: [String]
+    let composes: Bool
 }
 
 struct LessonTopic: Decodable, Hashable {
@@ -323,13 +335,27 @@ struct DrillParse: Decodable, Hashable {
 /// One question: `parse` (name `form`: `options`, of which `answer` is
 /// right; `also` lists every parse the form has) or `produce` (write the
 /// form of `lemma` for `parse`; any of `answers` is right).
+/// Translation items: `to-greek` (write the Greek of `english`; marked
+/// against `answers`) and `to-english` (put `greek` into English; the
+/// learner compares with `english`).
 struct DrillItem: Decodable, Hashable {
     let kind: String
-    let lemma: String
+    let lemma: String?
+    let english: String?
+    let greek: String?
     let form: String?
     let options: [DrillParse]?
     let answer: Int?
     let also: [DrillParse]?
     let parse: DrillParse?
     let answers: [String]?
+}
+
+/// How a Greek translation compares with the model answers (`mark`).
+struct MarkReply: Decodable {
+    /// right, accents, errors or different.
+    let verdict: String
+    let answer: String
+    let issues: [Issue]?
+    let corrected: String?
 }

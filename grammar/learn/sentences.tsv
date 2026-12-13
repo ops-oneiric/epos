@@ -1,0 +1,95 @@
+# Translation sentences for the lessons (PLAN §5.5, M10). Original sentences,
+# written for Epos; none comes from a textbook or from eval/e2g/test.tsv
+# (core/epos-ffi/tests/learn.rs checks that).
+# Columns: lesson id, English, Greek. Alternative Greek answers are
+# separated by " | ". Word order is free when answers are marked, so list
+# alternatives only for other words or constructions.
+# Each Greek answer must pass Check my Greek with no errors.
+present-active	The teacher writes the letter.	ὁ διδάσκαλος τὴν ἐπιστολὴν γράφει.
+present-active	The soldiers have the horses.	οἱ στρατιῶται τοὺς ἵππους ἔχουσιν.
+present-active	You loosen the oxen.	τοὺς βοῦς λύεις.
+present-active	We educate the children.	τοὺς παῖδας παιδεύομεν.
+present-active	The brothers say these things.	οἱ ἀδελφοὶ ταῦτα λέγουσιν.
+second-declension	The man sends the gifts to the god.	ὁ ἄνθρωπος τὰ δῶρα τῷ θεῷ πέμπει. | ὁ ἀνὴρ τὰ δῶρα πρὸς τὸν θεὸν πέμπει. | ὁ ἄνθρωπος τὰ δῶρα πρὸς τὸν θεὸν πέμπει.
+second-declension	The slaves carry the wine into the field.	οἱ δοῦλοι τὸν οἶνον εἰς τὸν ἀγρὸν φέρουσιν.
+second-declension	The brother writes the words.	ὁ ἀδελφὸς τοὺς λόγους γράφει.
+second-declension	The doctor has the books.	ὁ ἰατρὸς τὰ βιβλία ἔχει.
+first-declension-feminine	The goddess guards the land.	ἡ θεὰ τὴν χώραν φυλάττει.
+first-declension-feminine	The girl sends a letter to the goddess.	ἡ κόρη ἐπιστολὴν τῇ θεᾷ πέμπει. | ἡ κόρη ἐπιστολὴν πρὸς τὴν θεὰν πέμπει.
+first-declension-feminine	The army leaves the country.	τὸ στράτευμα τὴν χώραν λείπει.
+first-declension-feminine	The girls see the sea.	αἱ κόραι τὴν θάλατταν ὁρῶσιν.
+first-declension-masculine	The young man leads the citizens.	ὁ νεανίας τοὺς πολίτας ἄγει.
+first-declension-masculine	The soldiers guard the judge.	οἱ στρατιῶται τὸν κριτὴν φυλάττουσιν.
+first-declension-masculine	The citizens send the young men.	οἱ πολῖται τοὺς νεανίας πέμπουσιν.
+adjectives-vowel	The good man has a beautiful horse.	ὁ ἀγαθὸς ἀνὴρ καλὸν ἵππον ἔχει.
+adjectives-vowel	The wise teacher writes good books.	ὁ σοφὸς διδάσκαλος ἀγαθὰ βιβλία γράφει.
+adjectives-vowel	The bad slaves flee.	οἱ κακοὶ δοῦλοι φεύγουσιν.
+present-middle	The soldiers fight.	οἱ στρατιῶται μάχονται.
+present-middle	The boy wishes to write.	ὁ παῖς βούλεται γράφειν.
+present-middle	The general becomes wise.	ὁ στρατηγὸς σοφὸς γίγνεται.
+prepositions	The farmer leads the oxen out of the field.	ὁ γεωργὸς τοὺς βοῦς ἐκ τοῦ ἀγροῦ ἄγει.
+prepositions	The horses run into the field.	οἱ ἵπποι εἰς τὸν ἀγρὸν τρέχουσιν.
+prepositions	The sailors stay in the ship.	οἱ ναῦται ἐν τῇ νηῒ μένουσιν.
+prepositions	The messenger comes from the city.	ὁ ἄγγελος ἀπὸ τῆς πόλεως ἔρχεται. | ὁ ἄγγελος ἐκ τῆς πόλεως ἔρχεται.
+contract-verbs	The citizens honour the gods.	οἱ πολῖται τοὺς θεοὺς τιμῶσιν.
+contract-verbs	The children love their mother.	οἱ παῖδες τὴν μητέρα φιλοῦσιν.
+contract-verbs	The general makes a wall.	ὁ στρατηγὸς τεῖχος ποιεῖ.
+contract-verbs	We see the ships.	τὰς ναῦς ὁρῶμεν.
+imperfect	The soldiers were guarding the gates.	οἱ στρατιῶται τὰς πύλας ἐφύλαττον.
+imperfect	The boy was writing a letter.	ὁ παῖς ἐπιστολὴν ἔγραφεν.
+imperfect	We were hearing the voice.	τὴν φωνὴν ἠκούομεν.
+eimi	The judge is wise.	ὁ κριτὴς σοφός ἐστιν.
+eimi	You are good soldiers.	ἀγαθοὶ στρατιῶταί ἐστε.
+eimi	The road was long.	ἡ ὁδὸς μακρὰ ἦν.
+eimi	You will be a good citizen.	ἀγαθὸς πολίτης ἔσει. | ἀγαθὸς πολίτης ἔσῃ.
+personal-pronouns	I see you.	σὲ ὁρῶ.
+personal-pronouns	He gives us the book.	τὸ βιβλίον ἡμῖν δίδωσιν.
+personal-pronouns	We love him.	αὐτὸν φιλοῦμεν.
+future	The general will send the army.	ὁ στρατηγὸς τὸ στράτευμα πέμψει.
+future	The children will write letters.	οἱ παῖδες ἐπιστολὰς γράψουσιν.
+future	I will loosen the horse.	τὸν ἵππον λύσω.
+first-aorist	The farmer loosened the oxen.	ὁ γεωργὸς τοὺς βοῦς ἔλυσεν.
+first-aorist	The citizens sent messengers.	οἱ πολῖται ἀγγέλους ἔπεμψαν.
+first-aorist	We wrote the letter.	τὴν ἐπιστολὴν ἐγράψαμεν.
+second-aorist	The messenger came into the city.	ὁ ἄγγελος εἰς τὴν πόλιν ἦλθεν.
+second-aorist	The soldiers took the money.	οἱ στρατιῶται τὰ χρήματα ἔλαβον.
+second-aorist	We saw the sea.	τὴν θάλατταν εἴδομεν.
+third-declension-stops	The guard sees the bodies.	ὁ φύλαξ τὰ σώματα ὁρᾷ.
+third-declension-stops	The orator speaks to the citizens.	ὁ ῥήτωρ τοῖς πολίταις λέγει. | ὁ ῥήτωρ πρὸς τοὺς πολίτας λέγει.
+third-declension-stops	The guards have hope.	οἱ φύλακες ἐλπίδα ἔχουσιν.
+third-declension-vowels	The king rules the city.	ὁ βασιλεὺς τῆς πόλεως ἄρχει.
+third-declension-vowels	The cities send triremes.	αἱ πόλεις τριήρεις πέμπουσιν.
+third-declension-adjectives	All the citizens are happy.	πάντες οἱ πολῖται εὐδαίμονές εἰσιν.
+third-declension-adjectives	The great king has much money.	ὁ μέγας βασιλεὺς πολλὰ χρήματα ἔχει.
+demonstratives	This man is wise.	οὗτος ὁ ἀνὴρ σοφός ἐστιν.
+demonstratives	That woman has these horses.	ἐκείνη ἡ γυνὴ τούτους τοὺς ἵππους ἔχει.
+infinitives	The boy wants to learn.	ὁ παῖς βούλεται μανθάνειν. | ὁ παῖς ἐθέλει μανθάνειν.
+infinitives	The general orders the soldiers to fight.	ὁ στρατηγὸς κελεύει τοὺς στρατιώτας μάχεσθαι.
+participles	We see the soldiers fighting.	τοὺς στρατιώτας μαχομένους ὁρῶμεν.
+participles	The boy writing the letter is wise.	ὁ τὴν ἐπιστολὴν γράφων παῖς σοφός ἐστιν.
+genitive-absolute	While the general was speaking, the soldiers listened.	τοῦ στρατηγοῦ λέγοντος, οἱ στρατιῶται ἤκουον.
+aorist-passive	The city was captured.	ἡ πόλις ἑάλω.
+aorist-passive	The letters were sent.	αἱ ἐπιστολαὶ ἐπέμφθησαν.
+perfect	The general has sent the army.	ὁ στρατηγὸς τὸ στράτευμα πέπομφεν.
+perfect	The horse has been loosed.	ὁ ἵππος λέλυται.
+subjunctive	Let us flee.	φύγωμεν. | φεύγωμεν.
+subjunctive	If the soldiers flee, the city will be captured.	ἐὰν οἱ στρατιῶται φύγωσιν, ἡ πόλις ἁλώσεται. | ἐὰν οἱ στρατιῶται φύγωσιν, ἡ πόλις αἱρεθήσεται.
+optative	May the gods help us.	οἱ θεοὶ ἡμᾶς ὠφελοῖεν.
+imperative	Write the letter!	γράφε τὴν ἐπιστολήν. | γράψον τὴν ἐπιστολήν.
+imperative	Guard the gates, soldiers!	φυλάττετε τὰς πύλας, ὦ στρατιῶται.
+comparison	The sea is larger than the land.	ἡ θάλαττα μείζων ἐστὶ τῆς γῆς. | ἡ θάλαττα μείζων ἐστὶν ἢ ἡ γῆ.
+comparison	The general is the wisest of the citizens.	ὁ στρατηγὸς σοφώτατός ἐστι τῶν πολιτῶν.
+mi-verbs	The king gives the gifts.	ὁ βασιλεὺς τὰ δῶρα δίδωσιν.
+mi-verbs	The citizens set up a statue.	οἱ πολῖται ἄγαλμα ἱστᾶσιν. | οἱ πολῖται ἄγαλμα καθιστᾶσιν.
+irregular-verbs	I know the road.	τὴν ὁδὸν οἶδα. | τὴν ὁδὸν γιγνώσκω.
+irregular-verbs	The soldiers say that the city is great.	οἱ στρατιῶταί φασι τὴν πόλιν μεγάλην εἶναι. | οἱ στρατιῶται λέγουσιν ὅτι ἡ πόλις μεγάλη ἐστίν.
+cases	The farmer gives the slave the money.	ὁ γεωργὸς τὰ χρήματα τῷ δούλῳ δίδωσιν.
+cases	On the third day the army arrived.	τῇ τρίτῃ ἡμέρᾳ τὸ στράτευμα ἀφίκετο.
+indirect-statement	The messenger says that the king is coming.	ὁ ἄγγελος λέγει ὅτι ὁ βασιλεὺς ἔρχεται.
+indirect-statement	The soldiers think that the enemy are fleeing.	οἱ στρατιῶται νομίζουσι τοὺς πολεμίους φεύγειν.
+conditions	If the gods are willing, we will win.	ἐὰν οἱ θεοὶ ἐθέλωσιν, νικήσομεν. | ἐὰν οἱ θεοὶ βούλωνται, νικήσομεν.
+conditions	If the general had been wise, the army would have been saved.	εἰ ὁ στρατηγὸς σοφὸς ἦν, τὸ στράτευμα ἐσώθη ἄν.
+clauses	The soldiers fight so that they may save the city.	οἱ στρατιῶται μάχονται ἵνα τὴν πόλιν σῴζωσιν. | οἱ στρατιῶται μάχονται ἵνα τὴν πόλιν σώσωσιν.
+clauses	When the messenger arrived, the citizens were afraid.	ἐπεὶ ὁ ἄγγελος ἀφίκετο, οἱ πολῖται ἐφοβοῦντο. | ἐπεὶ ὁ ἄγγελος ἀφίκετο, οἱ πολῖται ἐφοβήσαντο.
+negatives-particles	The slave does not flee.	ὁ δοῦλος οὐ φεύγει.
+negatives-particles	Do not write the letter!	μὴ γράφε τὴν ἐπιστολήν. | μὴ γράψῃς τὴν ἐπιστολήν.
